@@ -74,6 +74,7 @@ type SessionValue = {
   signUp: (name: string, email: string, password: string) => Promise<string | null>;
   signIn: (email: string, password: string) => Promise<string | null>;
   signOut: () => void;
+  deleteAccount: () => void;
   saveAnswers: (answers: Answers) => void;
   choosePlan: (plan: PlanId) => void;
   completeWorkout: (workoutId: string) => void;
@@ -171,6 +172,16 @@ export function SessionProvider({ children }: PropsWithChildren) {
     },
 
     signOut() {
+      writeJSON(SESSION_KEY, null);
+      setUser(null);
+      setProfile(emptyProfile);
+    },
+
+    // Required by the App Store: removes the login and every bit of saved progress for this user.
+    deleteAccount() {
+      if (!user) return;
+      writeJSON(USERS_KEY, readJSON<StoredUser[]>(USERS_KEY, []).filter((u) => u.id !== user.id));
+      writeJSON(profileKey(user.id), null);
       writeJSON(SESSION_KEY, null);
       setUser(null);
       setProfile(emptyProfile);
