@@ -111,7 +111,7 @@ export default function Today() {
             eyebrow={`Today’s workout${plan.locked ? ' · 🔒 Plus' : ''}`}
             title={plan.today.title}
             meta={plan.today.kind === 'split' ? plan.today.eyebrow : plan.today.meta}
-            onPress={openToday}
+            // No onPress here: the card would become a button wrapping the button below, which web doesn't allow.
             tall>
             <View style={styles.heroButton}>
               <Button
