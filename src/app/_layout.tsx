@@ -67,7 +67,8 @@ function RootNavigator() {
         <Stack.Screen name="meal-prep/choose" options={{ headerShown: true, title: 'Choose a recipe' }} />
         <Stack.Screen name="meal-prep/groceries" options={{ headerShown: true, title: 'Grocery list' }} />
         <Stack.Screen name="meal-prep/cook" options={{ headerShown: true, title: 'Prep day' }} />
-        <Stack.Screen name="plans" options={{ presentation: 'modal', headerShown: true, title: 'Plans' }} />
+        <Stack.Screen name="add-food" options={{ headerShown: true, title: 'Add food' }} />
+        <Stack.Screen name="plans"options={{ presentation: 'modal', headerShown: true, title: 'Plans' }} />
         <Stack.Screen name="edit-answers" options={{ headerShown: true, title: 'Update my answers' }} />
       </Stack.Protected>
     </Stack>

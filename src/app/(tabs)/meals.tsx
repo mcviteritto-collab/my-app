@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Badge, Button, Card, Choice, Disclaimer, Eyebrow, Heading, HeroCard, Screen } from '@/components/kit';
 import { BulkTargetsCard } from '@/components/bulk-cards';
 import { DanielFastCard } from '@/components/daniel-fast-card';
+import { FoodLogCard } from '@/components/food-log-card';
 import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
 import { Spacing } from '@/constants/theme';
@@ -36,6 +37,7 @@ export default function Meals() {
     <Screen tabs>
       <Heading title="Meal prep" subtitle="Cook once, eat well all week." />
       <VerseCard verse={MEAL_VERSE} label="✝️ At the table" />
+      <FoodLogCard />
       <BulkTargetsCard />
       <DanielFastCard />
 

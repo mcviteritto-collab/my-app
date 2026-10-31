@@ -4,7 +4,16 @@ import { createContext, use, useState, type PropsWithChildren } from 'react';
 import { DANIEL_FAST_PLAN_ID } from '@/data/daniel-fast';
 import { starterGoals } from '@/data/goals';
 import { mealPlanById } from '@/data/meals';
-import type { Answers, MealPrep, MealSlot, PersonalGoal, PlanId, Profile, Track } from '@/data/types';
+import type {
+  Answers,
+  FoodEntry,
+  MealPrep,
+  MealSlot,
+  PersonalGoal,
+  PlanId,
+  Profile,
+  Track,
+} from '@/data/types';
 import { dayKey } from '@/lib/dates';
 import { readJSON, writeJSON } from '@/lib/storage';
 
@@ -46,6 +55,7 @@ const emptyProfile: Profile = {
   danielFast: null,
   weighIns: [],
   healthConnected: false,
+  foodLog: [],
 };
 
 // Fills in fields added in later app versions so older saved profiles keep working.
@@ -86,6 +96,8 @@ type SessionValue = {
   setBulk: (on: boolean) => void;
   logWeighIn: (lb: number) => void;
   setHealthConnected: (on: boolean) => void;
+  logFood: (entry: Omit<FoodEntry, 'id' | 'day'>) => void;
+  removeFood: (entryId: string) => void;
   addGoal: (goal: Omit<PersonalGoal, 'id' | 'progress'>) => void;
   bumpGoal: (goalId: string, delta: number) => void;
   removeGoal: (goalId: string) => void;
@@ -268,6 +280,17 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
     setHealthConnected(on) {
       updateProfile((p) => ({ ...p, healthConnected: on }));
+    },
+
+    logFood(entry) {
+      updateProfile((p) => ({
+        ...p,
+        foodLog: [...p.foodLog, { ...entry, id: Crypto.randomUUID(), day: dayKey(new Date()) }],
+      }));
+    },
+
+    removeFood(entryId) {
+      updateProfile((p) => ({ ...p, foodLog: p.foodLog.filter((e) => e.id !== entryId) }));
     },
 
     addGoal(goal) {

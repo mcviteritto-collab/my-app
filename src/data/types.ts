@@ -34,6 +34,27 @@ export type MealPrep = {
   lastPrepDate: string | null;
 };
 
+/** One line in the food log. Nutrients are copied in when logged, so old days never change. */
+export type FoodEntry = {
+  id: string;
+  /** Local "YYYY-MM-DD" day it was eaten. */
+  day: string;
+  meal: MealSlot;
+  name: string;
+  /** e.g. "150 g" or "1 serving". */
+  amount: string;
+  /** USDA FoodData Central id, when it came from the USDA list. */
+  fdcId?: number;
+  grams?: number;
+  cal: number;
+  protein: number;
+  /** null when unknown (quick add or a prepped recipe). */
+  carbs: number | null;
+  fat: number | null;
+  /** true for approximate numbers (recipes, quick add) rather than USDA lab data. */
+  estimate?: boolean;
+};
+
 /** Which training plan drives the Today screen. */
 export type Track = 'quick' | 'split';
 
@@ -55,4 +76,6 @@ export type Profile = {
   weighIns: { date: string; lb: number }[];
   /** Apple Health / Health Connect sync turned on (watches sync through these). */
   healthConnected: boolean;
+  /** Everything the user logged in the calorie tracker, oldest first. */
+  foodLog: FoodEntry[];
 };
