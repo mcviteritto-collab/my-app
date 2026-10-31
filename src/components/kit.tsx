@@ -160,6 +160,44 @@ export function Choice({
   );
 }
 
+/** A row of section buttons (like Meal Prep | Calories | Daniel Fast). */
+export function Segments<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { id: T; label: string }[];
+  value: T;
+  onChange: (id: T) => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.segments, { backgroundColor: theme.backgroundElement }]}>
+      {options.map((o) => {
+        const selected = o.id === value;
+        return (
+          <Pressable
+            key={o.id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(o.id)}
+            style={({ pressed }) => [
+              styles.segment,
+              selected && { backgroundColor: theme.accent },
+              pressed && styles.pressed,
+            ]}>
+            <ThemedText
+              numberOfLines={1}
+              style={[styles.segmentText, { color: selected ? theme.onAccent : theme.textSecondary }]}>
+              {o.label}
+            </ThemedText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   const theme = useTheme();
   return (
@@ -249,6 +287,9 @@ const styles = StyleSheet.create({
   buttonText: { fontSize: 15, lineHeight: 20, fontWeight: 800, letterSpacing: 1, textTransform: 'uppercase' },
   choice: { borderRadius: 18, borderWidth: 1.5, padding: Spacing.three, gap: Spacing.half },
   choiceLabel: { fontSize: 16, lineHeight: 22, fontWeight: 800 },
+  segments: { flexDirection: 'row', borderRadius: 999, padding: 4, gap: 4 },
+  segment: { flex: 1, minHeight: 40, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.one },
+  segmentText: { fontSize: 13, lineHeight: 18, fontWeight: 800 },
   field: { gap: Spacing.one },
   input: { minHeight: 54, borderRadius: 14, borderWidth: 1, paddingHorizontal: Spacing.three, fontSize: 16 },
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },

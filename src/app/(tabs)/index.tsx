@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Eyebrow, HeroCard, PressableCard, Screen } from '@/components/kit';
+import { Button, Card, Eyebrow, HeroCard, Screen } from '@/components/kit';
 import { WeighInCard } from '@/components/bulk-cards';
 import { DanielFastCard } from '@/components/daniel-fast-card';
 import { useTodaySteps } from '@/components/health-card';
@@ -12,10 +12,8 @@ import { Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { verseOfTheDay } from '@/data/faith';
 import { goalById } from '@/data/goals';
-import { recommendMealPlans } from '@/data/meals';
 import { useTheme } from '@/hooks/use-theme';
-import { weekRecipes } from '@/lib/grocery';
-import { canUse, workoutsThisWeek } from '@/lib/progress';
+import { workoutsThisWeek } from '@/lib/progress';
 import { graceStreak, streakMessage } from '@/lib/streak';
 import { todayPlan } from '@/lib/today';
 
@@ -39,8 +37,6 @@ export default function Today() {
   const plan = todayPlan(profile);
   const streak = graceStreak(profile);
   const steps = useTodaySteps(profile.healthConnected);
-  const meal = recommendMealPlans(answers?.goal).find((m) => canUse(m, profile));
-  const myMeals = weekRecipes(profile.mealPrep);
   const tip = TIPS[new Date().getDay() % TIPS.length];
   const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
   const openToday = () => plan && router.push({ pathname: '/workout/[id]', params: { id: plan.today.id } });
@@ -123,35 +119,6 @@ export default function Today() {
           </HeroCard>
         ))}
 
-      <Eyebrow>Meal prep this week</Eyebrow>
-      {myMeals.length ? (
-        <PressableCard onPress={() => router.push('/meals')}>
-          {myMeals.map((r) => (
-            <View key={r.id} style={styles.mealRow}>
-              <ThemedText style={styles.mealEmoji}>{r.emoji}</ThemedText>
-              <View style={styles.flex}>
-                <Eyebrow>{r.slot}</Eyebrow>
-                <ThemedText type="smallBold">{r.name}</ThemedText>
-              </View>
-            </View>
-          ))}
-          <ThemedText type="small" style={{ color: theme.accent }}>
-            Grocery list & prep day →
-          </ThemedText>
-        </PressableCard>
-      ) : (
-        meal && (
-          <HeroCard
-            goal={meal.goals[0]}
-            emoji={meal.emoji}
-            eyebrow="Try this plan"
-            title={meal.title}
-            meta={meal.summary}
-            onPress={() => router.push({ pathname: '/meal/[id]', params: { id: meal.id } })}
-          />
-        )
-      )}
-
       <Card>
         <Eyebrow>💡 Coach tip</Eyebrow>
         <ThemedText style={styles.tip}>{tip}</ThemedText>
@@ -178,8 +145,5 @@ const styles = StyleSheet.create({
   count: { fontSize: 20, lineHeight: 24, fontWeight: 900 },
   doneTitle: { fontSize: 18 },
   heroButton: { marginTop: Spacing.three },
-  mealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingVertical: 2 },
-  mealEmoji: { fontSize: 26, lineHeight: 32 },
-  flex: { flex: 1 },
   tip: { fontSize: 17, lineHeight: 24, fontWeight: 700 },
 });

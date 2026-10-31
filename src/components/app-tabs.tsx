@@ -24,7 +24,7 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="meals">
-        <NativeTabs.Trigger.Label>Meal Prep</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Meals</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="fork.knife" md="restaurant" />
       </NativeTabs.Trigger>
 

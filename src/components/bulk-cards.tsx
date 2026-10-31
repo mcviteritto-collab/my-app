@@ -83,7 +83,6 @@ export function WeighInCard() {
 /** Meal Prep tab: daily calorie and protein targets, and how much the week's prep covers. */
 export function BulkTargetsCard() {
   const { profile, setBulk, applyMealPlan } = useSession();
-  const theme = useTheme();
   if (profile.answers?.goal !== 'build-muscle') return null;
 
   if (!bulkOn(profile)) {
@@ -105,7 +104,7 @@ export function BulkTargetsCard() {
   );
 
   return (
-    <Card style={[styles.card, { borderColor: theme.accent }]}>
+    <Card>
       <Eyebrow>🍚 Bulk mode · Daily targets</Eyebrow>
       {lb === null ? (
         <>
@@ -167,7 +166,6 @@ function BulkTargets({ lb }: { lb: number }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderLeftWidth: 4 },
   targets: { gap: Spacing.two },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   right: { alignItems: 'flex-end' },

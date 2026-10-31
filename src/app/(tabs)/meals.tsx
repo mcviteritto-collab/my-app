@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Badge, Button, Card, Choice, Disclaimer, Eyebrow, Heading, HeroCard, Screen } from '@/components/kit';
+import { Badge, Button, Card, Choice, Disclaimer, Eyebrow, Heading, HeroCard, Screen, Segments } from '@/components/kit';
 import { BulkTargetsCard } from '@/components/bulk-cards';
 import { DanielFastCard } from '@/components/daniel-fast-card';
 import { FoodLogCard } from '@/components/food-log-card';
@@ -9,8 +9,9 @@ import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
+import { DANIEL_FAST_PLAN_ID } from '@/data/daniel-fast';
 import { VERSES } from '@/data/faith';
-import { MEAL_SLOTS, planRecipes, recipeById, recommendMealPlans } from '@/data/meals';
+import { MEAL_SLOTS, mealPlanById, planRecipes, recipeById, recommendMealPlans, type MealPrepPlan } from '@/data/meals';
 import type { MealPrep } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 import { groceryList, prepStepKey, totals, weekRecipes } from '@/lib/grocery';
@@ -18,11 +19,53 @@ import { canUse } from '@/lib/progress';
 
 const DAY_OPTIONS: MealPrep['days'][] = [3, 5, 7];
 const MEAL_VERSE = VERSES.find((v) => v.ref === '1 Corinthians 10:31') ?? VERSES[0];
+const BULK_PLAN_ID = 'bulk-fuel';
 
+type Section = 'prep' | 'calories' | 'fast';
+const SECTIONS: { id: Section; label: string; title: string; subtitle: string }[] = [
+  { id: 'prep', label: 'Meal Prep', title: 'Meal prep', subtitle: 'Cook once, eat well all week.' },
+  { id: 'calories', label: 'Calories', title: 'Calories', subtitle: 'Log what you eat. Real USDA numbers.' },
+  { id: 'fast', label: 'Daniel Fast', title: 'Daniel Fast', subtitle: '21 days of plant-based food and prayer.' },
+];
+
+/** The Meals tab has three sections; links can open one directly with ?section=calories or ?section=fast. */
 export default function Meals() {
+  const params = useLocalSearchParams<{ section?: string }>();
+  const section = SECTIONS.find((s) => s.id === params.section) ?? SECTIONS[0];
+
+  return (
+    <Screen tabs>
+      <Heading title={section.title} subtitle={section.subtitle} />
+      <Segments options={SECTIONS} value={section.id} onChange={(id) => router.setParams({ section: id })} />
+      {section.id === 'prep' && <MealPrepSection />}
+      {section.id === 'calories' && <FoodLogCard />}
+      {section.id === 'fast' && <DanielFastSection />}
+      <Disclaimer />
+    </Screen>
+  );
+}
+
+function PlanCard({ plan }: { plan: MealPrepPlan }) {
+  const { profile } = useSession();
+  const goal = profile.answers?.goal;
+  const locked = !canUse(plan, profile);
+  const t = totals(planRecipes(plan));
+  return (
+    <HeroCard
+      goal={plan.goals[0]}
+      emoji={plan.emoji}
+      eyebrow={`~${t.calories} cal · ${t.protein}g protein${locked ? ' · 🔒 Plus' : ''}`}
+      title={plan.title}
+      meta={plan.summary}
+      onPress={() => router.push({ pathname: '/meal/[id]', params: { id: plan.id } })}>
+      {goal && plan.goals.includes(goal) && <Badge>⭐ Fits your goal</Badge>}
+    </HeroCard>
+  );
+}
+
+function MealPrepSection() {
   const { profile, setPrepDays } = useSession();
   const theme = useTheme();
-  const goal = profile.answers?.goal;
   const mp = profile.mealPrep;
   const chosen = weekRecipes(mp);
   const sum = totals(chosen);
@@ -32,17 +75,18 @@ export default function Meals() {
     (n, r) => n + r.steps.filter((_, i) => mp.prepDone.includes(prepStepKey(r.id, i))).length,
     0
   );
+  const bulkPlan = mealPlanById(BULK_PLAN_ID);
+  // Bulk and Daniel Fast plans live in their own groups, so they're left out of the main list.
+  const plans = recommendMealPlans(profile.answers?.goal).filter(
+    (p) => p.id !== BULK_PLAN_ID && p.id !== DANIEL_FAST_PLAN_ID
+  );
 
   return (
-    <Screen tabs>
-      <Heading title="Meal prep" subtitle="Cook once, eat well all week." />
+    <>
       <VerseCard verse={MEAL_VERSE} label="✝️ At the table" />
-      <FoodLogCard />
-      <BulkTargetsCard />
-      <DanielFastCard />
 
       <Card>
-        <Eyebrow>🗓️ My week</Eyebrow>
+        <Eyebrow>🗓️ Meal prep this week</Eyebrow>
         <ThemedText type="small" themeColor="textSecondary">
           Pick one recipe per meal. You’ll cook it in one go and eat it for:
         </ThemedText>
@@ -86,7 +130,7 @@ export default function Meals() {
           </>
         ) : (
           <ThemedText type="small" themeColor="textSecondary">
-            Tip: not sure what to pick? Use a ready-made plan below — it fills your whole week in one tap.
+            Tip: not sure what to pick? Use a ready-made plan below. It fills your whole week in one tap.
           </ThemedText>
         )}
         {mp.lastPrepDate && (
@@ -97,25 +141,33 @@ export default function Meals() {
       </Card>
 
       <Eyebrow>Ready-made plans</Eyebrow>
-      {recommendMealPlans(goal).map((p) => {
-        const locked = !canUse(p, profile);
-        const t = totals(planRecipes(p));
-        return (
-          <HeroCard
-            key={p.id}
-            goal={p.goals[0]}
-            emoji={p.emoji}
-            eyebrow={`~${t.calories} cal · ${t.protein}g protein${locked ? ' · 🔒 Plus' : ''}`}
-            title={p.title}
-            meta={p.summary}
-            onPress={() => router.push({ pathname: '/meal/[id]', params: { id: p.id } })}>
-            {goal && p.goals.includes(goal) && <Badge>⭐ Fits your goal</Badge>}
-          </HeroCard>
-        );
-      })}
+      {plans.map((p) => (
+        <PlanCard key={p.id} plan={p} />
+      ))}
 
-      <Disclaimer />
-    </Screen>
+      {bulkPlan && (
+        <>
+          <Eyebrow>💪 Made for bulking</Eyebrow>
+          <BulkTargetsCard />
+          <PlanCard plan={bulkPlan} />
+        </>
+      )}
+    </>
+  );
+}
+
+function DanielFastSection() {
+  const plan = mealPlanById(DANIEL_FAST_PLAN_ID);
+  return (
+    <>
+      <DanielFastCard />
+      {plan && (
+        <>
+          <Eyebrow>Fast-friendly meal plan</Eyebrow>
+          <PlanCard plan={plan} />
+        </>
+      )}
+    </>
   );
 }
 
@@ -130,5 +182,5 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   slotLabel: { width: 76 },
-  pressed: { opacity: 0.6 },
+  pressed: { opacity: 0.75 },
 });

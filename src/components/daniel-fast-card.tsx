@@ -17,7 +17,7 @@ export function fastDay(profile: Profile) {
   return profile.danielFast ? daysSince(profile.danielFast.start) + 1 : null;
 }
 
-/** Full card for the Meal Prep tab; `compact` is a one-line link for Today. */
+/** Full card for the Meals tab's Daniel Fast section; `compact` is a one-line link for Today. */
 export function DanielFastCard({ compact = false }: { compact?: boolean }) {
   const { profile, startDanielFast, endDanielFast } = useSession();
   const theme = useTheme();
@@ -28,7 +28,7 @@ export function DanielFastCard({ compact = false }: { compact?: boolean }) {
     if (!day || day > DANIEL_FAST_LENGTH) return null;
     const reading = DANIEL_FAST_DAYS[day - 1];
     return (
-      <PressableCard onPress={() => router.push('/meals')}>
+      <PressableCard onPress={() => router.push({ pathname: '/meals', params: { section: 'fast' } })}>
         <Eyebrow>
           🌾 Daniel Fast · Day {day} of {DANIEL_FAST_LENGTH}
         </Eyebrow>
@@ -71,7 +71,7 @@ export function DanielFastCard({ compact = false }: { compact?: boolean }) {
 
   if (!day) {
     return (
-      <Card style={[styles.card, { borderColor: theme.accent }]}>
+      <Card>
         <Eyebrow>🌾 21-day Daniel Fast</Eyebrow>
         <ThemedText style={styles.title}>Fast like Daniel</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -86,7 +86,7 @@ export function DanielFastCard({ compact = false }: { compact?: boolean }) {
 
   if (day > DANIEL_FAST_LENGTH) {
     return (
-      <Card style={[styles.card, { borderColor: theme.accent, backgroundColor: theme.accentSoft }]}>
+      <Card style={{ backgroundColor: theme.accentSoft }}>
         <Eyebrow>🌾 Daniel Fast</Eyebrow>
         <ThemedText style={styles.title}>🎉 You finished all 21 days!</ThemedText>
         <ThemedText type="small">
@@ -99,7 +99,7 @@ export function DanielFastCard({ compact = false }: { compact?: boolean }) {
 
   const reading = DANIEL_FAST_DAYS[day - 1];
   return (
-    <Card style={[styles.card, { borderColor: theme.accent }]}>
+    <Card>
       <Eyebrow>
         🌾 Daniel Fast · Day {day} of {DANIEL_FAST_LENGTH}
       </Eyebrow>
@@ -121,7 +121,6 @@ export function DanielFastCard({ compact = false }: { compact?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderLeftWidth: 4 },
   title: { fontSize: 20, lineHeight: 26, fontWeight: 900 },
   prayer: { fontSize: 16, lineHeight: 24, fontStyle: 'italic' },
   rules: { gap: Spacing.one },

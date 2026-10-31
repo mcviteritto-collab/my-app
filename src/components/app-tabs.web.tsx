@@ -27,7 +27,7 @@ export default function AppTabs() {
             <TabButton>Workouts</TabButton>
           </TabTrigger>
           <TabTrigger name="meals" href="/meals" asChild>
-            <TabButton>Meal Prep</TabButton>
+            <TabButton>Meals</TabButton>
           </TabTrigger>
           <TabTrigger name="goals" href="/goals" asChild>
             <TabButton>Goals</TabButton>

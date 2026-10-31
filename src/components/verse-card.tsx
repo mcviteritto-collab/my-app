@@ -21,7 +21,7 @@ export function VerseCard({
   const { profile, logFaith } = useSession();
   const prayed = profile.faithDays.includes(dayKey(new Date()));
   return (
-    <Card style={[styles.card, { borderColor: theme.accent }]}>
+    <Card>
       <Eyebrow>{label}</Eyebrow>
       <ThemedText style={styles.text}>“{verse.text}”</ThemedText>
       <ThemedText type="smallBold" style={{ color: theme.accent }}>
@@ -43,6 +43,5 @@ export function VerseCard({
 }
 
 const styles = StyleSheet.create({
-  card: { borderLeftWidth: 4 },
   text: { fontSize: 18, lineHeight: 26, fontWeight: 600, fontStyle: 'italic' },
 });
