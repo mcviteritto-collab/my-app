@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { Celebration } from '@/components/celebration';
 import { ReminderSync } from '@/components/reminder-card';
 import { Colors } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/context/session';
@@ -29,6 +30,7 @@ export default function RootLayout() {
         <AnimatedSplashOverlay />
         <ReminderSync />
         <RootNavigator />
+        <Celebration />
       </SessionProvider>
     </ThemeProvider>
   );
@@ -69,7 +71,8 @@ function RootNavigator() {
         <Stack.Screen name="meal-prep/choose" options={{ headerShown: true, title: 'Choose a recipe' }} />
         <Stack.Screen name="meal-prep/groceries" options={{ headerShown: true, title: 'Grocery list' }} />
         <Stack.Screen name="meal-prep/cook" options={{ headerShown: true, title: 'Prep day' }} />
-        <Stack.Screen name="add-food" options={{ headerShown: true, title: 'Add food' }} />
+        <Stack.Screen name="reminders" options={{ headerShown: true, title: 'Reminders' }} />
+        <Stack.Screen name="add-food"options={{ headerShown: true, title: 'Add food' }} />
         <Stack.Screen name="plans"options={{ presentation: 'modal', headerShown: true, title: 'Plans' }} />
         <Stack.Screen name="edit-answers" options={{ headerShown: true, title: 'Update my answers' }} />
       </Stack.Protected>
