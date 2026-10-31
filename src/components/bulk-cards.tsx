@@ -99,9 +99,7 @@ export function BulkTargetsCard() {
 
   const lb = latestWeight(profile);
   const bulkPlan = mealPlanById('bulk-fuel');
-  const usingBulkFuel = !!bulkPlan && Object.entries(bulkPlan.recipes).every(
-    ([slot, id]) => profile.mealPrep.week[slot as keyof typeof bulkPlan.recipes] === id
-  );
+  const usingBulkFuel = profile.mealPrep.planId === 'bulk-fuel';
 
   return (
     <Card>

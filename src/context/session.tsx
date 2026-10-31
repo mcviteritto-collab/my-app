@@ -3,7 +3,7 @@ import { createContext, use, useState, type PropsWithChildren } from 'react';
 
 import { DANIEL_FAST_PLAN_ID } from '@/data/daniel-fast';
 import { starterGoals } from '@/data/goals';
-import { mealPlanById } from '@/data/meals';
+import { MEAL_PLANS, MEAL_SLOTS, mealPlanById, planWeek } from '@/data/meals';
 import type {
   Answers,
   FoodEntry,
@@ -15,6 +15,7 @@ import type {
   Track,
 } from '@/data/types';
 import { dayKey } from '@/lib/dates';
+import { currentPlanWeek } from '@/lib/grocery';
 import { readJSON, writeJSON } from '@/lib/storage';
 
 // NOTE: Accounts are stored on this device only. Swap this for a real backend
@@ -37,6 +38,8 @@ const profileKey = (userId: string) => `profile:${userId}`;
 
 const emptyMealPrep: MealPrep = {
   week: { Breakfast: null, Lunch: null, Snack: null, Dinner: null },
+  planId: null,
+  planWeek: null,
   days: 5,
   bought: [],
   prepDone: [],
@@ -62,7 +65,13 @@ const emptyProfile: Profile = {
 // Fills in fields added in later app versions so older saved profiles keep working.
 function loadProfile(userId: string): Profile {
   const stored = readJSON<Partial<Profile>>(profileKey(userId), {});
-  return { ...emptyProfile, ...stored, mealPrep: { ...emptyMealPrep, ...stored.mealPrep } };
+  const mealPrep = { ...emptyMealPrep, ...stored.mealPrep };
+  // Saved before plans had weeks: if the menu matches a plan's first week, that's the plan they picked.
+  if (stored.mealPrep && stored.mealPrep.planId === undefined) {
+    const match = MEAL_PLANS.find((p) => MEAL_SLOTS.every((s) => p.weeks[0][s] === mealPrep.week[s]));
+    if (match) Object.assign(mealPrep, { planId: match.id, planWeek: 1 });
+  }
+  return { ...emptyProfile, ...stored, mealPrep };
 }
 
 function toHex(bytes: Uint8Array) {
@@ -104,7 +113,8 @@ type SessionValue = {
   bumpGoal: (goalId: string, delta: number) => void;
   removeGoal: (goalId: string) => void;
   setMealRecipe: (slot: MealSlot, recipeId: string | null) => void;
-  applyMealPlan: (planId: string) => void;
+  /** Fills the week from a plan. Leave out `weekNum` to use this week of the month. */
+  applyMealPlan: (planId: string, weekNum?: number) => void;
   setPrepDays: (days: MealPrep['days']) => void;
   toggleGrocery: (key: string) => void;
   togglePrepStep: (key: string) => void;
@@ -259,7 +269,9 @@ export function SessionProvider({ children }: PropsWithChildren) {
         ...p,
         danielFast: { start: dayKey(new Date()) },
         // Fill the week with fast-friendly meals, prepped for all 7 days.
-        mealPrep: plan ? { ...p.mealPrep, week: { ...plan.recipes }, days: 7, bought: [], prepDone: [] } : p.mealPrep,
+        mealPrep: plan
+          ? { ...p.mealPrep, week: { ...planWeek(plan, 1) }, planId: plan.id, planWeek: 1, days: 7, bought: [], prepDone: [] }
+          : p.mealPrep,
       }));
     },
 
@@ -320,9 +332,16 @@ export function SessionProvider({ children }: PropsWithChildren) {
       updateMealPrep((m) => ({ week: { ...m.week, [slot]: recipeId } }), true);
     },
 
-    applyMealPlan(planId) {
+    applyMealPlan(planId, weekNum) {
       const plan = mealPlanById(planId);
-      if (plan) updateMealPrep(() => ({ week: { ...plan.recipes } }), true);
+      if (!plan) return;
+      updateProfile((p) => {
+        const n = weekNum ?? currentPlanWeek(plan, p);
+        return {
+          ...p,
+          mealPrep: { ...p.mealPrep, week: { ...planWeek(plan, n) }, planId: plan.id, planWeek: n, bought: [], prepDone: [] },
+        };
+      });
     },
 
     setPrepDays(days) {

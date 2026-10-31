@@ -1,19 +1,26 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Disclaimer, Heading, PressableCard, Screen } from '@/components/kit';
+import { Button, Card, Disclaimer, Eyebrow, Heading, PressableCard, Screen } from '@/components/kit';
 import { LockedCard } from '@/components/locked-card';
 import { ThemedText } from '@/components/themed-text';
+import { WeekTabs } from '@/components/week-tabs';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { mealPlanById, planRecipes } from '@/data/meals';
-import { totals } from '@/lib/grocery';
+import { canUseWeek, currentPlanWeek, totals, weekDates } from '@/lib/grocery';
 import { canUse } from '@/lib/progress';
 
 export default function MealPlanDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, applyMealPlan } = useSession();
   const plan = mealPlanById(id);
+  const usingThisPlan = !!plan && profile.mealPrep.planId === plan.id;
+  // Open on the week you're eating, or this week of the month.
+  const [shown, setShown] = useState(() =>
+    plan ? (usingThisPlan && profile.mealPrep.planWeek) || currentPlanWeek(plan, profile) : 1
+  );
 
   if (!plan) {
     return (
@@ -24,20 +31,32 @@ export default function MealPlanDetail() {
     );
   }
 
-  const locked = !canUse(plan, profile);
-  const recipes = planRecipes(plan);
+  const recipes = planRecipes(plan, shown);
   const t = totals(recipes);
-  const inUse = recipes.every((r) => profile.mealPrep.week[r.slot] === r.id);
+  const dates = weekDates(plan, shown, profile);
+  const nowWeek = currentPlanWeek(plan, profile);
+  const inUse = usingThisPlan && profile.mealPrep.planWeek === shown;
+  const locked = !canUse(plan, profile) || !canUseWeek(plan, shown, profile);
 
   return (
     <Screen>
       <Heading title={`${plan.emoji} ${plan.title}`} subtitle={plan.summary} />
       <ThemedText type="small" themeColor="textSecondary">
+        {plan.weeks.length} different weekly menus, each with its own grocery list.
+      </ThemedText>
+
+      <WeekTabs count={plan.weeks.length} value={shown} onChange={setShown} />
+      <Eyebrow>
+        Week {shown}
+        {dates ? ` · ${dates}` : ''}
+        {shown === nowWeek ? ' · This week' : ''}
+      </Eyebrow>
+      <ThemedText type="small" themeColor="textSecondary">
         ~{t.calories} cal · {t.protein}g protein per day · about {t.minutes} min of prep
       </ThemedText>
 
       {locked ? (
-        <LockedCard what="meal plan" />
+        <LockedCard what={canUse(plan, profile) ? 'week’s menu' : 'meal plan'} />
       ) : (
         <>
           {recipes.map((r) => (
@@ -62,14 +81,14 @@ export default function MealPlanDetail() {
 
           {inUse ? (
             <Card>
-              <ThemedText type="smallBold">✅ This is your plan this week</ThemedText>
-              <Button title="Open grocery list" onPress={() => router.push('/meal-prep/groceries')} />
+              <ThemedText type="smallBold">✅ This is your meal prep right now</ThemedText>
+              <Button title={`Open Week ${shown} grocery list`} onPress={() => router.push('/meal-prep/groceries')} />
             </Card>
           ) : (
             <Button
-              title="Use this plan for my week"
+              title={`Use Week ${shown} for my meal prep`}
               onPress={() => {
-                applyMealPlan(plan.id);
+                applyMealPlan(plan.id, shown);
                 router.back();
               }}
             />

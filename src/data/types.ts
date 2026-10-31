@@ -26,6 +26,9 @@ export type MealSlot = 'Breakfast' | 'Lunch' | 'Snack' | 'Dinner';
 export type MealPrep = {
   /** Recipe chosen for each meal of the day; the same meal is eaten every prep day. */
   week: Record<MealSlot, string | null>;
+  /** The ready-made plan the week came from (null = picked by hand), and which week of it. */
+  planId: string | null;
+  planWeek: number | null;
   days: 3 | 5 | 7;
   /** Grocery items checked off, keyed by "name|unit". */
   bought: string[];

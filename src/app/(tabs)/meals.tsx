@@ -14,7 +14,15 @@ import { VERSES } from '@/data/faith';
 import { MEAL_SLOTS, mealPlanById, planRecipes, recipeById, recommendMealPlans, type MealPrepPlan } from '@/data/meals';
 import type { MealPrep } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
-import { groceryList, prepStepKey, totals, weekRecipes } from '@/lib/grocery';
+import {
+  canUseWeek,
+  currentPlanWeek,
+  groceryList,
+  prepStepKey,
+  totals,
+  weekDates,
+  weekRecipes,
+} from '@/lib/grocery';
 import { canUse } from '@/lib/progress';
 
 const DAY_OPTIONS: MealPrep['days'][] = [3, 5, 7];
@@ -54,7 +62,7 @@ function PlanCard({ plan }: { plan: MealPrepPlan }) {
     <HeroCard
       goal={plan.goals[0]}
       emoji={plan.emoji}
-      eyebrow={`~${t.calories} cal · ${t.protein}g protein${locked ? ' · 🔒 Plus' : ''}`}
+      eyebrow={`${plan.weeks.length} weekly menus · ~${t.calories} cal · ${t.protein}g protein${locked ? ' · 🔒 Plus' : ''}`}
       title={plan.title}
       meta={plan.summary}
       onPress={() => router.push({ pathname: '/meal/[id]', params: { id: plan.id } })}>
@@ -64,9 +72,14 @@ function PlanCard({ plan }: { plan: MealPrepPlan }) {
 }
 
 function MealPrepSection() {
-  const { profile, setPrepDays } = useSession();
+  const { profile, setPrepDays, applyMealPlan } = useSession();
   const theme = useTheme();
   const mp = profile.mealPrep;
+  const activePlan = mp.planId ? mealPlanById(mp.planId) : undefined;
+  const nowWeek = activePlan ? currentPlanWeek(activePlan, profile) : null;
+  const dates = activePlan && mp.planWeek ? weekDates(activePlan, mp.planWeek, profile) : null;
+  // A new week of the month started since this menu was loaded.
+  const newWeek = activePlan && nowWeek && mp.planWeek !== nowWeek ? nowWeek : null;
   const chosen = weekRecipes(mp);
   const sum = totals(chosen);
   const groceryCount = groceryList(mp).reduce((n, g) => n + g.items.length, 0);
@@ -87,6 +100,22 @@ function MealPrepSection() {
 
       <Card>
         <Eyebrow>🗓️ Meal prep this week</Eyebrow>
+        {activePlan && mp.planWeek && (
+          <ThemedText type="smallBold" style={{ color: theme.accent }}>
+            {activePlan.emoji} {activePlan.title} · Week {mp.planWeek} of {activePlan.weeks.length}
+            {dates ? ` (${dates})` : ''}
+          </ThemedText>
+        )}
+        {activePlan && newWeek && (
+          <View style={[styles.newWeek, { backgroundColor: theme.accentSoft }]}>
+            <ThemedText type="smallBold">🆕 It’s Week {newWeek}! Time for a new menu and grocery list.</ThemedText>
+            {canUseWeek(activePlan, newWeek, profile) ? (
+              <Button title={`Load Week ${newWeek}`} onPress={() => applyMealPlan(activePlan.id, newWeek)} />
+            ) : (
+              <Button title={`Week ${newWeek} is in Plus 🔒`} variant="secondary" onPress={() => router.push('/plans')} />
+            )}
+          </View>
+        )}
         <ThemedText type="small" themeColor="textSecondary">
           Pick one recipe per meal. You’ll cook it in one go and eat it for:
         </ThemedText>
@@ -121,12 +150,22 @@ function MealPrepSection() {
             <ThemedText type="small" themeColor="textSecondary">
               Per day: ~{sum.calories} cal · {sum.protein}g protein · Prep time ~{sum.minutes} min total
             </ThemedText>
-            <Button title={`🛒 Grocery list (${groceryCount} items)`} onPress={() => router.push('/meal-prep/groceries')} />
+            <Button
+              title={`🛒 ${activePlan && mp.planWeek ? `Week ${mp.planWeek} grocery list` : 'Grocery list'} (${groceryCount} items)`}
+              onPress={() => router.push('/meal-prep/groceries')}
+            />
             <Button
               title={stepsDone ? `👩‍🍳 Continue prep (${stepsDone}/${stepCount})` : '👩‍🍳 Start prep day'}
               variant="secondary"
               onPress={() => router.push('/meal-prep/cook')}
             />
+            {activePlan && (
+              <Button
+                title={`📅 See all ${activePlan.weeks.length} weeks of ${activePlan.title}`}
+                variant="ghost"
+                onPress={() => router.push({ pathname: '/meal/[id]', params: { id: activePlan.id } })}
+              />
+            )}
           </>
         ) : (
           <ThemedText type="small" themeColor="textSecondary">
@@ -182,5 +221,6 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   slotLabel: { width: 76 },
+  newWeek: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
   pressed: { opacity: 0.75 },
 });

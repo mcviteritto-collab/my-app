@@ -1,16 +1,59 @@
-import { MEAL_SLOTS, recipeById, type Aisle, type Recipe } from '@/data/meals';
-import type { MealPrep } from '@/data/types';
+import { DANIEL_FAST_PLAN_ID } from '@/data/daniel-fast';
+import { MEAL_SLOTS, recipeById, weekIsFree, type Aisle, type MealPrepPlan, type Recipe } from '@/data/meals';
+import type { MealPrep, Profile } from '@/data/types';
+import { addDays, daysSince } from '@/lib/dates';
 
 export type GroceryItem = { key: string; name: string; amount: number; unit: string; aisle: Aisle };
 
 const AISLE_ORDER: Aisle[] = ['Produce', 'Meat & fish', 'Dairy & eggs', 'Pantry', 'Frozen'];
 
-export function weekRecipes(mealPrep: MealPrep): Recipe[] {
+export function weekRecipes(mealPrep: Pick<MealPrep, 'week'>): Recipe[] {
   return MEAL_SLOTS.map((slot) => recipeById(mealPrep.week[slot])).filter((r): r is Recipe => !!r);
 }
 
+/** Week of the month: days 1–7 are Week 1, 8–14 Week 2, 15–21 Week 3, and 22 to the end Week 4. */
+export function weekOfMonth(date = new Date()) {
+  return Math.min(4, Math.ceil(date.getDate() / 7));
+}
+
+/**
+ * Which week of a plan to eat now. The Daniel Fast counts from the day the fast started;
+ * every other plan follows the week of the month.
+ */
+export function currentPlanWeek(plan: MealPrepPlan, profile: Profile, now = new Date()) {
+  if (plan.id === DANIEL_FAST_PLAN_ID && profile.danielFast) {
+    const fastWeek = Math.floor(daysSince(profile.danielFast.start, now) / 7) + 1;
+    return Math.min(plan.weeks.length, Math.max(1, fastWeek));
+  }
+  return ((weekOfMonth(now) - 1) % plan.weeks.length) + 1;
+}
+
+/** "Nov 8–14" for that week of this month (or of the fast). null for the fast plan when no fast is running. */
+export function weekDates(plan: MealPrepPlan, weekNum: number, profile: Profile, now = new Date()): string | null {
+  let start: Date;
+  let end: Date;
+  if (plan.id === DANIEL_FAST_PLAN_ID) {
+    if (!profile.danielFast) return null;
+    const [y, m, d] = profile.danielFast.start.split('-').map(Number);
+    start = addDays(new Date(y, m - 1, d), (weekNum - 1) * 7);
+    end = addDays(start, 6);
+  } else {
+    start = new Date(now.getFullYear(), now.getMonth(), (weekNum - 1) * 7 + 1);
+    end = weekNum >= 4 ? new Date(now.getFullYear(), now.getMonth() + 1, 0) : addDays(start, 6);
+  }
+  const month = (x: Date) => x.toLocaleDateString(undefined, { month: 'short' });
+  return start.getMonth() === end.getMonth()
+    ? `${month(start)} ${start.getDate()}–${end.getDate()}`
+    : `${month(start)} ${start.getDate()} – ${month(end)} ${end.getDate()}`;
+}
+
+/** Plus members get every week; free members get a free plan's free weeks. */
+export function canUseWeek(plan: MealPrepPlan, weekNum: number, profile: Profile) {
+  return profile.plan !== 'free' || weekIsFree(plan, weekNum);
+}
+
 /** Combines every chosen recipe's ingredients for the number of prep days, merging duplicates. */
-export function groceryList(mealPrep: MealPrep): { aisle: Aisle; items: GroceryItem[] }[] {
+export function groceryList(mealPrep: Pick<MealPrep, 'week' | 'days'>): { aisle: Aisle; items: GroceryItem[] }[] {
   const merged = new Map<string, GroceryItem>();
   for (const recipe of weekRecipes(mealPrep)) {
     for (const ing of recipe.ingredients) {
