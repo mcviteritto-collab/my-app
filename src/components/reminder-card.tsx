@@ -58,7 +58,8 @@ export function ReminderCard() {
       <Eyebrow>🔔 Daily reminder</Eyebrow>
       {!REMINDERS_SUPPORTED ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Reminders work in the phone app.
+          Reminders are sent by the phone app, not the website. Open Faith for Fitness on your phone and turn them on
+          here: Today → 🔔, or Profile.
         </ThemedText>
       ) : (
         <>

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Eyebrow, HeroCard, Screen } from '@/components/kit';
 import { WeighInCard } from '@/components/bulk-cards';
@@ -43,9 +43,19 @@ export default function Today() {
 
   return (
     <Screen tabs>
-      <View style={styles.header}>
-        <Eyebrow>{dateLabel}</Eyebrow>
-        <ThemedText style={styles.hello}>Let’s go, {user?.name ?? 'friend'}</ThemedText>
+      <View style={styles.headerRow}>
+        <View style={styles.header}>
+          <Eyebrow>{dateLabel}</Eyebrow>
+          <ThemedText style={styles.hello}>Let’s go, {user?.name ?? 'friend'}</ThemedText>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Reminders"
+          onPress={() => router.push('/reminders')}
+          style={({ pressed }) => [styles.bell, { backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
+          <ThemedText style={styles.bellIcon}>🔔</ThemedText>
+          {profile.reminders?.on && <View style={[styles.bellDot, { backgroundColor: theme.accent }]} />}
+        </Pressable>
       </View>
 
       <Card>
@@ -137,7 +147,12 @@ export default function Today() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: Spacing.one, marginTop: Spacing.two },
+  headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
+  header: { flex: 1, gap: Spacing.one, marginTop: Spacing.two },
+  bell: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.two },
+  bellIcon: { fontSize: 22, lineHeight: 28 },
+  bellDot: { position: 'absolute', top: 10, right: 11, width: 9, height: 9, borderRadius: 5 },
+  pressed: { opacity: 0.75 },
   hello: { fontSize: 32, lineHeight: 36, fontWeight: 900, textTransform: 'uppercase', letterSpacing: -0.5 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   right: { alignItems: 'flex-end' },

@@ -91,7 +91,7 @@ export function Celebration() {
       : weekHit && !before.weekHit
         ? `You hit ${weekTarget} workouts this week!`
         : null;
-    if (title) setBurst({ id: Date.now(), title, pieces: makePieces(width) });
+    if (title) setBurst((b) => ({ id: (b?.id ?? 0) + 1, title, pieces: makePieces(width) }));
     // The joined ids capture every change that matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, doneGoals.join(), weekHit]);
