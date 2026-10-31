@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button, Card, Disclaimer, Eyebrow, HeroCard, Screen } from '@/components/kit';
 import { LockedCard } from '@/components/locked-card';
+import { ReminderPrompt } from '@/components/reminder-card';
 import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
 import { Spacing } from '@/constants/theme';
@@ -189,6 +190,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
                 <ThemedText type="small">{moment.prompt}</ThemedText>
                 <Button title="Amen — done" onPress={amen} />
               </Card>
+              <ReminderPrompt />
               {tomorrow && <TomorrowCard title={tomorrow.title} meta={tomorrow.eyebrow} />}
             </>
           ) : (

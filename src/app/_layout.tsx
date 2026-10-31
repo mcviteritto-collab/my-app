@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { ReminderSync } from '@/components/reminder-card';
 import { Colors } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/context/session';
 
@@ -26,6 +27,7 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <SessionProvider>
         <AnimatedSplashOverlay />
+        <ReminderSync />
         <RootNavigator />
       </SessionProvider>
     </ThemeProvider>

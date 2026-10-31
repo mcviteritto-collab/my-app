@@ -78,4 +78,6 @@ export type Profile = {
   healthConnected: boolean;
   /** Everything the user logged in the calorie tracker, oldest first. */
   foodLog: FoodEntry[];
+  /** Daily reminder settings; null = never asked yet. `hour` is 0–23 local time. */
+  reminders: { on: boolean; hour: number } | null;
 };

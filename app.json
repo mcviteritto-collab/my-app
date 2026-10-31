@@ -52,6 +52,14 @@
       ],
       "react-native-health-connect",
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/brand/adaptive-monochrome.png",
+          "color": "#C6F432",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {

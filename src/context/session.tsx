@@ -56,6 +56,7 @@ const emptyProfile: Profile = {
   weighIns: [],
   healthConnected: false,
   foodLog: [],
+  reminders: null,
 };
 
 // Fills in fields added in later app versions so older saved profiles keep working.
@@ -98,6 +99,7 @@ type SessionValue = {
   setHealthConnected: (on: boolean) => void;
   logFood: (entry: Omit<FoodEntry, 'id' | 'day'>) => void;
   removeFood: (entryId: string) => void;
+  setReminders: (reminders: Profile['reminders']) => void;
   addGoal: (goal: Omit<PersonalGoal, 'id' | 'progress'>) => void;
   bumpGoal: (goalId: string, delta: number) => void;
   removeGoal: (goalId: string) => void;
@@ -291,6 +293,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
     removeFood(entryId) {
       updateProfile((p) => ({ ...p, foodLog: p.foodLog.filter((e) => e.id !== entryId) }));
+    },
+
+    setReminders(reminders) {
+      updateProfile((p) => ({ ...p, reminders }));
     },
 
     addGoal(goal) {
