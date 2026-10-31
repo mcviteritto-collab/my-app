@@ -1,0 +1,58 @@
+export type GoalId = 'lose-weight' | 'build-muscle' | 'get-active' | 'more-energy';
+export type Level = 'brand-new' | 'some-experience';
+export type Equipment = 'none' | 'dumbbells' | 'gym';
+export type PlanId = 'free' | 'monthly' | 'yearly';
+
+export type Answers = {
+  goal: GoalId;
+  level: Level;
+  equipment: Equipment;
+  minutes: 10 | 20 | 30;
+  daysPerWeek: 2 | 3 | 4;
+  /** Bulk mode: wants to gain weight (only asked for the build-muscle goal). */
+  bulk?: boolean;
+};
+
+export type PersonalGoal = {
+  id: string;
+  title: string;
+  target: number;
+  unit: string;
+  progress: number;
+};
+
+export type MealSlot = 'Breakfast' | 'Lunch' | 'Snack' | 'Dinner';
+
+export type MealPrep = {
+  /** Recipe chosen for each meal of the day; the same meal is eaten every prep day. */
+  week: Record<MealSlot, string | null>;
+  days: 3 | 5 | 7;
+  /** Grocery items checked off, keyed by "name|unit". */
+  bought: string[];
+  /** Prep steps checked off, keyed by "recipeId:stepIndex". */
+  prepDone: string[];
+  lastPrepDate: string | null;
+};
+
+/** Which training plan drives the Today screen. */
+export type Track = 'quick' | 'split';
+
+export type Profile = {
+  answers: Answers | null;
+  plan: PlanId;
+  completed: { workoutId: string; date: string }[];
+  goals: PersonalGoal[];
+  mealPrep: MealPrep;
+  /** null = pick automatically from the user's answers. */
+  track: Track | null;
+  /** Local "YYYY-MM-DD" days the user logged reading the verse and praying. */
+  faithDays: string[];
+  /** Last weight used per move, keyed by lowercase move name. */
+  lifts: Record<string, { weight: number; date: string }>;
+  /** The 21-day Daniel Fast, with its local "YYYY-MM-DD" start day. */
+  danielFast: { start: string } | null;
+  /** Bodyweight check-ins in pounds, oldest first. */
+  weighIns: { date: string; lb: number }[];
+  /** Apple Health / Health Connect sync turned on (watches sync through these). */
+  healthConnected: boolean;
+};

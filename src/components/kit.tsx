@@ -1,0 +1,262 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import type { PropsWithChildren, ReactNode } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+  type StyleProp,
+  type TextInputProps,
+  type ViewStyle,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ThemedText } from '@/components/themed-text';
+import { BottomTabInset, GoalGradients, MaxContentWidth, Spacing } from '@/constants/theme';
+import type { GoalId } from '@/data/types';
+import { useTheme } from '@/hooks/use-theme';
+
+/** Scrollable page with safe-area padding and a readable max width. */
+export function Screen({ children, tabs = false }: PropsWithChildren<{ tabs?: boolean }>) {
+  const theme = useTheme();
+  return (
+    <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: theme.background }]}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.screen, { paddingBottom: (tabs ? BottomTabInset : 0) + Spacing.six }]}>
+        {children}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+export function Card({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
+  const theme = useTheme();
+  return <View style={[styles.card, { backgroundColor: theme.backgroundElement }, style]}>{children}</View>;
+}
+
+/** A card you can tap. */
+export function PressableCard({
+  children,
+  onPress,
+  style,
+}: PropsWithChildren<{ onPress: () => void; style?: StyleProp<ViewStyle> }>) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, { backgroundColor: theme.backgroundElement }, pressed && styles.pressed, style]}>
+      {children}
+    </Pressable>
+  );
+}
+
+/** Big gradient card used for workouts, plans and other featured content. */
+export function HeroCard({
+  goal,
+  emoji,
+  eyebrow,
+  title,
+  meta,
+  onPress,
+  tall = false,
+  children,
+}: PropsWithChildren<{
+  goal: GoalId;
+  emoji: string;
+  eyebrow?: string;
+  title: string;
+  meta?: string;
+  onPress?: () => void;
+  tall?: boolean;
+}>) {
+  const body = (
+    <LinearGradient
+      colors={GoalGradients[goal]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.hero, tall && styles.heroTall]}>
+      <ThemedText style={styles.heroEmoji}>{emoji}</ThemedText>
+      <View style={styles.heroText}>
+        {eyebrow ? <ThemedText style={styles.heroEyebrow}>{eyebrow}</ThemedText> : null}
+        <ThemedText style={[styles.heroTitle, tall && styles.heroTitleTall]}>{title}</ThemedText>
+        {meta ? <ThemedText style={styles.heroMeta}>{meta}</ThemedText> : null}
+        {children}
+      </View>
+    </LinearGradient>
+  );
+  if (!onPress) return body;
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => pressed && styles.pressed}>
+      {body}
+    </Pressable>
+  );
+}
+
+export function Button({
+  title,
+  onPress,
+  variant = 'primary',
+  disabled,
+}: {
+  title: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'light';
+  disabled?: boolean;
+}) {
+  const theme = useTheme();
+  const bg = {
+    primary: theme.accent,
+    secondary: theme.backgroundSelected,
+    ghost: 'transparent',
+    light: '#FFFFFF',
+  }[variant];
+  const fg = { primary: theme.onAccent, secondary: theme.text, ghost: theme.accent, light: '#0A0A0A' }[variant];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.button, { backgroundColor: bg }, (pressed || disabled) && styles.pressed]}>
+      <ThemedText style={[styles.buttonText, { color: fg }]}>{title}</ThemedText>
+    </Pressable>
+  );
+}
+
+/** Selectable option tile. */
+export function Choice({
+  label,
+  detail,
+  selected,
+  onPress,
+}: {
+  label: string;
+  detail?: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.choice,
+        {
+          backgroundColor: selected ? theme.accentSoft : theme.backgroundElement,
+          borderColor: selected ? theme.accent : theme.border,
+        },
+        pressed && styles.pressed,
+      ]}>
+      <ThemedText style={styles.choiceLabel}>{label}</ThemedText>
+      {detail ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {detail}
+        </ThemedText>
+      ) : null}
+    </Pressable>
+  );
+}
+
+export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.field}>
+      <Eyebrow>{label}</Eyebrow>
+      <TextInput
+        placeholderTextColor={theme.textSecondary}
+        style={[styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.backgroundElement }]}
+        {...props}
+      />
+    </View>
+  );
+}
+
+export function ProgressBar({ value }: { value: number }) {
+  const theme = useTheme();
+  const pct = Math.max(0, Math.min(1, value)) * 100;
+  return (
+    <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
+      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: theme.accent }]} />
+    </View>
+  );
+}
+
+export function Badge({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.badge, { backgroundColor: theme.accent }]}>
+      <ThemedText style={[styles.badgeText, { color: theme.onAccent }]}>{children}</ThemedText>
+    </View>
+  );
+}
+
+/** Small all-caps label above a section or value. */
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return (
+    <ThemedText themeColor="textSecondary" style={styles.eyebrow}>
+      {children}
+    </ThemedText>
+  );
+}
+
+export function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <View style={styles.heading}>
+      <ThemedText style={styles.headingText}>{title}</ThemedText>
+      {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
+    </View>
+  );
+}
+
+export function Disclaimer() {
+  return (
+    <ThemedText type="small" themeColor="textSecondary" style={styles.disclaimer}>
+      This app is general guidance, not medical advice. Check with a doctor before starting a new exercise or diet
+      plan, especially if you have a health condition.
+    </ThemedText>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  screen: {
+    padding: Spacing.three,
+    gap: Spacing.three,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+  },
+  card: { borderRadius: 20, padding: Spacing.three + 2, gap: Spacing.two },
+  pressed: { opacity: 0.75 },
+  hero: { borderRadius: 24, padding: Spacing.four, minHeight: 170, justifyContent: 'space-between', overflow: 'hidden' },
+  heroTall: { minHeight: 260 },
+  heroEmoji: { fontSize: 44, lineHeight: 52 },
+  heroText: { gap: Spacing.one },
+  heroEyebrow: { color: '#FFFFFF', opacity: 0.85, fontSize: 12, lineHeight: 16, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase' },
+  heroTitle: { color: '#FFFFFF', fontSize: 26, lineHeight: 30, fontWeight: 900, textTransform: 'uppercase', letterSpacing: -0.5 },
+  heroTitleTall: { fontSize: 36, lineHeight: 40 },
+  heroMeta: { color: '#FFFFFF', opacity: 0.9, fontSize: 14, lineHeight: 20, fontWeight: 600 },
+  button: {
+    minHeight: 54,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.four,
+  },
+  buttonText: { fontSize: 15, lineHeight: 20, fontWeight: 800, letterSpacing: 1, textTransform: 'uppercase' },
+  choice: { borderRadius: 18, borderWidth: 1.5, padding: Spacing.three, gap: Spacing.half },
+  choiceLabel: { fontSize: 16, lineHeight: 22, fontWeight: 800 },
+  field: { gap: Spacing.one },
+  input: { minHeight: 54, borderRadius: 14, borderWidth: 1, paddingHorizontal: Spacing.three, fontSize: 16 },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 3 },
+  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: Spacing.two + 2, paddingVertical: 3 },
+  badgeText: { fontSize: 11, lineHeight: 14, fontWeight: 800, letterSpacing: 0.8, textTransform: 'uppercase' },
+  eyebrow: { fontSize: 12, lineHeight: 16, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase' },
+  heading: { gap: Spacing.one, marginTop: Spacing.two },
+  headingText: { fontSize: 34, lineHeight: 38, fontWeight: 900, textTransform: 'uppercase', letterSpacing: -0.5 },
+  disclaimer: { marginTop: Spacing.two, fontSize: 12, lineHeight: 16 },
+});

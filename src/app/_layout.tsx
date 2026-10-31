@@ -1,0 +1,75 @@
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+
+import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { Colors } from '@/constants/theme';
+import { SessionProvider, useSession } from '@/context/session';
+
+SplashScreen.preventAutoHideAsync();
+
+// Dark navigation chrome (headers, modals) to match the always-dark app theme.
+const navTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: Colors.dark.background,
+    card: Colors.dark.background,
+    primary: Colors.dark.accent,
+    border: Colors.dark.border,
+  },
+};
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider value={navTheme}>
+      <StatusBar style="light" />
+      <SessionProvider>
+        <AnimatedSplashOverlay />
+        <RootNavigator />
+      </SessionProvider>
+    </ThemeProvider>
+  );
+}
+
+// Which screens exist depends on where the user is: signed out → onboarding quiz → the main app.
+function RootNavigator() {
+  const { user, profile } = useSession();
+  const signedIn = !!user;
+  const onboarded = !!profile.answers;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        headerShadowVisible: false,
+        headerTintColor: Colors.dark.text,
+        headerTitleStyle: { fontWeight: '800' },
+        headerBackButtonDisplayMode: 'minimal',
+      }}>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="welcome" />
+        <Stack.Screen name="sign-up" options={{ headerShown: true, title: 'Create account' }} />
+        <Stack.Screen name="sign-in" options={{ headerShown: true, title: 'Log in' }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={signedIn && !onboarded}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={signedIn && onboarded}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: 'Workout' }} />
+        <Stack.Screen name="gym-split" options={{ headerShown: true, title: 'Gym Split' }} />
+        <Stack.Screen name="program/[id]" options={{ headerShown: true, title: 'Workout' }} />
+        <Stack.Screen name="meal/[id]" options={{ headerShown: true, title: 'Meal plan' }} />
+        <Stack.Screen name="recipe/[id]" options={{ headerShown: true, title: 'Recipe' }} />
+        <Stack.Screen name="meal-prep/choose" options={{ headerShown: true, title: 'Choose a recipe' }} />
+        <Stack.Screen name="meal-prep/groceries" options={{ headerShown: true, title: 'Grocery list' }} />
+        <Stack.Screen name="meal-prep/cook" options={{ headerShown: true, title: 'Prep day' }} />
+        <Stack.Screen name="plans" options={{ presentation: 'modal', headerShown: true, title: 'Plans' }} />
+        <Stack.Screen name="edit-answers" options={{ headerShown: true, title: 'Update my answers' }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Faith for Fitness "Cross-bell" logo. Lime #C6F432 on #0A0A0A. Remove the first rect for a transparent version. -->
+  <rect width="1024" height="1024" fill="#0A0A0A"/>
+  <g fill="#C6F432">
+    <rect x="472" y="170" width="80" height="684" rx="40"/>
+    <rect x="236" y="372" width="552" height="80" rx="40"/>
+    <rect x="166" y="282" width="80" height="260" rx="26"/>
+    <rect x="778" y="282" width="80" height="260" rx="26"/>
+    <rect x="110" y="332" width="56" height="160" rx="22"/>
+    <rect x="858" y="332" width="56" height="160" rx="22"/>
+  </g>
+</svg>
