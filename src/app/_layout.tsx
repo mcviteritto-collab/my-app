@@ -76,6 +76,10 @@ function RootNavigator() {
         <Stack.Screen name="plans"options={{ presentation: 'modal', headerShown: true, title: 'Plans' }} />
         <Stack.Screen name="edit-answers" options={{ headerShown: true, title: 'Update my answers' }} />
       </Stack.Protected>
+
+      {/* Legal pages open from anywhere, signed in or not. */}
+      <Stack.Screen name="terms" options={{ headerShown: true, title: 'Terms of Service' }} />
+      <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy Policy' }} />
     </Stack>
   );
 }

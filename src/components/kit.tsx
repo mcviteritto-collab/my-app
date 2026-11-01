@@ -102,7 +102,8 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'light';
+  /** `outline` is a quiet, bordered button for a status (like "Current plan"), not an action. */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'light' | 'outline';
   disabled?: boolean;
 }) {
   const theme = useTheme();
@@ -111,14 +112,26 @@ export function Button({
     secondary: theme.backgroundSelected,
     ghost: 'transparent',
     light: '#FFFFFF',
+    outline: 'transparent',
   }[variant];
-  const fg = { primary: theme.onAccent, secondary: theme.text, ghost: theme.accent, light: '#0A0A0A' }[variant];
+  const fg = {
+    primary: theme.onAccent,
+    secondary: theme.text,
+    ghost: theme.accent,
+    light: '#0A0A0A',
+    outline: theme.textSecondary,
+  }[variant];
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, { backgroundColor: bg }, (pressed || disabled) && styles.pressed]}>
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: bg },
+        variant === 'outline' && { borderWidth: 1.5, borderColor: theme.border },
+        (pressed || disabled) && styles.pressed,
+      ]}>
       <ThemedText style={[styles.buttonText, { color: fg }]}>{title}</ThemedText>
     </Pressable>
   );

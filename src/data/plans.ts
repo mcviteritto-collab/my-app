@@ -14,15 +14,27 @@ export const PLANS: {
     name: 'Free',
     price: '$0',
     period: 'forever',
-    features: ['3 beginner workouts with video demos', 'Starter meal-prep plan with grocery list', 'Goal tracking'],
+    features: [
+      'Grace Streak and weekly progress',
+      'Verse of the Day',
+      '3 beginner workouts with video demos',
+      'Starter meal-prep plan with grocery list',
+      'Goal tracking',
+    ],
   },
   {
     id: 'monthly',
     name: 'Monthly',
     price: '$5.99',
     period: 'per month',
-    note: 'Cancel anytime',
-    features: ['Every workout + video demos', 'Every recipe & meal-prep plan', 'Goal tracking'],
+    features: [
+      'Everything in Free',
+      'Every workout + video demos',
+      'Every recipe and meal-prep plan',
+      // The Daniel Fast itself is free for everyone, so it isn't listed as a paid feature.
+      'All guided plans, including all 4 weeks of every meal plan',
+      'Cancel anytime',
+    ],
   },
   {
     id: 'yearly',
@@ -30,7 +42,7 @@ export const PLANS: {
     price: '$47.99',
     period: 'per year',
     note: 'Works out to $4.00/month — save 33%',
-    features: ['Everything in Monthly', 'Best value if you stick with it'],
+    features: ['Everything in Monthly', 'Save 33% vs. monthly', 'Cancel anytime'],
   },
 ];
 
