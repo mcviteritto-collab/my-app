@@ -96,7 +96,7 @@ function MealPrepSection() {
 
   return (
     <>
-      <VerseCard verse={MEAL_VERSE} label="✝️ At the table" />
+      <VerseCard verse={MEAL_VERSE} label="At the table" />
 
       <Card>
         <Eyebrow>🗓️ Meal prep this week</Eyebrow>

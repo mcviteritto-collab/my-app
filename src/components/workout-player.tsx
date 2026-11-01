@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { HandHeart } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -82,7 +83,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
               Logging your prayer keeps your Grace Streak going.
             </ThemedText>
           </Card>
-          <VerseCard verse={verseOfTheDay()} label="✝️ Sabbath rest" prayButton />
+          <VerseCard verse={verseOfTheDay()} label="Sabbath rest" prayButton />
           {tomorrow && <TomorrowCard title={tomorrow.title} meta={tomorrow.eyebrow} />}
         </>
       ) : locked ? (
@@ -184,7 +185,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
                 <ThemedText type="smallBold" style={styles.moveName}>
                   🎉 Workout logged! Great job showing up.
                 </ThemedText>
-                <Eyebrow>🙏 A moment of thanks</Eyebrow>
+                <Eyebrow icon={HandHeart}>A moment of thanks</Eyebrow>
                 <ThemedText style={styles.prayer}>{moment.prayer}</ThemedText>
                 <Eyebrow>Reflect</Eyebrow>
                 <ThemedText type="small">{moment.prompt}</ThemedText>

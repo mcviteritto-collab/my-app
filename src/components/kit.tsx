@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { IconText, type LucideIcon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, GoalGradients, MaxContentWidth, Spacing } from '@/constants/theme';
 import type { GoalId } from '@/data/types';
@@ -99,9 +100,12 @@ export function Button({
   onPress,
   variant = 'primary',
   disabled,
+  icon,
 }: {
   title: string;
   onPress: () => void;
+  /** Optional icon in front of the title. */
+  icon?: LucideIcon;
   /** `outline` is a quiet, bordered button for a status (like "Current plan"), not an action. */
   variant?: 'primary' | 'secondary' | 'ghost' | 'light' | 'outline';
   disabled?: boolean;
@@ -132,7 +136,13 @@ export function Button({
         variant === 'outline' && { borderWidth: 1.5, borderColor: theme.border },
         (pressed || disabled) && styles.pressed,
       ]}>
-      <ThemedText style={[styles.buttonText, { color: fg }]}>{title}</ThemedText>
+      {icon ? (
+        <IconText icon={icon} color={fg} style={styles.buttonText}>
+          {title}
+        </IconText>
+      ) : (
+        <ThemedText style={[styles.buttonText, { color: fg }]}>{title}</ThemedText>
+      )}
     </Pressable>
   );
 }
@@ -244,8 +254,15 @@ export function Badge({ children }: { children: ReactNode }) {
   );
 }
 
-/** Small all-caps label above a section or value. */
-export function Eyebrow({ children }: { children: ReactNode }) {
+/** Small all-caps label above a section or value, with an optional icon in front. */
+export function Eyebrow({ children, icon }: { children: ReactNode; icon?: LucideIcon }) {
+  if (icon) {
+    return (
+      <IconText icon={icon} themeColor="textSecondary" style={styles.eyebrow}>
+        {children}
+      </IconText>
+    );
+  }
   return (
     <ThemedText themeColor="textSecondary" style={styles.eyebrow}>
       {children}

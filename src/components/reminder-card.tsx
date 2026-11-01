@@ -1,6 +1,8 @@
+import { Bell } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { IconText } from '@/components/icon';
 import { Button, Card, Choice, Eyebrow } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -55,11 +57,11 @@ export function ReminderCard() {
 
   return (
     <Card>
-      <Eyebrow>🔔 Daily reminder</Eyebrow>
+      <Eyebrow icon={Bell}>Daily reminder</Eyebrow>
       {!REMINDERS_SUPPORTED ? (
         <ThemedText type="small" themeColor="textSecondary">
           Reminders are sent by the phone app, not the website. Open Faith for Fitness on your phone and turn them on
-          here: Today → 🔔, or Profile.
+          from the bell on Today, or from Profile.
         </ThemedText>
       ) : (
         <>
@@ -108,16 +110,16 @@ export function ReminderPrompt() {
   if (!REMINDERS_SUPPORTED || decidedBefore) return null;
   if (profile.reminders?.on) {
     return (
-      <ThemedText type="smallBold" style={{ color: theme.accent }}>
-        🔔 Reminder set for 6 PM. Change it anytime in Profile.
-      </ThemedText>
+      <IconText icon={Bell} type="smallBold" color={theme.accent}>
+        Reminder set for 6 PM. Change it anytime in Profile.
+      </IconText>
     );
   }
   if (profile.reminders) return null;
 
   return (
     <Card>
-      <Eyebrow>🔔 Want a daily nudge?</Eyebrow>
+      <Eyebrow icon={Bell}>Want a daily nudge?</Eyebrow>
       <ThemedText type="small" themeColor="textSecondary">
         We’ll remind you on days you haven’t trained yet, so you keep showing up.
       </ThemedText>

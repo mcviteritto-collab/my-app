@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
+import { Bell, Flame, Footprints, HandHeart } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon, IconText } from '@/components/icon';
 import { Button, Card, Eyebrow, HeroCard, Screen } from '@/components/kit';
 import { WeighInCard } from '@/components/bulk-cards';
 import { DanielFastCard } from '@/components/daniel-fast-card';
@@ -53,7 +55,7 @@ export default function Today() {
           accessibilityLabel="Reminders"
           onPress={() => router.push('/reminders')}
           style={({ pressed }) => [styles.bell, { backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
-          <ThemedText style={styles.bellIcon}>🔔</ThemedText>
+          <Icon icon={Bell} size="large" />
           {profile.reminders?.on && <View style={[styles.bellDot, { backgroundColor: theme.accent }]} />}
         </Pressable>
       </View>
@@ -62,9 +64,9 @@ export default function Today() {
         <View style={styles.rowBetween}>
           <View>
             <Eyebrow>Grace Streak</Eyebrow>
-            <ThemedText style={[styles.streak, { color: theme.accent }]}>
-              🔥 {streak.days} {streak.days === 1 ? 'day' : 'days'}
-            </ThemedText>
+            <IconText icon={Flame} size="large" color={theme.accent} style={styles.streak}>
+              {streak.days} {streak.days === 1 ? 'day' : 'days'}
+            </IconText>
           </View>
           <View style={styles.right}>
             <Eyebrow>Workouts this week</Eyebrow>
@@ -78,9 +80,9 @@ export default function Today() {
           {streakMessage(streak)}
         </ThemedText>
         {steps !== null && (
-          <ThemedText type="smallBold" style={{ color: theme.accent }}>
-            👟 {steps.toLocaleString()} steps today
-          </ThemedText>
+          <IconText icon={Footprints} type="smallBold" color={theme.accent}>
+            {steps.toLocaleString()} steps today
+          </IconText>
         )}
       </Card>
 
@@ -102,9 +104,9 @@ export default function Today() {
         ) : plan.today.rest ? (
           <Card>
             <Eyebrow>Today</Eyebrow>
-            <ThemedText type="smallBold" style={styles.doneTitle}>
-              🙏 Rest day
-            </ThemedText>
+            <IconText icon={HandHeart} type="smallBold" style={styles.doneTitle}>
+              Rest day
+            </IconText>
             <ThemedText type="small" themeColor="textSecondary">
               Recover and spend time in the Word. Logging your prayer above keeps your streak. Tomorrow:{' '}
               {plan.tomorrow.title}.
@@ -150,7 +152,6 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
   header: { flex: 1, gap: Spacing.one, marginTop: Spacing.two },
   bell: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.two },
-  bellIcon: { fontSize: 22, lineHeight: 28 },
   bellDot: { position: 'absolute', top: 10, right: 11, width: 9, height: 9, borderRadius: 5 },
   pressed: { opacity: 0.75 },
   hello: { fontSize: 32, lineHeight: 36, fontWeight: 900, textTransform: 'uppercase', letterSpacing: -0.5 },

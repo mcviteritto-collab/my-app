@@ -1,3 +1,4 @@
+import { Cross } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -75,7 +76,7 @@ export default function Goals() {
 
       {faithIdeas.length > 0 && (
         <Card>
-          <Eyebrow>✝️ Faith goals</Eyebrow>
+          <Eyebrow icon={Cross}>Faith goals</Eyebrow>
           <ThemedText type="small" themeColor="textSecondary">
             Grow your spirit alongside your strength. Tap to add.
           </ThemedText>

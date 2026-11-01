@@ -1,5 +1,7 @@
+import { Cross, HandHeart } from 'lucide-react-native';
 import { StyleSheet } from 'react-native';
 
+import { IconText } from '@/components/icon';
 import { Button, Card, Eyebrow } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
 import { useSession } from '@/context/session';
@@ -9,7 +11,7 @@ import { dayKey } from '@/lib/dates';
 
 export function VerseCard({
   verse,
-  label = '✝️ Verse of the day',
+  label = 'Verse of the day',
   prayButton = false,
 }: {
   verse: Verse;
@@ -22,7 +24,7 @@ export function VerseCard({
   const prayed = profile.faithDays.includes(dayKey(new Date()));
   return (
     <Card>
-      <Eyebrow>{label}</Eyebrow>
+      <Eyebrow icon={Cross}>{label}</Eyebrow>
       <ThemedText style={styles.text}>“{verse.text}”</ThemedText>
       <ThemedText type="smallBold" style={{ color: theme.accent }}>
         {verse.ref} (KJV)
@@ -32,11 +34,11 @@ export function VerseCard({
       </ThemedText>
       {prayButton &&
         (prayed ? (
-          <ThemedText type="smallBold" style={{ color: theme.accent }}>
-            🙏 Prayed today. It counts toward your streak.
-          </ThemedText>
+          <IconText icon={HandHeart} type="smallBold" color={theme.accent}>
+            Prayed today. It counts toward your streak.
+          </IconText>
         ) : (
-          <Button title="🙏 I read & prayed today" variant="secondary" onPress={logFaith} />
+          <Button icon={HandHeart} title="I read & prayed today" variant="secondary" onPress={logFaith} />
         ))}
     </Card>
   );

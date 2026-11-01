@@ -13,6 +13,7 @@ import { Pressable, View, StyleSheet } from 'react-native';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+import { ICON_STROKE, IconSize } from './icon';
 import { ThemedText } from './themed-text';
 
 export default function AppTabs() {
@@ -54,7 +55,7 @@ export function TabButton({ children, isFocused, ref, icon: Icon, ...props }: Ta
       accessibilityRole="tab"
       accessibilityState={{ selected: !!isFocused }}
       style={({ pressed }) => [styles.tab, pressed && styles.pressed]}>
-      <Icon size={22} strokeWidth={2} color={color} />
+      <Icon size={IconSize.large} strokeWidth={ICON_STROKE} color={color} />
       <ThemedText numberOfLines={1} style={[styles.label, { color }]}>
         {children}
       </ThemedText>

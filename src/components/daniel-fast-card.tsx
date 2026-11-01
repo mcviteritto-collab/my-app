@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { HandHeart, Wheat } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { IconText } from '@/components/icon';
 import { Button, Card, Eyebrow, PressableCard, ProgressBar } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -29,8 +31,8 @@ export function DanielFastCard({ compact = false }: { compact?: boolean }) {
     const reading = DANIEL_FAST_DAYS[day - 1];
     return (
       <PressableCard onPress={() => router.push({ pathname: '/meals', params: { section: 'fast' } })}>
-        <Eyebrow>
-          🌾 Daniel Fast · Day {day} of {DANIEL_FAST_LENGTH}
+        <Eyebrow icon={Wheat}>
+          Daniel Fast · Day {day} of {DANIEL_FAST_LENGTH}
         </Eyebrow>
         <ThemedText type="smallBold">
           {reading.focus}: read {reading.ref}
@@ -72,7 +74,7 @@ export function DanielFastCard({ compact = false }: { compact?: boolean }) {
   if (!day) {
     return (
       <Card>
-        <Eyebrow>🌾 21-day Daniel Fast</Eyebrow>
+        <Eyebrow icon={Wheat}>21-day Daniel Fast</Eyebrow>
         <ThemedText style={styles.title}>Fast like Daniel</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Daniel ate only vegetables and water and came out healthier (Daniel 1:12–15). For 21 days: plant-based meal
@@ -87,7 +89,7 @@ export function DanielFastCard({ compact = false }: { compact?: boolean }) {
   if (day > DANIEL_FAST_LENGTH) {
     return (
       <Card style={{ backgroundColor: theme.accentSoft }}>
-        <Eyebrow>🌾 Daniel Fast</Eyebrow>
+        <Eyebrow icon={Wheat}>Daniel Fast</Eyebrow>
         <ThemedText style={styles.title}>🎉 You finished all 21 days!</ThemedText>
         <ThemedText type="small">
           Well done, good and faithful servant. Keep the habits that helped you most.
@@ -100,15 +102,17 @@ export function DanielFastCard({ compact = false }: { compact?: boolean }) {
   const reading = DANIEL_FAST_DAYS[day - 1];
   return (
     <Card>
-      <Eyebrow>
-        🌾 Daniel Fast · Day {day} of {DANIEL_FAST_LENGTH}
+      <Eyebrow icon={Wheat}>
+        Daniel Fast · Day {day} of {DANIEL_FAST_LENGTH}
       </Eyebrow>
       <ProgressBar value={day / DANIEL_FAST_LENGTH} />
       <ThemedText style={styles.title}>{reading.focus}</ThemedText>
       <ThemedText type="smallBold" style={{ color: theme.accent }}>
         Today’s reading: {reading.ref} (KJV)
       </ThemedText>
-      <ThemedText style={styles.prayer}>🙏 {reading.prayer}</ThemedText>
+      <IconText icon={HandHeart} multiline style={styles.prayer}>
+        {reading.prayer}
+      </IconText>
       <Button
         title={`📖 Read ${reading.ref}`}
         variant="secondary"
