@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Eyebrow, Field, ProgressBar } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { mealPlanById } from '@/data/meals';
 import { useTheme } from '@/hooks/use-theme';
@@ -167,5 +167,5 @@ const styles = StyleSheet.create({
   targets: { gap: Spacing.two },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   right: { alignItems: 'flex-end' },
-  big: { fontSize: 26, lineHeight: 32, fontWeight: 900 },
+  big: Type.screenTitle,
 });

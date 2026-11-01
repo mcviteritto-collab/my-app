@@ -1,10 +1,24 @@
 import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Fonts, ThemeColor } from '@/constants/theme';
+import { Fonts, ThemeColor, Type } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  /** Type-scale styles first; the rest are older names kept so existing screens don't change. */
+  type?:
+    | 'screenTitle'
+    | 'cardTitle'
+    | 'label'
+    | 'body'
+    | 'caption'
+    | 'default'
+    | 'title'
+    | 'small'
+    | 'smallBold'
+    | 'subtitle'
+    | 'link'
+    | 'linkPrimary'
+    | 'code';
   themeColor?: ThemeColor;
 };
 
@@ -15,21 +29,15 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 }
 
 const styles = StyleSheet.create({
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
-  },
-  smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 700,
-  },
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 500,
-  },
+  screenTitle: Type.screenTitle,
+  cardTitle: Type.cardTitle,
+  label: Type.label,
+  body: Type.body,
+  caption: Type.caption,
+  // Older names, now built from the scale: small = caption, default = body.
+  small: Type.caption,
+  smallBold: { ...Type.caption, fontWeight: 700 },
+  default: Type.body,
   title: {
     fontSize: 48,
     fontWeight: 600,

@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconText, type LucideIcon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset, GoalGradients, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, GoalGradients, MaxContentWidth, Spacing, Type } from '@/constants/theme';
 import type { GoalId } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -274,7 +274,11 @@ export function Heading({ title, subtitle }: { title: string; subtitle?: string 
   return (
     <View style={styles.heading}>
       <ThemedText style={styles.headingText}>{title}</ThemedText>
-      {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
+      {subtitle ? (
+        <ThemedText type="body" themeColor="textSecondary">
+          {subtitle}
+        </ThemedText>
+      ) : null}
     </View>
   );
 }
@@ -303,10 +307,11 @@ const styles = StyleSheet.create({
   heroTall: { minHeight: 260 },
   heroEmoji: { fontSize: 44, lineHeight: 52 },
   heroText: { gap: Spacing.one },
-  heroEyebrow: { color: '#FFFFFF', opacity: 0.85, fontSize: 12, lineHeight: 16, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase' },
-  heroTitle: { color: '#FFFFFF', fontSize: 26, lineHeight: 30, fontWeight: 900, textTransform: 'uppercase', letterSpacing: -0.5 },
-  heroTitleTall: { fontSize: 36, lineHeight: 40 },
-  heroMeta: { color: '#FFFFFF', opacity: 0.9, fontSize: 14, lineHeight: 20, fontWeight: 600 },
+  heroEyebrow: { ...Type.label, color: '#FFFFFF', opacity: 0.9 },
+  // Hero titles are big headings, so normal capitalization (caps are for small labels only).
+  heroTitle: { ...Type.screenTitle, color: '#FFFFFF', fontSize: 24, lineHeight: 30 },
+  heroTitleTall: { fontSize: Type.screenTitle.fontSize + 2, lineHeight: Type.screenTitle.lineHeight + 2 },
+  heroMeta: { ...Type.caption, color: '#FFFFFF', opacity: 0.95, fontWeight: 600 },
   button: {
     minHeight: 54,
     borderRadius: 999,
@@ -326,8 +331,8 @@ const styles = StyleSheet.create({
   fill: { height: '100%', borderRadius: 3 },
   badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: Spacing.two + 2, paddingVertical: 3 },
   badgeText: { fontSize: 11, lineHeight: 14, fontWeight: 800, letterSpacing: 0.8, textTransform: 'uppercase' },
-  eyebrow: { fontSize: 12, lineHeight: 16, fontWeight: 800, letterSpacing: 1.5, textTransform: 'uppercase' },
+  eyebrow: Type.label,
   heading: { gap: Spacing.one, marginTop: Spacing.two },
-  headingText: { fontSize: 34, lineHeight: 38, fontWeight: 900, textTransform: 'uppercase', letterSpacing: -0.5 },
-  disclaimer: { marginTop: Spacing.two, fontSize: 12, lineHeight: 16 },
+  headingText: Type.screenTitle,
+  disclaimer: { marginTop: Spacing.two, fontSize: 12, lineHeight: 17 },
 });

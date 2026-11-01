@@ -5,7 +5,7 @@
 
 import '@/global.css';
 
-import { Platform } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
 
 // Faith for Fitness is a dark, high-contrast app in every mode, with an electric-lime accent.
 const brand = {
@@ -13,7 +13,8 @@ const brand = {
   background: '#0A0A0A',
   backgroundElement: '#161616',
   backgroundSelected: '#262626',
-  textSecondary: '#9B9B9B',
+  // ~8.6:1 contrast on cards (#161616) and ~9.6:1 on the page background, well past WCAG AA (4.5:1).
+  textSecondary: '#B3B3B3',
   accent: '#C6F432',
   accentSoft: '#26300D',
   onAccent: '#0A0A0A',
@@ -57,6 +58,23 @@ export const Fonts = Platform.select({
     mono: 'var(--font-mono)',
   },
 });
+
+/**
+ * The app's type scale. Use these instead of one-off font sizes.
+ * ALL CAPS is only for `label`; headings and titles use normal capitalization.
+ */
+export const Type = {
+  /** Page headings: "Let's go, Sam", "Meal prep", "Goals". */
+  screenTitle: { fontSize: 30, lineHeight: 36, fontWeight: 900, letterSpacing: -0.5 },
+  /** The main line of a card. */
+  cardTitle: { fontSize: 18, lineHeight: 24, fontWeight: 800 },
+  /** Small all-caps label above a section, like "VERSE OF THE DAY". */
+  label: { fontSize: 12, lineHeight: 16, fontWeight: 800, letterSpacing: 1.2, textTransform: 'uppercase' },
+  /** Regular reading text. */
+  body: { fontSize: 16, lineHeight: 24, fontWeight: 500 },
+  /** Supporting text: details, hints, stats. */
+  caption: { fontSize: 14, lineHeight: 20, fontWeight: 500 },
+} as const satisfies Record<string, TextStyle>;
 
 export const Spacing = {
   half: 2,

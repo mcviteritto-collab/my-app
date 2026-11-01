@@ -10,7 +10,7 @@ import { useTodaySteps } from '@/components/health-card';
 import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
 import { WeekStrip } from '@/components/week-strip';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { verseOfTheDay } from '@/data/faith';
 import { goalById } from '@/data/goals';
@@ -76,7 +76,7 @@ export default function Today() {
           </View>
         </View>
         <WeekStrip profile={profile} />
-        <ThemedText type="small" themeColor={streak.onGrace ? 'text' : 'textSecondary'}>
+        <ThemedText type="caption" themeColor={streak.onGrace ? 'text' : 'textSecondary'}>
           {streakMessage(streak)}
         </ThemedText>
         {steps !== null && (
@@ -97,7 +97,7 @@ export default function Today() {
             <ThemedText type="smallBold" style={styles.doneTitle}>
               ✅ {plan.today.title}: done!
             </ThemedText>
-            <ThemedText type="small">
+            <ThemedText type="caption">
               Tomorrow: {plan.tomorrow.title} ({plan.tomorrow.eyebrow})
             </ThemedText>
           </Card>
@@ -107,7 +107,7 @@ export default function Today() {
             <IconText icon={HandHeart} type="smallBold" style={styles.doneTitle}>
               Rest day
             </IconText>
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               Recover and spend time in the Word. Logging your prayer above keeps your streak. Tomorrow:{' '}
               {plan.tomorrow.title}.
             </ThemedText>
@@ -135,7 +135,7 @@ export default function Today() {
         <Eyebrow>💡 Coach tip</Eyebrow>
         <ThemedText style={styles.tip}>{tip}</ThemedText>
         {goal && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Your focus: {goal.emoji} {goal.title}
           </ThemedText>
         )}
@@ -154,12 +154,13 @@ const styles = StyleSheet.create({
   bell: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.two },
   bellDot: { position: 'absolute', top: 10, right: 11, width: 9, height: 9, borderRadius: 5 },
   pressed: { opacity: 0.75 },
-  hello: { fontSize: 32, lineHeight: 36, fontWeight: 900, textTransform: 'uppercase', letterSpacing: -0.5 },
+  hello: Type.screenTitle,
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   right: { alignItems: 'flex-end' },
-  streak: { fontSize: 28, lineHeight: 34, fontWeight: 900 },
-  count: { fontSize: 20, lineHeight: 24, fontWeight: 900 },
-  doneTitle: { fontSize: 18 },
+  // The two headline numbers on the streak card share the screen-title size.
+  streak: Type.screenTitle,
+  count: Type.screenTitle,
+  doneTitle: Type.cardTitle,
   heroButton: { marginTop: Spacing.three },
-  tip: { fontSize: 17, lineHeight: 24, fontWeight: 700 },
+  tip: Type.cardTitle,
 });

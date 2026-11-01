@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 import { IconText } from '@/components/icon';
 import { Button, Card, Eyebrow } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
+import { Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import type { Verse } from '@/data/faith';
 import { useTheme } from '@/hooks/use-theme';
@@ -45,5 +46,6 @@ export function VerseCard({
 }
 
 const styles = StyleSheet.create({
-  text: { fontSize: 18, lineHeight: 26, fontWeight: 600, fontStyle: 'italic' },
+  // The verse reads as the card's title, set in italics like a quote.
+  text: { ...Type.cardTitle, lineHeight: 26, fontWeight: 600, fontStyle: 'italic' },
 });
