@@ -27,7 +27,7 @@ export function VerseCard({
     <Card>
       <Eyebrow icon={Cross}>{label}</Eyebrow>
       <ThemedText style={styles.text}>“{verse.text}”</ThemedText>
-      <ThemedText type="smallBold" style={{ color: theme.accent }}>
+      <ThemedText type="smallBold" style={{ color: theme.accentAlt }}>
         {verse.ref} (KJV)
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">

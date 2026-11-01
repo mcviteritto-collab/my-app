@@ -7,30 +7,50 @@ import '@/global.css';
 
 import { Platform, type TextStyle } from 'react-native';
 
-// Faith for Fitness is a dark, high-contrast app in every mode, with an electric-lime accent.
+// Faith for Fitness is a dark, high-contrast app in every mode.
+// The palette: background → card surface → text, one main accent (lime) and one secondary accent (gold).
 const brand = {
-  text: '#FFFFFF',
+  /** Page background. */
   background: '#0A0A0A',
+  /** Card surface. */
   backgroundElement: '#161616',
+  /** Raised surface inside a card: pressed/selected states, day circles, secondary buttons. */
   backgroundSelected: '#262626',
-  // ~8.6:1 contrast on cards (#161616) and ~9.6:1 on the page background, well past WCAG AA (4.5:1).
+  /** Primary text. */
+  text: '#FFFFFF',
+  /** Secondary text: ~8.6:1 contrast on cards and ~9.6:1 on the page, well past WCAG AA (4.5:1). */
   textSecondary: '#B3B3B3',
+  /** Main accent: buttons, active tab, progress, streak. */
   accent: '#C6F432',
   accentSoft: '#26300D',
+  /** Text and icons on a lime fill. */
   onAccent: '#0A0A0A',
+  /** Secondary accent, used for faith moments: verse references and grace days. */
+  accentAlt: '#F5C451',
+  /** Text on gradient hero cards, and the white button that sits on them. */
+  onGradient: '#FFFFFF',
   border: '#2B2B2B',
   danger: '#FF6B6B',
 } as const;
 
 export const Colors = { light: brand, dark: brand } as const;
 
-/** Hero-card gradients, one per goal. */
+/**
+ * The orange-to-pink gradient is reserved for the Today's Workout card.
+ * Deepened from #FF7A18 so white text stays readable (about 4.9:1 at its lightest point).
+ */
+export const FeaturedGradient = ['#C9430A', '#C2185B'] as const;
+
+/** Hero-card gradients for everywhere else, one per goal (never the orange-to-pink above). */
 export const GoalGradients = {
-  'lose-weight': ['#FF7A18', '#C2185B'],
+  'lose-weight': ['#9B3BE0', '#3B0A6B'],
   'build-muscle': ['#5B5BFF', '#1A1A6E'],
   'get-active': ['#18C98A', '#0B5F5A'],
   'more-energy': ['#FFC531', '#E2531A'],
 } as const;
+
+/** Corner radius for every card, so they all match. */
+export const CardRadius = 20;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 

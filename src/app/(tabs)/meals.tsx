@@ -7,7 +7,7 @@ import { DanielFastCard } from '@/components/daniel-fast-card';
 import { FoodLogCard } from '@/components/food-log-card';
 import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
-import { Spacing } from '@/constants/theme';
+import { CardRadius, Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { DANIEL_FAST_PLAN_ID } from '@/data/daniel-fast';
 import { VERSES } from '@/data/faith';
@@ -221,6 +221,6 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   slotLabel: { width: 76 },
-  newWeek: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
+  newWeek: { borderRadius: CardRadius, padding: Spacing.three, gap: Spacing.two },
   pressed: { opacity: 0.75 },
 });

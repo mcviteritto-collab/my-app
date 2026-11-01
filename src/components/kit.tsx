@@ -14,7 +14,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconText, type LucideIcon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset, GoalGradients, MaxContentWidth, Spacing, Type } from '@/constants/theme';
+import {
+  BottomTabInset,
+  CardRadius,
+  Colors,
+  FeaturedGradient,
+  GoalGradients,
+  MaxContentWidth,
+  Spacing,
+  Type,
+} from '@/constants/theme';
 import type { GoalId } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -62,6 +71,7 @@ export function HeroCard({
   meta,
   onPress,
   tall = false,
+  featured = false,
   children,
 }: PropsWithChildren<{
   goal: GoalId;
@@ -71,10 +81,12 @@ export function HeroCard({
   meta?: string;
   onPress?: () => void;
   tall?: boolean;
+  /** Today's Workout only: uses the orange-to-pink featured gradient instead of the goal's colors. */
+  featured?: boolean;
 }>) {
   const body = (
     <LinearGradient
-      colors={GoalGradients[goal]}
+      colors={featured ? FeaturedGradient : GoalGradients[goal]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={[styles.hero, tall && styles.heroTall]}>
@@ -115,14 +127,14 @@ export function Button({
     primary: theme.accent,
     secondary: theme.backgroundSelected,
     ghost: 'transparent',
-    light: '#FFFFFF',
+    light: theme.onGradient,
     outline: 'transparent',
   }[variant];
   const fg = {
     primary: theme.onAccent,
     secondary: theme.text,
     ghost: theme.accent,
-    light: '#0A0A0A',
+    light: theme.background,
     outline: theme.textSecondary,
   }[variant];
   return (
@@ -301,17 +313,18 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
-  card: { borderRadius: 20, padding: Spacing.three + 2, gap: Spacing.two },
+  card: { borderRadius: CardRadius, padding: Spacing.three + 2, gap: Spacing.two },
   pressed: { opacity: 0.75 },
-  hero: { borderRadius: 24, padding: Spacing.four, minHeight: 170, justifyContent: 'space-between', overflow: 'hidden' },
+  hero: { borderRadius: CardRadius, padding: Spacing.four, minHeight: 170, justifyContent: 'space-between', overflow: 'hidden' },
   heroTall: { minHeight: 260 },
   heroEmoji: { fontSize: 44, lineHeight: 52 },
   heroText: { gap: Spacing.one },
-  heroEyebrow: { ...Type.label, color: '#FFFFFF', opacity: 0.9 },
+  // Full-strength white on gradients so small text stays readable.
+  heroEyebrow: { ...Type.label, color: Colors.dark.onGradient },
   // Hero titles are big headings, so normal capitalization (caps are for small labels only).
-  heroTitle: { ...Type.screenTitle, color: '#FFFFFF', fontSize: 24, lineHeight: 30 },
+  heroTitle: { ...Type.screenTitle, color: Colors.dark.onGradient, fontSize: 24, lineHeight: 30 },
   heroTitleTall: { fontSize: Type.screenTitle.fontSize + 2, lineHeight: Type.screenTitle.lineHeight + 2 },
-  heroMeta: { ...Type.caption, color: '#FFFFFF', opacity: 0.95, fontWeight: 600 },
+  heroMeta: { ...Type.caption, color: Colors.dark.onGradient, fontWeight: 600 },
   button: {
     minHeight: 54,
     borderRadius: 999,
@@ -320,7 +333,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
   },
   buttonText: { fontSize: 15, lineHeight: 20, fontWeight: 800, letterSpacing: 1, textTransform: 'uppercase' },
-  choice: { borderRadius: 18, borderWidth: 1.5, padding: Spacing.three, gap: Spacing.half },
+  choice: { borderRadius: CardRadius, borderWidth: 1.5, padding: Spacing.three, gap: Spacing.half },
   choiceLabel: { fontSize: 16, lineHeight: 22, fontWeight: 800 },
   segments: { flexDirection: 'row', borderRadius: 999, padding: 4, gap: 4 },
   segment: { flex: 1, minHeight: 40, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.one },

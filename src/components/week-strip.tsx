@@ -18,7 +18,7 @@ const SPOKEN: Record<DayStatus, string> = {
 
 /**
  * Monday–Sunday row. Today has a lime ring; the dot underneath shows what happened:
- * filled = trained or prayed, outlined = a forgiven "grace" day, none = missed. Future days are dimmed.
+ * filled lime = trained or prayed, gold outline = a forgiven "grace" day, none = missed. Future days are dimmed.
  */
 export function WeekStrip({ profile }: { profile: Profile }) {
   const theme = useTheme();
@@ -75,7 +75,8 @@ export function WeekStrip({ profile }: { profile: Profile }) {
 function Marker({ status }: { status: DayStatus }) {
   const theme = useTheme();
   if (status === 'active') return <View style={[styles.dot, { backgroundColor: theme.accent }]} />;
-  if (status === 'grace') return <View style={[styles.dot, styles.ring, { borderColor: theme.accent }]} />;
+  // Grace days use the gold faith accent, so they read differently from active days at a glance.
+  if (status === 'grace') return <View style={[styles.dot, styles.ring, { borderColor: theme.accentAlt }]} />;
   // Missed, today (not yet logged) and future days: no marker, just keep the space.
   return <View style={styles.dot} />;
 }

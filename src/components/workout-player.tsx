@@ -8,7 +8,7 @@ import { LockedCard } from '@/components/locked-card';
 import { ReminderPrompt } from '@/components/reminder-card';
 import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
-import { Spacing } from '@/constants/theme';
+import { CardRadius, Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { postWorkoutMoment, verseOfTheDay } from '@/data/faith';
 import { useTheme } from '@/hooks/use-theme';
@@ -224,7 +224,7 @@ function TomorrowCard({ title, meta }: { title: string; meta: string }) {
 
 const styles = StyleSheet.create({
   block: { gap: Spacing.two },
-  move: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Spacing.three, borderRadius: 16 },
+  move: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Spacing.three, borderRadius: CardRadius },
   check: { fontSize: 20, lineHeight: 26 },
   flex: { flex: 1, gap: 2 },
   side: { alignItems: 'center', gap: Spacing.two },

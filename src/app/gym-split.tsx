@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card, Disclaimer, Eyebrow, HeroCard, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { CardRadius, Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import {
   PROGRAM_HOW_TO,
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
-    borderRadius: 16,
+    borderRadius: CardRadius,
     borderWidth: 2,
   },
   dayEmoji: { fontSize: 26, lineHeight: 32 },
