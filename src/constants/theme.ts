@@ -41,12 +41,15 @@ export const Colors = { light: brand, dark: brand } as const;
  */
 export const FeaturedGradient = ['#C9430A', '#C2185B'] as const;
 
-/** Hero-card gradients for everywhere else, one per goal (never the orange-to-pink above). */
+/**
+ * Hero-card gradients for everywhere else, one per goal (never the orange-to-pink above).
+ * Every color keeps white text at 4.5:1 or better (WCAG AA), even at its lightest point.
+ */
 export const GoalGradients = {
-  'lose-weight': ['#9B3BE0', '#3B0A6B'],
-  'build-muscle': ['#5B5BFF', '#1A1A6E'],
-  'get-active': ['#18C98A', '#0B5F5A'],
-  'more-energy': ['#FFC531', '#E2531A'],
+  'lose-weight': ['#9B3BE0', '#3B0A6B'], // purple, 5.1:1
+  'build-muscle': ['#5B5BFF', '#1A1A6E'], // blue, 4.8:1
+  'get-active': ['#0B7F57', '#0B5F5A'], // green, 5.0:1 (was #18C98A, 2.2:1)
+  'more-energy': ['#A85F00', '#6B3A00'], // amber gold, 4.9:1 (was #FFC531, 1.6:1)
 } as const;
 
 /** Corner radius for every card, so they all match. */
