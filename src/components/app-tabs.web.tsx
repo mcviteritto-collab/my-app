@@ -1,3 +1,4 @@
+import { Dumbbell, House, Target, User, Utensils, type LucideIcon } from 'lucide-react-native';
 import {
   Tabs,
   TabList,
@@ -10,9 +11,9 @@ import type { ComponentProps } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
 
 export default function AppTabs() {
   return (
@@ -21,19 +22,19 @@ export default function AppTabs() {
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton>Today</TabButton>
+            <TabButton icon={House}>Today</TabButton>
           </TabTrigger>
           <TabTrigger name="workouts" href="/workouts" asChild>
-            <TabButton>Workouts</TabButton>
+            <TabButton icon={Dumbbell}>Workouts</TabButton>
           </TabTrigger>
           <TabTrigger name="meals" href="/meals" asChild>
-            <TabButton>Meals</TabButton>
+            <TabButton icon={Utensils}>Meals</TabButton>
           </TabTrigger>
           <TabTrigger name="goals" href="/goals" asChild>
-            <TabButton>Goals</TabButton>
+            <TabButton icon={Target}>Goals</TabButton>
           </TabTrigger>
           <TabTrigger name="profile" href="/profile" asChild>
-            <TabButton>Profile</TabButton>
+            <TabButton icon={User}>Profile</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -41,34 +42,33 @@ export default function AppTabs() {
   );
 }
 
-export function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlotProps) {
+/** One tab: icon above a short label. Lime when active, muted gray otherwise. */
+export function TabButton({ children, isFocused, ref, icon: Icon, ...props }: TabTriggerSlotProps & { icon: LucideIcon }) {
+  const theme = useTheme();
+  const color = isFocused ? theme.accent : theme.textSecondary;
   return (
     <Pressable
       {...props}
       // expo-router's slot ref type doesn't match Pressable's yet; the runtime value is the same
       ref={ref as ComponentProps<typeof Pressable>['ref']}
-      style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'accentSoft' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
+      accessibilityRole="tab"
+      accessibilityState={{ selected: !!isFocused }}
+      style={({ pressed }) => [styles.tab, pressed && styles.pressed]}>
+      <Icon size={22} strokeWidth={2} color={color} />
+      <ThemedText numberOfLines={1} style={[styles.label, { color }]}>
+        {children}
+      </ThemedText>
     </Pressable>
   );
 }
 
 export function CustomTabList(props: TabListProps) {
+  const theme = useTheme();
   return (
     <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Faith for Fitness
-        </ThemedText>
-
+      <View style={[styles.innerContainer, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
         {props.children}
-      </ThemedView>
+      </View>
     </View>
   );
 }
@@ -78,31 +78,27 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     width: '100%',
-    padding: Spacing.three,
-    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
+    paddingBottom: Spacing.three,
     alignItems: 'center',
-    flexDirection: 'row',
   },
   innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.four,
-    borderRadius: Spacing.five,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    flexGrow: 1,
-    gap: Spacing.two,
+    width: '100%',
     maxWidth: MaxContentWidth,
+    flexDirection: 'row',
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.one,
   },
-  brandText: {
-    marginRight: 'auto',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButtonView: {
+  // Five equal columns: fits a 360px-wide phone with room to spare.
+  tab: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    gap: Spacing.half + 1,
     paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
   },
+  label: { fontSize: 11, lineHeight: 14, fontWeight: 700 },
+  pressed: { opacity: 0.7 },
 });
