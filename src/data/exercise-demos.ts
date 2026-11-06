@@ -1,24 +1,35 @@
+import type { AnimationObject } from 'lottie-react-native';
+
 /**
- * Animated demo clips (MoveKit MP4s) that ship inside the app, keyed by exercise name in lowercase.
+ * Animated exercise demos that ship inside the app, keyed by exercise name in lowercase.
+ * Our main source is the Vector Fitness Exercises Lottie library (licensed separately for
+ * commercial use, not the free LottieFiles samples). MP4 clips work too.
  *
- * To add a clip:
- *   1. Put the MP4 in assets/exercises/, e.g. assets/exercises/bodyweight-squats.mp4
- *   2. Add a line below:  'bodyweight squats': require('../../assets/exercises/bodyweight-squats.mp4'),
+ * To add one:
+ *   1. Put the file in assets/exercises/, e.g. assets/exercises/bodyweight-squats.json
+ *   2. Add a line below:
+ *        'bodyweight squats': lottie(require('../../assets/exercises/bodyweight-squats.json')),
+ *      or for a video:
+ *        'bodyweight squats': video(require('../../assets/exercises/bodyweight-squats.mp4')),
  *
- * Any exercise without a clip here still opens a YouTube search, so clips can be added a few at a time.
- * (MoveKit's license allows using clips inside the app, but not sharing the raw files.)
+ * Any exercise without a demo here still opens a YouTube search, so they can be added a few at a time.
  */
-const DEMOS: Record<string, number> = {
-  // 'bodyweight squats': require('../../assets/exercises/bodyweight-squats.mp4'),
+export type ExerciseDemoSource = { kind: 'lottie'; source: AnimationObject } | { kind: 'video'; source: number };
+
+export const lottie = (source: AnimationObject): ExerciseDemoSource => ({ kind: 'lottie', source });
+export const video = (source: number): ExerciseDemoSource => ({ kind: 'video', source });
+
+const DEMOS: Record<string, ExerciseDemoSource> = {
+  // 'bodyweight squats': lottie(require('../../assets/exercises/bodyweight-squats.json')),
 };
 
-/** Moves that can share another move's clip. */
+/** Moves that can share another move's demo. */
 const ALIASES: Record<string, string> = {
   'jumping jacks (or step jacks)': 'jumping jacks',
 };
 
-/** The bundled demo clip for an exercise, if there is one. */
-export function demoFor(exerciseName: string): number | undefined {
+/** The bundled demo for an exercise, if there is one. */
+export function demoFor(exerciseName: string): ExerciseDemoSource | undefined {
   const key = exerciseName.trim().toLowerCase();
   return DEMOS[key] ?? DEMOS[ALIASES[key] ?? ''];
 }
