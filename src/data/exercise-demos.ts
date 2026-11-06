@@ -14,14 +14,35 @@ import type { AnimationObject } from 'lottie-react-native';
  *
  * Any exercise without a demo here still opens a YouTube search, so they can be added a few at a time.
  */
-export type ExerciseDemoSource = { kind: 'lottie'; source: AnimationObject } | { kind: 'video'; source: number };
+export type ExerciseDemoSource = (
+  | { kind: 'lottie'; source: AnimationObject }
+  | { kind: 'video'; source: number }
+) & {
+  /** A free evaluation sample, not yet covered by our commercial license. */
+  sample?: boolean;
+};
 
 export const lottie = (source: AnimationObject): ExerciseDemoSource => ({ kind: 'lottie', source });
 export const video = (source: number): ExerciseDemoSource => ({ kind: 'video', source });
+/** A free Vector Fitness sample from LottieFiles: fine for testing, NOT for the public release. */
+const sample = (source: AnimationObject): ExerciseDemoSource => ({ kind: 'lottie', source, sample: true });
 
+/**
+ * ⚠️ BEFORE PUBLISHING TO THE APP STORE / GOOGLE PLAY: every `sample(...)` entry below must be
+ * replaced with the licensed file (or removed). The creator's free samples are for testing only;
+ * commercial use needs their license (vectorfitexercises.com). `licenseCheck()` lists what's left.
+ */
 const DEMOS: Record<string, ExerciseDemoSource> = {
-  // 'bodyweight squats': lottie(require('../../assets/exercises/bodyweight-squats.json')),
+  // "Bench One Arm Dumbbell Row Exercise for Back" by Vector Fitness Exercises on LottieFiles.
+  'single-arm row': sample(require('../../assets/exercises/single-arm-row.json')),
 };
+
+/** Exercises still using an unlicensed sample. Must be empty before a public release. */
+export function licenseCheck() {
+  return Object.entries(DEMOS)
+    .filter(([, d]) => d.sample)
+    .map(([name]) => name);
+}
 
 /** Moves that can share another move's demo. */
 const ALIASES: Record<string, string> = {

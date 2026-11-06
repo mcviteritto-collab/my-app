@@ -23,6 +23,11 @@ export function ExerciseDemo({ demo, name }: { demo: ExerciseDemoSource; name: s
       <ThemedText type="caption" themeColor="textSecondary" style={styles.caption}>
         {name} · watch a few reps, then match the form
       </ThemedText>
+      {demo.sample && (
+        <ThemedText type="caption" style={[styles.caption, styles.sample, { color: theme.accentAlt }]}>
+          Sample animation by Vector Fitness Exercises · for testing only
+        </ThemedText>
+      )}
     </View>
   );
 }
@@ -49,4 +54,5 @@ const styles = StyleSheet.create({
   wrap: { borderRadius: CardRadius, overflow: 'hidden', paddingBottom: Spacing.two },
   media: { width: '100%', aspectRatio: 1 },
   caption: { paddingHorizontal: Spacing.three, textAlign: 'center' },
+  sample: { fontSize: 12, lineHeight: 16 },
 });
