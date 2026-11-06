@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { HandHeart } from 'lucide-react-native';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { ExerciseDemo } from '@/components/exercise-demo';
 import { Button, Card, Disclaimer, Eyebrow, HeroCard, Screen } from '@/components/kit';
 import { LockedCard } from '@/components/locked-card';
 import { ReminderPrompt } from '@/components/reminder-card';
@@ -10,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
 import { CardRadius, Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
+import { demoFor } from '@/data/exercise-demos';
 import { postWorkoutMoment, verseOfTheDay } from '@/data/faith';
 import { useTheme } from '@/hooks/use-theme';
 import { saveWorkoutToHealth } from '@/lib/health';
@@ -28,6 +30,8 @@ export function WorkoutPlayer({ session }: { session: Session }) {
   const [weights, setWeights] = useState<Record<string, string>>({});
   const [finished, setFinished] = useState(false);
   const [startedAt] = useState(() => new Date());
+  // Which move's animated demo is open (only one at a time, so videos don't pile up).
+  const [showDemo, setShowDemo] = useState<string | null>(null);
 
   const locked = !canUse(session, profile);
   const moment = postWorkoutMoment(profile.completed.length);
@@ -115,60 +119,76 @@ export function WorkoutPlayer({ session }: { session: Session }) {
                 const key = `${bi}-${mi}`;
                 const isDone = checked.has(key);
                 const last = profile.lifts[mv.name.toLowerCase()];
+                const demo = demoFor(mv.name);
                 return (
-                  <Pressable
-                    key={key}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: isDone }}
-                    onPress={() => toggle(key)}
-                    style={[styles.move, { backgroundColor: isDone ? theme.accentSoft : theme.backgroundElement }]}>
-                    <ThemedText style={styles.check}>{isDone ? '✅' : '⬜'}</ThemedText>
-                    <View style={styles.flex}>
-                      <ThemedText type="smallBold" style={styles.moveName}>
-                        {mv.name}
-                      </ThemedText>
-                      <ThemedText type="small" style={{ color: theme.accent }}>
-                        {mv.amount}
-                      </ThemedText>
-                      {mv.tip ? (
-                        <ThemedText type="small" themeColor="textSecondary">
-                          {mv.tip}
+                  <Fragment key={key}>
+                    <Pressable
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: isDone }}
+                      onPress={() => toggle(key)}
+                      style={[
+                        styles.move,
+                        {
+                          backgroundColor: isDone ? theme.accentSoft : theme.backgroundElement,
+                        },
+                      ]}>
+                      <ThemedText style={styles.check}>{isDone ? '✅' : '⬜'}</ThemedText>
+                      <View style={styles.flex}>
+                        <ThemedText type="smallBold" style={styles.moveName}>
+                          {mv.name}
                         </ThemedText>
-                      ) : null}
-                      {mv.trackWeight && last ? (
-                        <ThemedText type="small" themeColor="textSecondary">
-                          Last time: {last.weight} lb. Try to beat it!
+                        <ThemedText type="small" style={{ color: theme.accent }}>
+                          {mv.amount}
                         </ThemedText>
-                      ) : null}
-                    </View>
-                    <View style={styles.side}>
-                      {mv.trackWeight && (
-                        <TextInput
-                          accessibilityLabel={`Weight for ${mv.name} in pounds`}
-                          value={weights[mv.name] ?? ''}
-                          onChangeText={(t) => setWeights((w) => ({ ...w, [mv.name]: t.replace(/[^0-9.]/g, '') }))}
-                          keyboardType="numeric"
-                          placeholder={last ? String(last.weight) : 'lb'}
-                          placeholderTextColor={theme.textSecondary}
-                          style={[styles.weight, { color: theme.text, borderColor: theme.border }]}
-                        />
-                      )}
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Watch how to do ${mv.name}`}
-                        hitSlop={8}
-                        onPress={() => openExerciseVideo(mv)}
-                        style={({ pressed }) => [
-                          styles.watch,
-                          { backgroundColor: theme.background },
-                          pressed && styles.pressed,
-                        ]}>
-                        <ThemedText type="smallBold" style={{ color: theme.accent }}>
-                          ▶
-                        </ThemedText>
-                      </Pressable>
-                    </View>
-                  </Pressable>
+                        {mv.tip ? (
+                          <ThemedText type="small" themeColor="textSecondary">
+                            {mv.tip}
+                          </ThemedText>
+                        ) : null}
+                        {mv.trackWeight && last ? (
+                          <ThemedText type="small" themeColor="textSecondary">
+                            Last time: {last.weight} lb. Try to beat it!
+                          </ThemedText>
+                        ) : null}
+                      </View>
+                      <View style={styles.side}>
+                        {mv.trackWeight && (
+                          <TextInput
+                            accessibilityLabel={`Weight for ${mv.name} in pounds`}
+                            value={weights[mv.name] ?? ''}
+                            onChangeText={(t) =>
+                              setWeights((w) => ({
+                                ...w,
+                                [mv.name]: t.replace(/[^0-9.]/g, ''),
+                              }))
+                            }
+                            keyboardType="numeric"
+                            placeholder={last ? String(last.weight) : 'lb'}
+                            placeholderTextColor={theme.textSecondary}
+                            style={[styles.weight, { color: theme.text, borderColor: theme.border }]}
+                          />
+                        )}
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            demo && showDemo === key ? `Hide the ${mv.name} demo` : `Watch how to do ${mv.name}`
+                          }
+                          hitSlop={8}
+                          // Plays the animated demo right here when we have one; otherwise a YouTube search.
+                          onPress={() => (demo ? setShowDemo((s) => (s === key ? null : key)) : openExerciseVideo(mv))}
+                          style={({ pressed }) => [
+                            styles.watch,
+                            { backgroundColor: theme.background },
+                            pressed && styles.pressed,
+                          ]}>
+                          <ThemedText type="smallBold" style={{ color: theme.accent }}>
+                            {demo && showDemo === key ? '✕' : '▶'}
+                          </ThemedText>
+                        </Pressable>
+                      </View>
+                    </Pressable>
+                    {demo && showDemo === key && <ExerciseDemo source={demo} name={mv.name} />}
+                  </Fragment>
                 );
               })}
               {b.note ? (
@@ -224,7 +244,13 @@ function TomorrowCard({ title, meta }: { title: string; meta: string }) {
 
 const styles = StyleSheet.create({
   block: { gap: Spacing.two },
-  move: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Spacing.three, borderRadius: CardRadius },
+  move: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    padding: Spacing.three,
+    borderRadius: CardRadius,
+  },
   check: { fontSize: 20, lineHeight: 26 },
   flex: { flex: 1, gap: 2 },
   side: { alignItems: 'center', gap: Spacing.two },
@@ -239,7 +265,11 @@ const styles = StyleSheet.create({
     fontWeight: 700,
     textAlign: 'center',
   },
-  watch: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, borderRadius: 999 },
+  watch: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    borderRadius: 999,
+  },
   pressed: { opacity: 0.6 },
   prayer: { fontSize: 16, lineHeight: 24, fontStyle: 'italic' },
 });
