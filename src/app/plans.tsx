@@ -1,6 +1,7 @@
 import { Link, router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import type { PurchasesPackage } from 'react-native-purchases';
 
 import { Badge, Button, Card, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
@@ -9,14 +10,65 @@ import { useSession } from '@/context/session';
 import { PLANS } from '@/data/plans';
 import type { PlanId } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
+import { buyPlan, manageSubscriptions, restorePlan, STORE_BILLING, storePackages } from '@/lib/purchases';
 
 export default function Plans() {
   const { profile, choosePlan } = useSession();
   const theme = useTheme();
   // Start on the user's current plan — we never pre-select a paid option for them.
   const [selected, setSelected] = useState<PlanId>(profile.plan);
-  const [restoreNote, setRestoreNote] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [packages, setPackages] = useState<Partial<Record<PlanId, PurchasesPackage>>>({});
   const chosen = PLANS.find((p) => p.id === selected)!;
+  // Going from a paid plan back to Free is a cancel, which Apple handles in its own settings.
+  const downgrading = STORE_BILLING && selected === 'free' && profile.plan !== 'free';
+
+  useEffect(() => {
+    if (!STORE_BILLING) return;
+    storePackages()
+      .then(setPackages)
+      .catch(() => setMessage('Couldn’t reach the App Store. Check your connection and try again.'));
+  }, []);
+
+  const confirm = async () => {
+    setMessage(null);
+    if (!STORE_BILLING) {
+      // Test mode (website, Expo Go): switch plans with no payment.
+      choosePlan(selected);
+      return router.back();
+    }
+    if (selected === profile.plan) return router.back();
+    if (selected === 'free') return void manageSubscriptions().catch(() => {});
+    const pkg = packages[selected];
+    if (!pkg) return setMessage('Prices are still loading from the App Store. Try again in a moment.');
+    setBusy(true);
+    try {
+      const plan = await buyPlan(pkg);
+      if (plan) {
+        choosePlan(plan);
+        router.back();
+      }
+    } catch {
+      setMessage('The purchase didn’t go through. You haven’t been charged. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const restore = async () => {
+    if (!STORE_BILLING) return setMessage('Purchases aren’t connected yet, so there’s nothing to restore.');
+    setBusy(true);
+    try {
+      const plan = await restorePlan();
+      choosePlan(plan);
+      setMessage(plan === 'free' ? 'No subscription found for this Apple ID.' : 'Welcome back! Your Plus plan is restored.');
+    } catch {
+      setMessage('Couldn’t restore right now. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Screen>
@@ -47,7 +99,8 @@ export default function Plans() {
               )}
             </View>
             <ThemedText style={styles.price}>
-              {p.price}{' '}
+              {/* The App Store's own price string when available (local currency), else ours. */}
+              {packages[p.id]?.product.priceString ?? p.price}{' '}
               <ThemedText type="small" themeColor="textSecondary">
                 {p.period}
               </ThemedText>
@@ -80,25 +133,42 @@ export default function Plans() {
       })}
 
       <Button
-        title={selected === profile.plan ? 'Keep my current plan' : `Continue with ${chosen.name}`}
-        onPress={() => {
-          choosePlan(selected);
-          router.back();
-        }}
+        title={
+          busy
+            ? 'One moment…'
+            : selected === profile.plan
+              ? 'Keep my current plan'
+              : downgrading
+                ? 'Manage my subscription'
+                : `Continue with ${chosen.name}`
+        }
+        disabled={busy}
+        onPress={() => void confirm()}
       />
-
-      {/* TODO: connect real billing (RevenueCat or expo-iap) — needs a development build + App Store/Play accounts. */}
-      <View style={styles.finePrint}>
+      {downgrading && (
         <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-          Test mode: no payment is taken yet.
+          To switch to Free, cancel in your Apple subscription settings. You keep Plus until the period ends.
         </ThemedText>
+      )}
+      {message && (
+        <ThemedText type="small" style={[styles.center, { color: theme.accentAlt }]}>
+          {message}
+        </ThemedText>
+      )}
+
+      <View style={styles.finePrint}>
+        {!STORE_BILLING && (
+          <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+            Test mode: no payment is taken yet.
+          </ThemedText>
+        )}
         <ThemedText themeColor="textSecondary" style={[styles.small, styles.center]}>
+          {Platform.OS === 'ios' ? 'Payment is charged to your Apple ID account at confirmation of purchase. ' : ''}
           Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period.
           Manage or cancel anytime in your account settings.
         </ThemedText>
         <View style={styles.links}>
-          {/* Placeholder until real billing is connected; then this calls the store's restore. */}
-          <Pressable accessibilityRole="button" onPress={() => setRestoreNote(true)} hitSlop={8}>
+          <Pressable accessibilityRole="button" onPress={() => void restore()} disabled={busy} hitSlop={8}>
             <ThemedText style={[styles.small, styles.link, { color: theme.accent }]}>Restore purchases</ThemedText>
           </Pressable>
           <Link href="/terms" style={[styles.small, styles.link, { color: theme.accent }]}>
@@ -108,11 +178,6 @@ export default function Plans() {
             Privacy Policy
           </Link>
         </View>
-        {restoreNote && (
-          <ThemedText themeColor="textSecondary" style={[styles.small, styles.center]}>
-            Purchases aren’t connected yet, so there’s nothing to restore.
-          </ThemedText>
-        )}
       </View>
     </Screen>
   );

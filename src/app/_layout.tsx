@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Celebration } from '@/components/celebration';
+import { PurchaseSync } from '@/components/purchase-sync';
 import { ReminderSync } from '@/components/reminder-card';
 import { Colors } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/context/session';
@@ -29,6 +30,7 @@ export default function RootLayout() {
       <SessionProvider>
         <AnimatedSplashOverlay />
         <ReminderSync />
+        <PurchaseSync />
         <RootNavigator />
         <Celebration />
       </SessionProvider>
