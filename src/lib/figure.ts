@@ -88,6 +88,8 @@ export type FigureMove = {
 export const GROUND_Y = 172;
 /** Where a standing ankle sits. */
 export const ANKLE_Y = GROUND_Y - 4;
+/** Lowest the tip of a shoe may reach (the shoe is drawn thick, so this keeps it on the floor line). */
+const TOE_FLOOR = GROUND_Y - 0.5;
 
 export const LEN = { torso: 50, neck: 6, headR: 11, upper: 27, fore: 26, thigh: 37, shin: 36, foot: 11 };
 const SHOULDER_DROP = 5;
@@ -142,7 +144,7 @@ export function skeleton(move: FigureMove, pose: Pose): Skeleton {
     const left = s === 'l';
     const sign = left ? -1 : 1;
     // Arms
-    const reach = (left ? pose.lReach : pose.rReach) ?? pose.reach ?? 1;
+    const reach = pose.reach ?? 1;
     const shoulder = side(shoulderMid, sign * FRONT.shoulder);
     const handAt = left ? pose.lHand : pose.rHand;
     let elbow: Pt;
@@ -183,6 +185,11 @@ export function skeleton(move: FigureMove, pose: Pose): Skeleton {
         foot = (shin + 90) * (1 - w) + 90 * w;
       }
       toe = add(ankle, dir(foot, LEN.foot));
+      // Never let the toes poke through the floor: tip the foot up until it rests on it.
+      if (toe[1] > TOE_FLOOR && ankle[1] <= TOE_FLOOR) {
+        const tilt = (Math.acos(clamp((TOE_FLOOR - ankle[1]) / LEN.foot, -1, 1)) * 180) / Math.PI;
+        toe = add(ankle, dir(Math.sin(rad(foot)) < 0 ? -tilt : tilt, LEN.foot));
+      }
     }
     return { shoulder, elbow, hand, hip: h, knee, ankle, toe };
   };

@@ -1,11 +1,9 @@
 # Exercise demo animations
 
-Put the licensed Vector Fitness Exercises Lottie files (`.json`) for each exercise in this folder,
-named in lowercase with dashes, for example `bodyweight-squats.json` or `incline-push-ups.json`.
-MP4 videos work too.
+Every exercise in the app already plays our own animation (drawn in code, see
+`src/data/figure-moves.ts`), so nothing is needed here.
 
-Then list each one in `src/data/exercise-demos.ts` so the app knows which animation goes with which move.
-Exercises without one keep opening a YouTube search.
+Optional: to swap a move for an outside Lottie (`.json`) or MP4 file, put it in this folder and add it to
+`FILES` in `src/data/exercise-demos.ts`. Only use files you own or have a commercial license for.
 
-Only use files covered by our commercial license. The free samples on LottieFiles are for
-testing only. Don't share or resell the raw files, so keep this folder out of anything public.
+`single-arm-row.json` is an old free Vector Fitness sample (testing only). The app no longer uses it.
