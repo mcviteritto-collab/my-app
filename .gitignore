@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Netlify CLI link for the legal-site deploy
+.netlify

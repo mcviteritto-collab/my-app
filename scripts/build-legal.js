@@ -60,8 +60,17 @@ for (const key of ['privacy', 'terms']) {
   );
   fs.writeFileSync(path.join(out, `${key}.html`), html);
 }
+// The home page doubles as the App Store "Support URL": it must show how to contact us.
+const contact = email
+  ? `<section><h2>Contact support</h2><p>Questions, problems, or feedback? Email us at <a href="mailto:${esc(email)}">${esc(email)}</a> and we'll get back to you.</p>
+<p>Subscriptions are managed through your App Store or Google Play account. To cancel, open Settings → your name → Subscriptions on iPhone.</p>
+<p>To delete your account and all of its data, open the app and go to Profile → Delete my account.</p></section>`
+  : '';
 fs.writeFileSync(
   path.join(out, 'index.html'),
-  page('Legal', '<h1>Faith for Fitness</h1><p>Read our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p>')
+  page(
+    'Support',
+    `<h1>Faith for Fitness</h1><p>Beginner workouts, meal prep and daily faith, all in one app.</p>\n${contact}\n<section><h2>Legal</h2><p>Read our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p></section>`
+  )
 );
 console.log(`Wrote ${out}\\privacy.html, terms.html, index.html${email ? '' : '  (support email still blank in legal.json)'}`);
