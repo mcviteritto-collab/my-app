@@ -67,7 +67,8 @@ export function CustomTabList(props: TabListProps) {
   const theme = useTheme();
   return (
     <View {...props} style={styles.tabListContainer}>
-      <View style={[styles.innerContainer, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+      {/* A floating, nearly solid glass bar, so page content scrolling underneath doesn't show through. */}
+      <View style={[styles.innerContainer, { backgroundColor: 'rgba(18,18,18,0.94)', borderColor: theme.glassBorder }]}>
         {props.children}
       </View>
     </View>
@@ -87,8 +88,8 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MaxContentWidth,
     flexDirection: 'row',
-    borderRadius: CardRadius,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: CardRadius + 8,
+    borderWidth: 1,
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.one,
   },

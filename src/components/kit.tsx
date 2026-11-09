@@ -12,38 +12,83 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { IconText, type LucideIcon } from '@/components/icon';
+import { Icon, IconText, type LucideIcon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import {
+  AccentGlow,
   BottomTabInset,
   CardRadius,
   Colors,
   FeaturedGradient,
   GoalGradients,
   MaxContentWidth,
+  ScreenGlow,
   Spacing,
   Type,
 } from '@/constants/theme';
 import type { GoalId } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
-/** Scrollable page with safe-area padding and a readable max width. */
+/** Scrollable page with safe-area padding, a readable max width, and the soft lime glow at the top. */
 export function Screen({ children, tabs = false }: PropsWithChildren<{ tabs?: boolean }>) {
   const theme = useTheme();
   return (
-    <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: theme.background }]}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.screen, { paddingBottom: (tabs ? BottomTabInset : 0) + Spacing.six }]}>
-        {children}
-      </ScrollView>
-    </SafeAreaView>
+    <View style={[styles.flex, { backgroundColor: theme.background }]}>
+      <LinearGradient
+        colors={ScreenGlow.colors}
+        locations={ScreenGlow.locations}
+        style={styles.glow}
+        pointerEvents="none"
+      />
+      <SafeAreaView edges={['top']} style={styles.flex}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.screen, { paddingBottom: (tabs ? BottomTabInset : 0) + Spacing.six }]}>
+          {children}
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   );
 }
 
 export function Card({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   const theme = useTheme();
-  return <View style={[styles.card, { backgroundColor: theme.backgroundElement }, style]}>{children}</View>;
+  return (
+    <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }, style]}>
+      {children}
+    </View>
+  );
+}
+
+/** Round see-through icon button, for headers (bell, menu). */
+export function GlassIconButton({
+  icon,
+  label,
+  onPress,
+  dot = false,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+  /** Small lime dot, e.g. "reminders are on". */
+  dot?: boolean;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [
+        styles.iconButton,
+        { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder },
+        pressed && styles.pressed,
+      ]}>
+      <Icon icon={icon} />
+      {dot && <View style={[styles.iconDot, { backgroundColor: theme.accent }]} />}
+    </Pressable>
+  );
 }
 
 /** A card you can tap. */
@@ -56,7 +101,12 @@ export function PressableCard({
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.card, { backgroundColor: theme.backgroundElement }, pressed && styles.pressed, style]}>
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder },
+        pressed && styles.pressed,
+        style,
+      ]}>
       {children}
     </Pressable>
   );
@@ -146,6 +196,8 @@ export function Button({
         styles.button,
         { backgroundColor: bg },
         variant === 'outline' && { borderWidth: 1.5, borderColor: theme.border },
+        // The main action glows softly, like a light source on the dark page.
+        variant === 'primary' && !disabled && { boxShadow: AccentGlow },
         (pressed || disabled) && styles.pressed,
       ]}>
       {icon ? (
@@ -313,7 +365,17 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
-  card: { borderRadius: CardRadius, padding: Spacing.three + 2, gap: Spacing.two },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: ScreenGlow.height },
+  card: { borderRadius: CardRadius, borderWidth: 1, padding: Spacing.three + 2, gap: Spacing.two },
+  iconButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconDot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4 },
   pressed: { opacity: 0.75 },
   hero: { borderRadius: CardRadius, padding: Spacing.four, minHeight: 170, justifyContent: 'space-between', overflow: 'hidden' },
   heroTall: { minHeight: 260 },

@@ -12,13 +12,15 @@ import { Platform, type TextStyle } from 'react-native';
 const brand = {
   /** Page background. */
   background: '#0A0A0A',
-  /** Card surface. */
-  backgroundElement: '#161616',
+  /** Card surface: see-through "glass", so the top glow shows through softly. */
+  backgroundElement: 'rgba(255,255,255,0.06)',
   /** Raised surface inside a card: pressed/selected states, day circles, secondary buttons. */
-  backgroundSelected: '#262626',
+  backgroundSelected: 'rgba(255,255,255,0.11)',
+  /** Thin edge around glass cards and round icon buttons. */
+  glassBorder: 'rgba(255,255,255,0.10)',
   /** Primary text. */
   text: '#FFFFFF',
-  /** Secondary text: ~8.6:1 contrast on cards and ~9.6:1 on the page, well past WCAG AA (4.5:1). */
+  /** Secondary text: 4.9:1 or better everywhere, including glass cards over the top glow (WCAG AA is 4.5:1). */
   textSecondary: '#B3B3B3',
   /** Main accent: buttons, active tab, progress, streak. */
   accent: '#C6F432',
@@ -55,6 +57,20 @@ export const GoalGradients = {
 /** Corner radius for every card, so they all match. */
 export const CardRadius = 20;
 
+/**
+ * The soft lime glow at the top of every screen, fading into the page background.
+ * Deep enough that even gray text on a glass card at its brightest point stays readable
+ * (4.9:1; white text 12:1, lime 8:1). A brighter lime dropped gray text below WCAG AA.
+ */
+export const ScreenGlow = {
+  colors: ['#2A3A0B', '#151C07', '#0A0A0A'],
+  locations: [0, 0.45, 1],
+  height: 460,
+} as const;
+
+/** The soft lime halo around the main action button. */
+export const AccentGlow = '0px 0px 22px rgba(198, 244, 50, 0.45)';
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
@@ -88,7 +104,7 @@ export const Fonts = Platform.select({
  */
 export const Type = {
   /** Page headings: "Let's go, Sam", "Meal prep", "Goals". */
-  screenTitle: { fontSize: 30, lineHeight: 36, fontWeight: 900, letterSpacing: -0.5 },
+  screenTitle: { fontSize: 34, lineHeight: 39, fontWeight: 600, letterSpacing: -0.8 },
   /** The main line of a card. */
   cardTitle: { fontSize: 18, lineHeight: 24, fontWeight: 800 },
   /** Small all-caps label above a section, like "VERSE OF THE DAY". */
