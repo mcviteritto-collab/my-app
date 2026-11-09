@@ -54,9 +54,14 @@
 <body>
   <header>
     <strong>Faith for Fitness</strong>
-    <button data-w="375" data-h="667" data-se="1">iPhone SE</button>
-    <button data-w="393" data-h="852" aria-pressed="true">iPhone 15 / 16</button>
-    <button data-w="430" data-h="932">iPhone Pro Max</button>
+    <!-- Real screen sizes in points: the 16, 17 and 18 Pro share 402×874; the Pro Max models share 440×956. -->
+    <button data-w="402" data-h="874">16 Pro</button>
+    <button data-w="440" data-h="956">16 Pro Max</button>
+    <button data-w="402" data-h="874" aria-pressed="true">17 Pro</button>
+    <button data-w="440" data-h="956">17 Pro Max</button>
+    <button data-w="402" data-h="874">18 Pro</button>
+    <button data-w="440" data-h="956">18 Pro Max</button>
+    <button data-w="375" data-h="667" data-se="1" title="Smallest current iPhone, for checking tight layouts">SE</button>
     <button id="reload" title="Reload the app">↻ Reload</button>
   </header>
 
@@ -76,7 +81,7 @@
       <div class="button-home"></div>
     </div>
   </div>
-  <div class="note">Live preview of the app running on your computer · tap and scroll like a phone · sizes are real iPhone screen sizes</div>
+  <div class="note"><span id="sizeLabel">17 Pro · 402 × 874</span> · live preview of the app running on your computer · tap and scroll like a phone</div>
 
 <script>
   const phone = document.getElementById('phone');
@@ -84,7 +89,7 @@
   const stage = document.getElementById('stage');
   const app = document.getElementById('app');
   const buttons = [...document.querySelectorAll('button[data-w]')];
-  let size = { w: 393, h: 852, se: false };
+  let size = { w: 402, h: 874, se: false };
 
   function layout() {
     screen.style.width = size.w + 'px';
@@ -101,6 +106,7 @@
     buttons.forEach((x) => x.setAttribute('aria-pressed', 'false'));
     b.setAttribute('aria-pressed', 'true');
     size = { w: +b.dataset.w, h: +b.dataset.h, se: !!b.dataset.se };
+    document.getElementById('sizeLabel').textContent = b.textContent + ' · ' + size.w + ' × ' + size.h;
     layout();
   }));
   document.getElementById('reload').addEventListener('click', () => { app.src = app.src; check(); });
