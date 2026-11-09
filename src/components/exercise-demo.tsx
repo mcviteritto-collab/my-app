@@ -2,6 +2,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import LottieView from 'lottie-react-native';
 import { StyleSheet, View } from 'react-native';
 
+import { ExerciseFigure } from '@/components/exercise-figure';
 import { ThemedText } from '@/components/themed-text';
 import { CardRadius, Spacing } from '@/constants/theme';
 import type { ExerciseDemoSource } from '@/data/exercise-demos';
@@ -12,7 +13,11 @@ export function ExerciseDemo({ demo, name }: { demo: ExerciseDemoSource; name: s
   const theme = useTheme();
   return (
     <View style={[styles.wrap, { backgroundColor: theme.backgroundElement }]}>
-      {demo.kind === 'lottie' ? (
+      {demo.kind === 'figure' ? (
+        <View accessible accessibilityRole="image" accessibilityLabel={`Animated demo of ${name}`}>
+          <ExerciseFigure move={demo.move} />
+        </View>
+      ) : demo.kind === 'lottie' ? (
         // LottieView has no screen-reader label of its own, so the wrapper carries it.
         <View accessible accessibilityRole="image" accessibilityLabel={`Animated demo of ${name}`}>
           <LottieView source={demo.source} autoPlay loop resizeMode="contain" style={styles.media} />

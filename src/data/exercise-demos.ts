@@ -1,5 +1,7 @@
 import type { AnimationObject } from 'lottie-react-native';
 
+import type { FigureMoveId } from '@/data/figure-moves';
+
 /**
  * Animated exercise demos that ship inside the app, keyed by exercise name in lowercase.
  * Our main source is the Vector Fitness Exercises Lottie library (licensed separately for
@@ -17,6 +19,8 @@ import type { AnimationObject } from 'lottie-react-native';
 export type ExerciseDemoSource = (
   | { kind: 'lottie'; source: AnimationObject }
   | { kind: 'video'; source: number }
+  /** Our own animated trainer (src/data/figure-moves.ts): free, tiny, in our brand style. */
+  | { kind: 'figure'; move: FigureMoveId }
 ) & {
   /** A free evaluation sample, not yet covered by our commercial license. */
   sample?: boolean;
@@ -32,7 +36,13 @@ const sample = (source: AnimationObject): ExerciseDemoSource => ({ kind: 'lottie
  * replaced with the licensed file (or removed). The creator's free samples are for testing only;
  * commercial use needs their license (vectorfitexercises.com). `licenseCheck()` lists what's left.
  */
+const figure = (move: FigureMoveId): ExerciseDemoSource => ({ kind: 'figure', move });
+
 const DEMOS: Record<string, ExerciseDemoSource> = {
+  // Our own animations.
+  'bodyweight squats': figure('bodyweight-squat'),
+  'jumping jacks': figure('jumping-jacks'),
+  'glute bridges': figure('glute-bridge'),
   // "Bench One Arm Dumbbell Row Exercise for Back" by Vector Fitness Exercises on LottieFiles.
   'single-arm row': sample(require('../../assets/exercises/single-arm-row.json')),
 };
