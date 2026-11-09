@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 
 import { HealthCard } from '@/components/health-card';
 import { Button, Card, Heading, Screen } from '@/components/kit';
+import { LegalCard } from '@/components/legal-card';
 import { ReminderCard } from '@/components/reminder-card';
 import { ThemedText } from '@/components/themed-text';
 import { useSession } from '@/context/session';
@@ -45,6 +46,7 @@ export default function Profile() {
       <HealthCard />
 
       <Button title="Update my fitness answers" variant="secondary" onPress={() => router.push('/edit-answers')} />
+      <LegalCard />
       <Button title="Log out" variant="ghost" onPress={signOut} />
 
       {confirmDelete ? (

@@ -1,5 +1,6 @@
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { Button, Field, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
@@ -56,6 +57,20 @@ export function AuthForm({ mode }: { mode: 'sign-up' | 'sign-in' }) {
       {error && <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>}
 
       <Button title={busy ? 'Please wait…' : isSignUp ? 'Create account' : 'Log in'} onPress={submit} disabled={busy} />
+      {isSignUp && (
+        // Agreeing by signing up ("sign-in-wrap"): the terms are shown, linked, and right next to the button.
+        <ThemedText type="caption" themeColor="textSecondary" style={styles.agree}>
+          By creating an account, you agree to our{' '}
+          <Link href="/terms" style={[styles.link, { color: theme.accent }]}>
+            Terms of Service
+          </Link>{' '}
+          and{' '}
+          <Link href="/privacy" style={[styles.link, { color: theme.accent }]}>
+            Privacy Policy
+          </Link>
+          .
+        </ThemedText>
+      )}
       <Button
         title={isSignUp ? 'I already have an account' : 'New here? Create an account'}
         variant="ghost"
@@ -64,3 +79,8 @@ export function AuthForm({ mode }: { mode: 'sign-up' | 'sign-in' }) {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  agree: { textAlign: 'center' },
+  link: { fontWeight: 700, textDecorationLine: 'underline' },
+});
