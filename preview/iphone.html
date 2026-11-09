@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faith for Fitness · iPhone preview</title>
+<style>
+  :root {
+    --bg: #050505; --panel: #141414; --text: #fff; --muted: #b3b3b3; --accent: #C6F432;
+    --frame: #1b1b1d; --glow-top: #2A3A0B;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(1200px 700px at 50% -10%, #1a2508 0%, var(--bg) 60%);
+    color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center; overflow: hidden;
+  }
+  header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; padding: 14px 16px 6px; }
+  header strong { color: var(--accent); margin-right: 8px; }
+  button {
+    background: var(--panel); color: var(--text); border: 1px solid #2b2b2b; border-radius: 999px;
+    padding: 8px 14px; font: inherit; cursor: pointer;
+  }
+  button[aria-pressed="true"] { background: var(--accent); color: #0a0a0a; border-color: var(--accent); font-weight: 700; }
+  .stage { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  /* The phone is drawn at real iPhone size, then scaled to fit the window. */
+  .phone {
+    position: relative; flex: none; border-radius: 62px; padding: 14px; background: var(--frame);
+    box-shadow: 0 0 0 2px #3a3a3c, 0 30px 80px rgba(0,0,0,.6), 0 0 120px rgba(198,244,50,.08);
+    transform-origin: center center;
+  }
+  .side { position: absolute; width: 4px; background: #2c2c2e; border-radius: 2px; }
+  .screen { position: relative; overflow: hidden; border-radius: 48px; background: #0a0a0a; display: flex; flex-direction: column; }
+  .status {
+    flex: none; height: 54px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 30px 0 36px; font-weight: 600; font-size: 16px; background: var(--glow-top); color: #fff;
+  }
+  .status .icons { display: flex; gap: 6px; align-items: center; }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; background: #000; border-radius: 20px; z-index: 3; }
+  iframe { flex: 1; width: 100%; border: 0; display: block; background: #0a0a0a; }
+  .home { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.85); z-index: 3; pointer-events: none; }
+  .se .phone { border-radius: 44px; padding: 64px 12px; }
+  .se .screen { border-radius: 4px; }
+  .se .island { display: none; }
+  .se .status { height: 20px; font-size: 12px; padding: 0 10px; }
+  .se .home { display: none; }
+  .se .button-home { display: block; }
+  .button-home { display: none; position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%; border: 2px solid #3a3a3c; }
+  .note { color: var(--muted); font-size: 12px; padding: 4px 16px 12px; text-align: center; }
+  .offline { position: absolute; inset: 54px 0 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--muted); background: #0a0a0a; }
+</style>
+</head>
+<body>
+  <header>
+    <strong>Faith for Fitness</strong>
+    <button data-w="375" data-h="667" data-se="1">iPhone SE</button>
+    <button data-w="393" data-h="852" aria-pressed="true">iPhone 15 / 16</button>
+    <button data-w="430" data-h="932">iPhone Pro Max</button>
+    <button id="reload" title="Reload the app">↻ Reload</button>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="phone" id="phone">
+      <div class="side" style="left:-4px; top:150px; height:32px"></div>
+      <div class="side" style="left:-4px; top:210px; height:62px"></div>
+      <div class="side" style="left:-4px; top:285px; height:62px"></div>
+      <div class="side" style="right:-4px; top:230px; height:96px"></div>
+      <div class="screen" id="screen">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span class="icons">▂▄▆█ &nbsp;📶&nbsp; 🔋</span></div>
+        <iframe id="app" src="http://localhost:8081" title="Faith for Fitness app preview"></iframe>
+        <div class="offline" id="offline">The app isn’t running.<br>Open the “Faith for Fitness - Expo server” window (or ask Claude to start it), then press ↻ Reload.</div>
+        <div class="home"></div>
+      </div>
+      <div class="button-home"></div>
+    </div>
+  </div>
+  <div class="note">Live preview of the app running on your computer · tap and scroll like a phone · sizes are real iPhone screen sizes</div>
+
+<script>
+  const phone = document.getElementById('phone');
+  const screen = document.getElementById('screen');
+  const stage = document.getElementById('stage');
+  const app = document.getElementById('app');
+  const buttons = [...document.querySelectorAll('button[data-w]')];
+  let size = { w: 393, h: 852, se: false };
+
+  function layout() {
+    screen.style.width = size.w + 'px';
+    screen.style.height = size.h + 'px';
+    document.body.classList.toggle('se', size.se);
+    // Scale the whole phone down (never up) so it always fits the window.
+    const pad = 24;
+    const pw = phone.offsetWidth, ph = phone.offsetHeight;
+    const s = Math.min(1, (stage.clientWidth - pad) / pw, (stage.clientHeight - pad) / ph);
+    phone.style.transform = 'scale(' + s + ')';
+  }
+
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    buttons.forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    size = { w: +b.dataset.w, h: +b.dataset.h, se: !!b.dataset.se };
+    layout();
+  }));
+  document.getElementById('reload').addEventListener('click', () => { app.src = app.src; check(); });
+  window.addEventListener('resize', layout);
+  layout();
+
+  // Show a friendly message if the app server isn't running.
+  function check() {
+    fetch('http://localhost:8081/status', { mode: 'no-cors' })
+      .then(() => { document.getElementById('offline').style.display = 'none'; })
+      .catch(() => { document.getElementById('offline').style.display = 'flex'; });
+  }
+  check();
+</script>
+</body>
+</html>
