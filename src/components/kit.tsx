@@ -1,0 +1,413 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import type { PropsWithChildren, ReactNode } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+  type StyleProp,
+  type TextInputProps,
+  type ViewStyle,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Icon, IconText, type LucideIcon } from '@/components/icon';
+import { ThemedText } from '@/components/themed-text';
+import {
+  AccentGlow,
+  BottomTabInset,
+  CardRadius,
+  Colors,
+  FeaturedGradient,
+  GoalGradients,
+  MaxContentWidth,
+  ScreenGlow,
+  Spacing,
+  Type,
+} from '@/constants/theme';
+import type { GoalId } from '@/data/types';
+import { useTheme } from '@/hooks/use-theme';
+
+/** Scrollable page with safe-area padding, a readable max width, and the soft lime glow at the top. */
+export function Screen({ children, tabs = false }: PropsWithChildren<{ tabs?: boolean }>) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.flex, { backgroundColor: theme.background }]}>
+      <LinearGradient
+        colors={ScreenGlow.colors}
+        locations={ScreenGlow.locations}
+        style={styles.glow}
+        pointerEvents="none"
+      />
+      <SafeAreaView edges={['top']} style={styles.flex}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.screen, { paddingBottom: (tabs ? BottomTabInset : 0) + Spacing.six }]}>
+          {children}
+        </ScrollView>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+export function Card({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }, style]}>
+      {children}
+    </View>
+  );
+}
+
+/** Round see-through icon button, for headers (bell, menu). */
+export function GlassIconButton({
+  icon,
+  label,
+  onPress,
+  dot = false,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+  /** Small lime dot, e.g. "reminders are on". */
+  dot?: boolean;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [
+        styles.iconButton,
+        { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder },
+        pressed && styles.pressed,
+      ]}>
+      <Icon icon={icon} />
+      {dot && <View style={[styles.iconDot, { backgroundColor: theme.accent }]} />}
+    </Pressable>
+  );
+}
+
+/** A card you can tap. */
+export function PressableCard({
+  children,
+  onPress,
+  style,
+}: PropsWithChildren<{ onPress: () => void; style?: StyleProp<ViewStyle> }>) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder },
+        pressed && styles.pressed,
+        style,
+      ]}>
+      {children}
+    </Pressable>
+  );
+}
+
+/** Big gradient card used for workouts, plans and other featured content. */
+export function HeroCard({
+  goal,
+  emoji,
+  eyebrow,
+  title,
+  meta,
+  onPress,
+  tall = false,
+  featured = false,
+  children,
+}: PropsWithChildren<{
+  goal: GoalId;
+  emoji: string;
+  eyebrow?: string;
+  title: string;
+  meta?: string;
+  onPress?: () => void;
+  tall?: boolean;
+  /** Today's Workout only: uses the orange-to-pink featured gradient instead of the goal's colors. */
+  featured?: boolean;
+}>) {
+  const body = (
+    <LinearGradient
+      colors={featured ? FeaturedGradient : GoalGradients[goal]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.hero, tall && styles.heroTall]}>
+      <ThemedText style={styles.heroEmoji}>{emoji}</ThemedText>
+      <View style={styles.heroText}>
+        {eyebrow ? <ThemedText style={styles.heroEyebrow}>{eyebrow}</ThemedText> : null}
+        <ThemedText style={[styles.heroTitle, tall && styles.heroTitleTall]}>{title}</ThemedText>
+        {meta ? <ThemedText style={styles.heroMeta}>{meta}</ThemedText> : null}
+        {children}
+      </View>
+    </LinearGradient>
+  );
+  if (!onPress) return body;
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => pressed && styles.pressed}>
+      {body}
+    </Pressable>
+  );
+}
+
+export function Button({
+  title,
+  onPress,
+  variant = 'primary',
+  disabled,
+  icon,
+}: {
+  title: string;
+  onPress: () => void;
+  /** Optional icon in front of the title. */
+  icon?: LucideIcon;
+  /** `outline` is a quiet, bordered button for a status (like "Current plan"), not an action. */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'light' | 'outline';
+  disabled?: boolean;
+}) {
+  const theme = useTheme();
+  const bg = {
+    primary: theme.accent,
+    secondary: theme.backgroundSelected,
+    ghost: 'transparent',
+    light: theme.onGradient,
+    outline: 'transparent',
+  }[variant];
+  const fg = {
+    primary: theme.onAccent,
+    secondary: theme.text,
+    ghost: theme.accent,
+    light: theme.background,
+    outline: theme.textSecondary,
+  }[variant];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: bg },
+        variant === 'outline' && { borderWidth: 1.5, borderColor: theme.border },
+        // The main action glows softly, like a light source on the dark page.
+        variant === 'primary' && !disabled && { boxShadow: AccentGlow },
+        (pressed || disabled) && styles.pressed,
+      ]}>
+      {icon ? (
+        <IconText icon={icon} color={fg} style={styles.buttonText}>
+          {title}
+        </IconText>
+      ) : (
+        <ThemedText style={[styles.buttonText, { color: fg }]}>{title}</ThemedText>
+      )}
+    </Pressable>
+  );
+}
+
+/** Selectable option tile. */
+export function Choice({
+  label,
+  detail,
+  selected,
+  onPress,
+}: {
+  label: string;
+  detail?: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.choice,
+        {
+          backgroundColor: selected ? theme.accentSoft : theme.backgroundElement,
+          borderColor: selected ? theme.accent : theme.border,
+        },
+        pressed && styles.pressed,
+      ]}>
+      <ThemedText style={styles.choiceLabel}>{label}</ThemedText>
+      {detail ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {detail}
+        </ThemedText>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** A row of section buttons (like Meal Prep | Calories | Daniel Fast). */
+export function Segments<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { id: T; label: string }[];
+  value: T;
+  onChange: (id: T) => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.segments, { backgroundColor: theme.backgroundElement }]}>
+      {options.map((o) => {
+        const selected = o.id === value;
+        return (
+          <Pressable
+            key={o.id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(o.id)}
+            style={({ pressed }) => [
+              styles.segment,
+              selected && { backgroundColor: theme.accent },
+              pressed && styles.pressed,
+            ]}>
+            <ThemedText
+              numberOfLines={1}
+              style={[styles.segmentText, { color: selected ? theme.onAccent : theme.textSecondary }]}>
+              {o.label}
+            </ThemedText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.field}>
+      <Eyebrow>{label}</Eyebrow>
+      <TextInput
+        placeholderTextColor={theme.textSecondary}
+        style={[styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.backgroundElement }]}
+        {...props}
+      />
+    </View>
+  );
+}
+
+export function ProgressBar({ value }: { value: number }) {
+  const theme = useTheme();
+  const pct = Math.max(0, Math.min(1, value)) * 100;
+  return (
+    <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
+      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: theme.accent }]} />
+    </View>
+  );
+}
+
+export function Badge({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.badge, { backgroundColor: theme.accent }]}>
+      <ThemedText style={[styles.badgeText, { color: theme.onAccent }]}>{children}</ThemedText>
+    </View>
+  );
+}
+
+/** Small all-caps label above a section or value, with an optional icon in front. */
+export function Eyebrow({ children, icon }: { children: ReactNode; icon?: LucideIcon }) {
+  if (icon) {
+    return (
+      <IconText icon={icon} themeColor="textSecondary" style={styles.eyebrow}>
+        {children}
+      </IconText>
+    );
+  }
+  return (
+    <ThemedText themeColor="textSecondary" style={styles.eyebrow}>
+      {children}
+    </ThemedText>
+  );
+}
+
+export function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <View style={styles.heading}>
+      <ThemedText style={styles.headingText}>{title}</ThemedText>
+      {subtitle ? (
+        <ThemedText type="body" themeColor="textSecondary">
+          {subtitle}
+        </ThemedText>
+      ) : null}
+    </View>
+  );
+}
+
+export function Disclaimer() {
+  return (
+    <ThemedText type="small" themeColor="textSecondary" style={styles.disclaimer}>
+      This app is general guidance, not medical advice. Check with a doctor before starting a new exercise or diet
+      plan, especially if you have a health condition.
+    </ThemedText>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  screen: {
+    padding: Spacing.three,
+    gap: Spacing.three,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+  },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: ScreenGlow.height },
+  card: { borderRadius: CardRadius, borderWidth: 1, padding: Spacing.three + 2, gap: Spacing.two },
+  iconButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconDot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4 },
+  pressed: { opacity: 0.75 },
+  hero: { borderRadius: CardRadius, padding: Spacing.four, minHeight: 170, justifyContent: 'space-between', overflow: 'hidden' },
+  heroTall: { minHeight: 260 },
+  heroEmoji: { fontSize: 44, lineHeight: 52 },
+  heroText: { gap: Spacing.one },
+  // Full-strength white on gradients so small text stays readable.
+  heroEyebrow: { ...Type.label, color: Colors.dark.onGradient },
+  // Hero titles are big headings, so normal capitalization (caps are for small labels only).
+  heroTitle: { ...Type.screenTitle, color: Colors.dark.onGradient, fontSize: 24, lineHeight: 30 },
+  heroTitleTall: { fontSize: Type.screenTitle.fontSize + 2, lineHeight: Type.screenTitle.lineHeight + 2 },
+  heroMeta: { ...Type.caption, color: Colors.dark.onGradient, fontWeight: 600 },
+  button: {
+    minHeight: 54,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.four,
+  },
+  buttonText: { fontSize: 15, lineHeight: 20, fontWeight: 800, letterSpacing: 1, textTransform: 'uppercase' },
+  choice: { borderRadius: CardRadius, borderWidth: 1.5, padding: Spacing.three, gap: Spacing.half },
+  choiceLabel: { fontSize: 16, lineHeight: 22, fontWeight: 800 },
+  segments: { flexDirection: 'row', borderRadius: 999, padding: 4, gap: 4 },
+  segment: { flex: 1, minHeight: 40, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.one },
+  segmentText: { fontSize: 13, lineHeight: 18, fontWeight: 800 },
+  field: { gap: Spacing.one },
+  input: { minHeight: 54, borderRadius: 14, borderWidth: 1, paddingHorizontal: Spacing.three, fontSize: 16 },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 3 },
+  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: Spacing.two + 2, paddingVertical: 3 },
+  badgeText: { fontSize: 11, lineHeight: 14, fontWeight: 800, letterSpacing: 0.8, textTransform: 'uppercase' },
+  eyebrow: Type.label,
+  heading: { gap: Spacing.one, marginTop: Spacing.two },
+  headingText: Type.screenTitle,
+  disclaimer: { marginTop: Spacing.two, fontSize: 12, lineHeight: 17 },
+});

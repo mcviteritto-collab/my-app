@@ -1,0 +1,200 @@
+import { Link, router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import type { PurchasesPackage } from 'react-native-purchases';
+
+import { Badge, Button, Card, Screen } from '@/components/kit';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useSession } from '@/context/session';
+import { PLANS } from '@/data/plans';
+import type { PlanId } from '@/data/types';
+import { useTheme } from '@/hooks/use-theme';
+import { buyPlan, manageSubscriptions, restorePlan, STORE_BILLING, storePackages } from '@/lib/purchases';
+
+export default function Plans() {
+  const { profile, choosePlan } = useSession();
+  const theme = useTheme();
+  // Start on the user's current plan — we never pre-select a paid option for them.
+  const [selected, setSelected] = useState<PlanId>(profile.plan);
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [packages, setPackages] = useState<Partial<Record<PlanId, PurchasesPackage>>>({});
+  const chosen = PLANS.find((p) => p.id === selected)!;
+  // Going from a paid plan back to Free is a cancel, which Apple handles in its own settings.
+  const downgrading = STORE_BILLING && selected === 'free' && profile.plan !== 'free';
+
+  useEffect(() => {
+    if (!STORE_BILLING) return;
+    storePackages()
+      .then(setPackages)
+      .catch(() => setMessage('Couldn’t reach the App Store. Check your connection and try again.'));
+  }, []);
+
+  const confirm = async () => {
+    setMessage(null);
+    if (!STORE_BILLING) {
+      // Test mode (website, Expo Go): switch plans with no payment.
+      choosePlan(selected);
+      return router.back();
+    }
+    if (selected === profile.plan) return router.back();
+    if (selected === 'free') return void manageSubscriptions().catch(() => {});
+    const pkg = packages[selected];
+    if (!pkg) return setMessage('Prices are still loading from the App Store. Try again in a moment.');
+    setBusy(true);
+    try {
+      const plan = await buyPlan(pkg);
+      if (plan) {
+        choosePlan(plan);
+        router.back();
+      }
+    } catch {
+      setMessage('The purchase didn’t go through. You haven’t been charged. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const restore = async () => {
+    if (!STORE_BILLING) return setMessage('Purchases aren’t connected yet, so there’s nothing to restore.');
+    setBusy(true);
+    try {
+      const plan = await restorePlan();
+      choosePlan(plan);
+      setMessage(plan === 'free' ? 'No subscription found for this Apple ID.' : 'Welcome back! Your Plus plan is restored.');
+    } catch {
+      setMessage('Couldn’t restore right now. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Screen>
+      <ThemedText themeColor="textSecondary">
+        Simple, honest pricing. Start free and upgrade only if it’s helping you.
+      </ThemedText>
+
+      {PLANS.map((p) => {
+        const isCurrent = profile.plan === p.id;
+        const isSelected = p.id === selected;
+        const isYearly = p.id === 'yearly';
+        return (
+          <Card
+            key={p.id}
+            // Yearly always keeps the lime outline; it's the plan we highlight.
+            style={[styles.plan, { borderColor: isYearly ? theme.accent : theme.border }]}>
+            <View style={styles.row}>
+              <ThemedText type="smallBold" style={styles.name}>
+                {isSelected && !isCurrent ? '✓ ' : ''}
+                {p.name}
+              </ThemedText>
+              {isCurrent ? (
+                <ThemedText type="smallBold" themeColor="textSecondary" style={styles.currentLabel}>
+                  Current plan
+                </ThemedText>
+              ) : (
+                isYearly && <Badge>Best Value</Badge>
+              )}
+            </View>
+            <ThemedText style={styles.price}>
+              {/* The App Store's own price string when available (local currency), else ours. */}
+              {packages[p.id]?.product.priceString ?? p.price}{' '}
+              <ThemedText type="small" themeColor="textSecondary">
+                {p.period}
+              </ThemedText>
+            </ThemedText>
+            {p.note && <ThemedText type="small">{p.note}</ThemedText>}
+            <View style={styles.features}>
+              {p.features.map((f) => (
+                <View key={f} style={styles.feature}>
+                  <ThemedText type="small" style={{ color: theme.accent }}>
+                    ✓
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
+                    {f}
+                  </ThemedText>
+                </View>
+              ))}
+            </View>
+            {/* Card buttons only select. The one bright button at the bottom confirms. */}
+            {isCurrent ? (
+              <Button title="Current plan" variant="outline" onPress={() => setSelected(p.id)} />
+            ) : (
+              <Button
+                title={isSelected ? 'Selected' : `Choose ${p.name}`}
+                variant="secondary"
+                onPress={() => setSelected(p.id)}
+              />
+            )}
+          </Card>
+        );
+      })}
+
+      <Button
+        title={
+          busy
+            ? 'One moment…'
+            : selected === profile.plan
+              ? 'Keep my current plan'
+              : downgrading
+                ? 'Manage my subscription'
+                : `Continue with ${chosen.name}`
+        }
+        disabled={busy}
+        onPress={() => void confirm()}
+      />
+      {downgrading && (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+          To switch to Free, cancel in your Apple subscription settings. You keep Plus until the period ends.
+        </ThemedText>
+      )}
+      {message && (
+        <ThemedText type="small" style={[styles.center, { color: theme.accentAlt }]}>
+          {message}
+        </ThemedText>
+      )}
+
+      <View style={styles.finePrint}>
+        {!STORE_BILLING && (
+          <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+            Test mode: no payment is taken yet.
+          </ThemedText>
+        )}
+        <ThemedText themeColor="textSecondary" style={[styles.small, styles.center]}>
+          {Platform.OS === 'ios' ? 'Payment is charged to your Apple ID account at confirmation of purchase. ' : ''}
+          Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period.
+          Manage or cancel anytime in your account settings.
+        </ThemedText>
+        <View style={styles.links}>
+          <Pressable accessibilityRole="button" onPress={() => void restore()} disabled={busy} hitSlop={8}>
+            <ThemedText style={[styles.small, styles.link, { color: theme.accent }]}>Restore purchases</ThemedText>
+          </Pressable>
+          <Link href="/terms" style={[styles.small, styles.link, { color: theme.accent }]}>
+            Terms of Service
+          </Link>
+          <Link href="/privacy" style={[styles.small, styles.link, { color: theme.accent }]}>
+            Privacy Policy
+          </Link>
+        </View>
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  plan: { borderWidth: 2 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two },
+  name: { fontSize: 18 },
+  currentLabel: { fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase' },
+  price: { fontSize: 28, lineHeight: 36, fontWeight: 700 },
+  features: { gap: Spacing.one },
+  feature: { flexDirection: 'row', gap: Spacing.two },
+  finePrint: { gap: Spacing.two, marginTop: Spacing.two },
+  center: { textAlign: 'center' },
+  small: { fontSize: 12, lineHeight: 17 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: Spacing.three, rowGap: Spacing.one },
+  link: { fontWeight: 700, textDecorationLine: 'underline' },
+});
