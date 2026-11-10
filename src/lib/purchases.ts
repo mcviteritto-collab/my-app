@@ -1,71 +1,155 @@
-import { Platform } from 'react-native';
-import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
+import { AppState, Linking, Platform } from 'react-native';
 
 import type { PlanId } from '@/data/types';
+import { isExpoGo } from '@/lib/health-env';
 
 /**
- * Real subscriptions through Apple (and later Google), handled by RevenueCat.
+ * Real subscriptions straight through Apple's App Store (StoreKit 2, via expo-iap). No outside
+ * service: Apple takes the payment and StoreKit checks each purchase's signature on the phone.
  *
- * Setup (RevenueCat dashboard):
- *  - Entitlement id `plus`, attached to both subscription products.
- *  - A "current" offering with a Monthly and an Annual package.
- *  - The public Apple SDK key (starts with `appl_`) goes in EXPO_PUBLIC_REVENUECAT_IOS_KEY.
- *
- * Without a key (the website, Expo Go, local testing) the app stays in test mode:
- * choosing a plan just switches it, with no payment.
+ * Setup (App Store Connect → the app → Subscriptions): one group with these two product IDs.
+ * Without store billing (the website, Expo Go, Android until Google Play is set up) the
+ * Plans screen uses test mode in development or says purchases are unavailable in a store build.
  */
-export const PLUS_ENTITLEMENT = 'plus';
+export const PRODUCT_IDS = {
+  monthly: 'com.faithforfitness.plus.monthly',
+  yearly: 'com.faithforfitness.plus.yearly',
+} as const;
+const SKUS: string[] = Object.values(PRODUCT_IDS);
 
-const API_KEY = Platform.select({
-  ios: process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY,
-  android: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY,
-});
+export type PaidPlan = keyof typeof PRODUCT_IDS;
 
-/** True when payments are real (phone app with a RevenueCat key). */
-export const STORE_BILLING = Platform.OS !== 'web' && !!API_KEY;
+/** True when payments are real (the iPhone app's own build). */
+export const STORE_BILLING = Platform.OS === 'ios' && !isExpoGo;
 
-let configured = false;
+/** What the Plans screen shows for each paid plan: Apple's price in the person's own currency. */
+export type StoreProduct = { id: string; displayPrice: string };
 
-export function setupPurchases() {
-  if (!STORE_BILLING || configured || !API_KEY) return;
-  Purchases.configure({ apiKey: API_KEY });
-  configured = true;
+type Iap = typeof import('expo-iap');
+let iap: Iap | null = null;
+
+// Loaded on first use, never at startup, so the website and Expo Go never touch the native module.
+function store(): Iap {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy on purpose (see above)
+  iap ??= require('expo-iap') as Iap;
+  return iap;
 }
 
-/** Which plan the store says this person has paid for. */
-export function planFromCustomerInfo(info: CustomerInfo): PlanId {
-  const plus = info.entitlements.active[PLUS_ENTITLEMENT];
-  if (!plus) return 'free';
-  return /year|annual/i.test(plus.productIdentifier) ? 'yearly' : 'monthly';
+let connection: Promise<boolean> | null = null;
+
+/** Connects to the App Store once; a failed attempt is retried on the next call. */
+function connect() {
+  connection ??= store()
+    .initConnection()
+    .catch((e: unknown) => {
+      connection = null;
+      throw e;
+    });
+  return connection;
 }
 
-/** The Monthly and Yearly packages from the store, with real localized prices. */
-export async function storePackages(): Promise<Partial<Record<PlanId, PurchasesPackage>>> {
-  const offerings = await Purchases.getOfferings();
-  const packages = offerings.current?.availablePackages ?? [];
-  return {
-    monthly: packages.find((p) => p.packageType === Purchases.PACKAGE_TYPE.MONTHLY),
-    yearly: packages.find((p) => p.packageType === Purchases.PACKAGE_TYPE.ANNUAL),
+const planFor = (productId: string): PaidPlan | null =>
+  productId === PRODUCT_IDS.yearly ? 'yearly' : productId === PRODUCT_IDS.monthly ? 'monthly' : null;
+
+/** Which plan Apple says this person pays for right now. Throws if the store can't be reached. */
+async function currentPlan(): Promise<PlanId> {
+  await connect();
+  const active = (await store().getActiveSubscriptions(SKUS)).filter((s) => s.isActive).map((s) => s.productId);
+  if (active.includes(PRODUCT_IDS.yearly)) return 'yearly';
+  if (active.includes(PRODUCT_IDS.monthly)) return 'monthly';
+  return 'free';
+}
+
+/**
+ * Keeps the plan in step with Apple: checks when the app opens or comes back to the front,
+ * and grants a plan the moment a purchase (or renewal) arrives. Returns a stop function.
+ */
+export function watchPurchases(onPlan: (plan: PlanId) => void) {
+  let stopped = false;
+  // Offline or store trouble: keep the plan we have rather than dropping anyone to Free.
+  const refresh = () =>
+    void currentPlan()
+      .then((plan) => !stopped && onPlan(plan))
+      .catch(() => {});
+
+  // Every purchase is finished here and only here, so Apple doesn't replay it on each launch.
+  const purchases = store().purchaseUpdatedListener((purchase) => {
+    const plan = planFor(purchase.productId);
+    if (!plan || purchase.purchaseState !== 'purchased') return;
+    if (!stopped) onPlan(plan);
+    void store()
+      .finishTransaction({ purchase, isConsumable: false })
+      .catch(() => {});
+  });
+  const foreground = AppState.addEventListener('change', (state) => state === 'active' && refresh());
+  refresh();
+
+  return () => {
+    stopped = true;
+    purchases.remove();
+    foreground.remove();
   };
 }
 
-/** Opens Apple's payment sheet. Returns the new plan, or null if the person canceled. */
-export async function buyPlan(pkg: PurchasesPackage): Promise<PlanId | null> {
-  try {
-    const { customerInfo } = await Purchases.purchasePackage(pkg);
-    return planFromCustomerInfo(customerInfo);
-  } catch (e) {
-    if ((e as { code?: string }).code === Purchases.PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) return null;
-    throw e;
+/** The Monthly and Yearly subscriptions from the App Store, with real localized prices. */
+export async function storeProducts(): Promise<Partial<Record<PaidPlan, StoreProduct>>> {
+  await connect();
+  const products = (await store().fetchProducts({ skus: SKUS, type: 'subs' })) ?? [];
+  const out: Partial<Record<PaidPlan, StoreProduct>> = {};
+  for (const p of products) {
+    const plan = planFor(p.id);
+    if (plan) out[plan] = { id: p.id, displayPrice: p.displayPrice };
   }
+  return out;
 }
 
-/** "Restore purchases": finds subscriptions already bought with this Apple ID. */
+export type PurchaseResult = 'purchased' | 'cancelled' | 'pending';
+
+/**
+ * Opens Apple's payment sheet. Granting the plan and finishing the purchase happen in
+ * `watchPurchases`; this only reports how the sheet ended so the screen can respond.
+ */
+export function buyPlan(plan: PaidPlan): Promise<PurchaseResult> {
+  const sku = PRODUCT_IDS[plan];
+  const { purchaseUpdatedListener, purchaseErrorListener, isUserCancelledError, requestPurchase } = store();
+  return new Promise((resolve, reject) => {
+    const stop = () => {
+      success.remove();
+      failure.remove();
+    };
+    const success = purchaseUpdatedListener((purchase) => {
+      if (purchase.productId !== sku) return;
+      stop();
+      // "Ask to Buy" and similar: Apple approves it later, and watchPurchases grants it then.
+      resolve(purchase.purchaseState === 'purchased' ? 'purchased' : 'pending');
+    });
+    const failure = purchaseErrorListener((error) => {
+      stop();
+      if (isUserCancelledError(error)) resolve('cancelled');
+      else reject(error);
+    });
+    connect()
+      .then(() => requestPurchase({ request: { apple: { sku } }, type: 'subs' }))
+      .catch((e: unknown) => {
+        stop();
+        reject(e);
+      });
+  });
+}
+
+/** "Restore purchases": syncs with Apple, then reads what this Apple ID pays for. */
 export async function restorePlan(): Promise<PlanId> {
-  return planFromCustomerInfo(await Purchases.restorePurchases());
+  await connect();
+  await store().restorePurchases();
+  return currentPlan();
 }
 
 /** Canceling or switching plans happens in Apple's subscription settings. */
-export function manageSubscriptions() {
-  return Purchases.showManageSubscriptions();
+export async function manageSubscriptions() {
+  try {
+    await connect();
+    await store().deepLinkToSubscriptions();
+  } catch {
+    await Linking.openURL('https://apps.apple.com/account/subscriptions');
+  }
 }
