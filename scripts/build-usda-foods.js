@@ -23,6 +23,11 @@ function parseCSV(file, onRow) {
       row = [];
     } else field += c;
   }
+  // The last row, if the file doesn't end with a newline.
+  if (field !== '' || row.length) {
+    row.push(field);
+    if (header && row.length > 1) onRow(Object.fromEntries(header.map((h, j) => [h, row[j]])));
+  }
 }
 
 // Everyday foods that should rank first in search (names as they appear after cleanup below).

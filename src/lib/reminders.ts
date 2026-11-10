@@ -36,11 +36,20 @@ export async function enableReminders() {
   return asked.granted;
 }
 
+/** The reschedule in progress. Each new one waits for it, so two can't mix and leave duplicates. */
+let queue: Promise<void> = Promise.resolve();
+
 /**
  * Replaces all scheduled reminders with fresh ones based on the profile right now.
  * Called whenever the app opens, a workout is logged or the settings change.
  */
-export async function scheduleReminders(profile: Profile, now = new Date()) {
+export function scheduleReminders(profile: Profile, now = new Date()) {
+  const run = queue.then(() => replaceReminders(profile, now));
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function replaceReminders(profile: Profile, now: Date) {
   await Notifications.cancelAllScheduledNotificationsAsync();
   const settings = profile.reminders;
   if (!settings?.on) return;

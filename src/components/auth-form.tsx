@@ -1,5 +1,5 @@
 import { Link, router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { Button, Field, Screen } from '@/components/kit';
@@ -18,12 +18,21 @@ export function AuthForm({ mode }: { mode: 'sign-up' | 'sign-in' }) {
   const [busy, setBusy] = useState(false);
   const isSignUp = mode === 'sign-up';
 
+  // A ref (not just `busy`) so the keyboard's Return and a quick button tap can't both start a request.
+  const inFlight = useRef(false);
+
   const submit = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setError(null);
-    const err = isSignUp ? await signUp(name, email, password) : await signIn(email, password);
-    setBusy(false);
-    if (err) setError(err);
+    try {
+      const err = isSignUp ? await signUp(name, email, password) : await signIn(email, password);
+      if (err) setError(err);
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
   };
 
   return (

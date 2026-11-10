@@ -168,19 +168,22 @@ export function SessionProvider({ children }: PropsWithChildren) {
       if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) return 'Please enter a valid email.';
       if (password.length < 8) return 'Password must be at least 8 characters.';
 
-      const users = readJSON<StoredUser[]>(USERS_KEY, []);
-      if (users.some((u) => u.email === cleanEmail)) return 'An account with this email already exists.';
+      const taken = () => readJSON<StoredUser[]>(USERS_KEY, []).some((u) => u.email === cleanEmail);
+      if (taken()) return 'An account with this email already exists.';
 
       const salt = toHex(Crypto.getRandomBytes(16));
+      const passwordHash = await hashPassword(password, salt);
+      // Check again after the wait, in case a second tap signed up meanwhile, and add to the latest list.
+      if (taken()) return 'An account with this email already exists.';
       const stored: StoredUser = {
         id: Crypto.randomUUID(),
         name: name.trim(),
         email: cleanEmail,
         salt,
-        passwordHash: await hashPassword(password, salt),
+        passwordHash,
         createdAt: new Date().toISOString(),
       };
-      writeJSON(USERS_KEY, [...users, stored]);
+      writeJSON(USERS_KEY, [...readJSON<StoredUser[]>(USERS_KEY, []), stored]);
       startSession(stored);
       return null;
     },

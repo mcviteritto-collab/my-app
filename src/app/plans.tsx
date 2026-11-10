@@ -12,6 +12,13 @@ import type { PlanId } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 import { buyPlan, manageSubscriptions, restorePlan, STORE_BILLING, storePackages } from '@/lib/purchases';
 
+/**
+ * Free plan switching is only for testing (website, Expo Go, dev builds). A phone build from the
+ * store that is missing its RevenueCat key must never hand out Plus without payment.
+ */
+const TEST_MODE = !STORE_BILLING && (__DEV__ || Platform.OS === 'web');
+const UNAVAILABLE = 'Purchases are unavailable right now. Please try again later.';
+
 export default function Plans() {
   const { profile, choosePlan } = useSession();
   const theme = useTheme();
@@ -34,6 +41,8 @@ export default function Plans() {
   const confirm = async () => {
     setMessage(null);
     if (!STORE_BILLING) {
+      if (selected === profile.plan) return router.back();
+      if (!TEST_MODE) return setMessage(UNAVAILABLE);
       // Test mode (website, Expo Go): switch plans with no payment.
       choosePlan(selected);
       return router.back();
@@ -57,7 +66,9 @@ export default function Plans() {
   };
 
   const restore = async () => {
-    if (!STORE_BILLING) return setMessage('Purchases aren’t connected yet, so there’s nothing to restore.');
+    if (!STORE_BILLING) {
+      return setMessage(TEST_MODE ? 'Purchases aren’t connected yet, so there’s nothing to restore.' : UNAVAILABLE);
+    }
     setBusy(true);
     try {
       const plan = await restorePlan();
@@ -157,7 +168,7 @@ export default function Plans() {
       )}
 
       <View style={styles.finePrint}>
-        {!STORE_BILLING && (
+        {TEST_MODE && (
           <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
             Test mode: no payment is taken yet.
           </ThemedText>
