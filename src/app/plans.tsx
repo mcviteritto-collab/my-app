@@ -1,7 +1,6 @@
 import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import type { PurchasesPackage } from 'react-native-purchases';
 
 import { Badge, Button, Card, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
@@ -10,11 +9,19 @@ import { useSession } from '@/context/session';
 import { PLANS } from '@/data/plans';
 import type { PlanId } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
-import { buyPlan, manageSubscriptions, restorePlan, STORE_BILLING, storePackages } from '@/lib/purchases';
+import {
+  buyPlan,
+  manageSubscriptions,
+  type PaidPlan,
+  restorePlan,
+  STORE_BILLING,
+  type StoreProduct,
+  storeProducts,
+} from '@/lib/purchases';
 
 /**
- * Free plan switching is only for testing (website, Expo Go, dev builds). A phone build from the
- * store that is missing its RevenueCat key must never hand out Plus without payment.
+ * Free plan switching is only for testing (website, Expo Go, dev builds). A store build without
+ * App Store billing (Android until Google Play is set up) must never hand out Plus without payment.
  */
 const TEST_MODE = !STORE_BILLING && (__DEV__ || Platform.OS === 'web');
 const UNAVAILABLE = 'Purchases are unavailable right now. Please try again later.';
@@ -26,16 +33,20 @@ export default function Plans() {
   const [selected, setSelected] = useState<PlanId>(profile.plan);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [packages, setPackages] = useState<Partial<Record<PlanId, PurchasesPackage>>>({});
+  const [products, setProducts] = useState<Partial<Record<PaidPlan, StoreProduct>> | null>(null);
   const chosen = PLANS.find((p) => p.id === selected)!;
   // Going from a paid plan back to Free is a cancel, which Apple handles in its own settings.
   const downgrading = STORE_BILLING && selected === 'free' && profile.plan !== 'free';
+  const priceOf = (id: PlanId) => (id === 'free' ? undefined : products?.[id]?.displayPrice);
 
   useEffect(() => {
     if (!STORE_BILLING) return;
-    storePackages()
-      .then(setPackages)
-      .catch(() => setMessage('Couldn’t reach the App Store. Check your connection and try again.'));
+    storeProducts()
+      .then(setProducts)
+      .catch(() => {
+        setProducts({});
+        setMessage('Couldn’t reach the App Store. Check your connection and try again.');
+      });
   }, []);
 
   const confirm = async () => {
@@ -49,14 +60,17 @@ export default function Plans() {
     }
     if (selected === profile.plan) return router.back();
     if (selected === 'free') return void manageSubscriptions().catch(() => {});
-    const pkg = packages[selected];
-    if (!pkg) return setMessage('Prices are still loading from the App Store. Try again in a moment.');
+    if (!products) return setMessage('Prices are still loading from the App Store. Try again in a moment.');
+    if (!products[selected]) return setMessage(UNAVAILABLE);
     setBusy(true);
     try {
-      const plan = await buyPlan(pkg);
-      if (plan) {
-        choosePlan(plan);
+      const result = await buyPlan(selected);
+      if (result === 'purchased') {
+        // PurchaseSync has already switched the plan; this just makes sure the screen agrees.
+        choosePlan(selected);
         router.back();
+      } else if (result === 'pending') {
+        setMessage('Your purchase is waiting for approval. Plus turns on as soon as it’s approved.');
       }
     } catch {
       setMessage('The purchase didn’t go through. You haven’t been charged. Please try again.');
@@ -111,7 +125,7 @@ export default function Plans() {
             </View>
             <ThemedText style={styles.price}>
               {/* The App Store's own price string when available (local currency), else ours. */}
-              {packages[p.id]?.product.priceString ?? p.price}{' '}
+              {priceOf(p.id) ?? p.price}{' '}
               <ThemedText type="small" themeColor="textSecondary">
                 {p.period}
               </ThemedText>
