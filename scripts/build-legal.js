@@ -66,11 +66,18 @@ const contact = email
 <p>Subscriptions are managed through your App Store or Google Play account. To cancel, open Settings → your name → Subscriptions on iPhone.</p>
 <p>To delete your account and all of its data, open the app and go to Profile → Delete my account.</p></section>`
   : '';
-fs.writeFileSync(
-  path.join(out, 'index.html'),
-  page(
-    'Support',
-    `<h1>Faith for Fitness</h1><p>Beginner workouts, meal prep and daily faith, all in one app.</p>\n${contact}\n<section><h2>Legal</h2><p>Read our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p></section>`
-  )
+// The landing page in website/index.html (with its own support section) is the home page when it
+// exists; otherwise a plain support page is generated.
+const landing = path.join(root, 'website', 'index.html');
+if (fs.existsSync(landing)) fs.copyFileSync(landing, path.join(out, 'index.html'));
+else
+  fs.writeFileSync(
+    path.join(out, 'index.html'),
+    page(
+      'Support',
+      `<h1>Faith for Fitness</h1><p>Beginner workouts, meal prep and daily faith, all in one app.</p>\n${contact}\n<section><h2>Legal</h2><p>Read our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p></section>`
+    )
+  );
+console.log(
+  `Wrote ${out}\\privacy.html, terms.html, index.html${fs.existsSync(landing) ? ' (landing page)' : ''}${email ? '' : '  (support email still blank in legal.json)'}`
 );
-console.log(`Wrote ${out}\\privacy.html, terms.html, index.html${email ? '' : '  (support email still blank in legal.json)'}`);
