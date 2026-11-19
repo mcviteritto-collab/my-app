@@ -44,3 +44,6 @@ example
 
 # Netlify CLI link for the legal-site deploy
 .netlify
+
+# Apple review contact (name, email, phone) for eas metadata:push; private, never committed
+.store-review.local.json

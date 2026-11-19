@@ -3,7 +3,10 @@
   "apple": {
     "version": "1.0.0",
     "copyright": "2026 Faith for Fitness",
-    "categories": ["HEALTH_AND_FITNESS", "LIFESTYLE"],
+    "categories": [
+      "HEALTH_AND_FITNESS",
+      "LIFESTYLE"
+    ],
     "info": {
       "en-US": {
         "title": "Faith for Fitness",
@@ -29,6 +32,29 @@
     },
     "release": {
       "automaticRelease": false
+    },
+    "advisory": {
+      "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+      "contests": "NONE",
+      "gamblingSimulated": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "matureOrSuggestiveThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+      "gambling": false,
+      "unrestrictedWebAccess": false,
+      "kidsAgeBand": null,
+      "ageRatingOverride": "NONE",
+      "koreaAgeRatingOverride": "NONE"
+    },
+    "review": {
+      "demoRequired": false,
+      "notes": "Accounts are stored only on the device, so no demo account is needed. On first launch, tap \"Get started — it's free\", create an account with any email and a password of at least 8 characters, then answer the short quiz.\n\nFaith for Fitness Plus is sold as two auto-renewable subscriptions (Monthly and Yearly). Open them from Profile > See plans, or from any locked workout or recipe. Restore purchases, Terms of Use and Privacy Policy links are on the same screen.\n\nApple Health access is optional and only used to show steps and save finished workouts."
     }
   }
 }
