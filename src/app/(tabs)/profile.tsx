@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { HealthCard } from '@/components/health-card';
 import { Button, Card, Heading, Screen } from '@/components/kit';
@@ -9,6 +9,9 @@ import { ReminderCard } from '@/components/reminder-card';
 import { ThemedText } from '@/components/themed-text';
 import { useSession } from '@/context/session';
 import { PLANS } from '@/data/plans';
+
+// Each store's app may only name its own store (App Store guideline 2.3.10).
+const STORE_NAME = Platform.OS === 'android' ? 'Google Play' : 'App Store';
 
 export default function Profile() {
   const { user, profile, signOut, deleteAccount } = useSession();
@@ -54,7 +57,7 @@ export default function Profile() {
           <ThemedText type="smallBold">Delete your account?</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             This erases your login, workouts, streak, goals, meal prep and weigh-ins from this phone. It can’t be
-            undone. A paid plan must be canceled separately in your App Store or Google Play settings.
+            undone. A paid plan must be canceled separately in your {STORE_NAME} settings.
           </ThemedText>
           <Button title="Yes, delete everything" onPress={deleteAccount} />
           <Button title="Cancel" variant="secondary" onPress={() => setConfirmDelete(false)} />

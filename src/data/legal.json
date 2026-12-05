@@ -1,6 +1,6 @@
 {
   "supportEmail": "support.faithforfitness@gmail.com",
-  "updated": "November 10, 2026",
+  "updated": "December 5, 2026",
   "privacy": {
     "title": "Privacy Policy",
     "intro": "Faith for Fitness (\"we\", \"us\") is built to keep your information private. The short version: we don't sell your data, we don't show ads, we don't track you across other apps or websites, and almost everything you enter stays on your own device.",
@@ -18,19 +18,19 @@
         ]
       },
       {
-        "heading": "2. Apple Health and Health Connect",
+        "heading": "2. Apple Health",
         "body": [
-          "If you choose to connect Apple Health (iPhone) or Health Connect (Android), the app only:",
+          "If you choose to connect Apple Health, the app only:",
           "• Reads your step count, to show today's steps.",
           "• Saves workouts you finish in the app, so they count toward your activity.",
-          "Health data is used only to provide these features. It stays on your device, is never sent to us, is never used for advertising or marketing, and is never sold or shared with anyone. You can turn off access anytime in your phone's Health or Health Connect settings."
+          "Health data is used only to provide these features. It stays on your device, is never sent to us, is never used for advertising or marketing, and is never sold or shared with anyone. You can turn off access anytime in your iPhone's Health settings."
         ]
       },
       {
         "heading": "3. Subscriptions and payments",
         "body": [
-          "Paid plans are purchased through Apple's App Store (or Google Play). Apple or Google handles your payment; we never see your card or billing details.",
-          "The app checks which plan you have directly with Apple (or Google) on your device. We don't use any outside subscription service, and your purchase records stay with Apple or Google; we don't store them on any server."
+          "Paid plans are purchased through Apple's App Store. Apple handles your payment; we never see your card or billing details.",
+          "The app checks which plan you have directly with Apple on your device. We don't use any outside subscription service, and your purchase records stay with Apple; we don't store them on any server."
         ]
       },
       {
@@ -55,9 +55,9 @@
         "heading": "7. Your choices",
         "body": [
           "• Delete everything: Profile → Delete my account removes your account and all of its data from the device.",
-          "• Health access: turn it off anytime in Apple Health or Health Connect settings.",
+          "• Health access: turn it off anytime in your iPhone's Health settings.",
           "• Reminders: turn them off on the Reminders page or in Profile.",
-          "• Subscriptions: manage or cancel anytime in your Apple ID (or Google Play) subscription settings. Purchase records are kept by Apple or Google under their privacy policies."
+          "• Subscriptions: manage or cancel anytime in your Apple ID subscription settings. Purchase records are kept by Apple under its privacy policy."
         ]
       },
       {
@@ -93,10 +93,10 @@
         "heading": "3. Subscriptions",
         "body": [
           "Faith for Fitness is free to use with a limited set of features. Faith for Fitness Plus unlocks every workout, recipe and meal plan, and is offered as a monthly subscription ($5.99 per month) or a yearly subscription ($47.99 per year), or the equivalent price shown in your local currency.",
-          "• Payment is charged to your Apple ID (or Google Play account) when you confirm the purchase.",
+          "• Payment is charged to your Apple ID when you confirm the purchase.",
           "• Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours before the period ends.",
-          "• You can manage or cancel your subscription anytime in your App Store (or Google Play) account settings. Canceling stops future renewals; you keep Plus until the end of the period you paid for.",
-          "• Refunds are handled by Apple or Google under their refund policies.",
+          "• You can manage or cancel your subscription anytime in your App Store account settings. Canceling stops future renewals; you keep Plus until the end of the period you paid for.",
+          "• Refunds are handled by Apple under its refund policies.",
           "• If prices change, we'll tell you in advance, and the new price applies from your next renewal.",
           "On iPhone, Apple's Standard Licensed Application End User License Agreement (EULA) also applies, together with these terms."
         ]
@@ -116,7 +116,7 @@
       {
         "heading": "6. Other services",
         "body": [
-          "The app can connect to Apple Health or Health Connect and can open other websites, such as YouTube or a Bible website. We aren't responsible for those services or their content."
+          "The app can connect to Apple Health and can open other websites, such as YouTube or a Bible website. We aren't responsible for those services or their content."
         ]
       },
       {
