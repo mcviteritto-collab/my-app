@@ -43,6 +43,10 @@ function RootNavigator() {
   const { user, profile } = useSession();
   const signedIn = !!user;
   const onboarded = !!profile.answers;
+  // Where this user belongs. Every group redirects here when it's closed to them; without it,
+  // Expo Router falls back to the first open screen it finds, which sent new users to Terms
+  // with no way out (App Review rejection, guideline 2.1).
+  const home = !signedIn ? '/welcome' : onboarded ? '/' : '/onboarding';
 
   return (
     <Stack
@@ -53,17 +57,17 @@ function RootNavigator() {
         headerTitleStyle: { fontWeight: '800' },
         headerBackButtonDisplayMode: 'minimal',
       }}>
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={!signedIn} redirectTo={home}>
         <Stack.Screen name="welcome" />
         <Stack.Screen name="sign-up" options={{ headerShown: true, title: 'Create account' }} />
         <Stack.Screen name="sign-in" options={{ headerShown: true, title: 'Log in' }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={signedIn && !onboarded}>
+      <Stack.Protected guard={signedIn && !onboarded} redirectTo={home}>
         <Stack.Screen name="onboarding" />
       </Stack.Protected>
 
-      <Stack.Protected guard={signedIn && onboarded}>
+      <Stack.Protected guard={signedIn && onboarded} redirectTo={home}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: 'Workout' }} />
         <Stack.Screen name="gym-split" options={{ headerShown: true, title: 'Gym Split' }} />

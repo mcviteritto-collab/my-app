@@ -1,6 +1,7 @@
+import { router, useNavigation } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Heading, Screen } from '@/components/kit';
+import { Button, Card, Heading, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import legal from '@/data/legal.json';
@@ -18,9 +19,16 @@ export function withEmail(text: string) {
  */
 export function LegalPage({ doc }: { doc: 'privacy' | 'terms' }) {
   const d: Doc = legal[doc];
+  const navigation = useNavigation();
+  // Opened without a screen behind it (e.g. from a link), the header has no back arrow,
+  // so give an always-visible way into the app.
+  const leave = navigation.canGoBack() ? null : (
+    <Button title="Back to the app" variant="secondary" onPress={() => router.replace('/')} />
+  );
   return (
     <Screen>
       <Heading title={d.title} subtitle={`Last updated ${legal.updated}`} />
+      {leave}
       <ThemedText type="body">{d.intro}</ThemedText>
       {d.sections.map((s) => (
         <Card key={s.heading}>
@@ -34,6 +42,7 @@ export function LegalPage({ doc }: { doc: 'privacy' | 'terms' }) {
           </View>
         </Card>
       ))}
+      {leave}
     </Screen>
   );
 }
