@@ -22,8 +22,11 @@ export type PaidPlan = keyof typeof PRODUCT_IDS;
 /** True when payments are real (the iPhone app's own build). */
 export const STORE_BILLING = Platform.OS === 'ios' && !isExpoGo;
 
-/** What the Plans screen shows for each paid plan: Apple's price in the person's own currency. */
-export type StoreProduct = { id: string; displayPrice: string };
+/**
+ * What the Plans screen shows for each paid plan: Apple's price in the person's own currency.
+ * `price`/`currency` are the raw numbers behind it, for working out the yearly plan's monthly cost.
+ */
+export type StoreProduct = { id: string; displayPrice: string; price?: number; currency?: string };
 
 type Iap = typeof import('expo-iap');
 let iap: Iap | null = null;
@@ -98,7 +101,7 @@ export async function storeProducts(): Promise<Partial<Record<PaidPlan, StorePro
   const out: Partial<Record<PaidPlan, StoreProduct>> = {};
   for (const p of products) {
     const plan = planFor(p.id);
-    if (plan) out[plan] = { id: p.id, displayPrice: p.displayPrice };
+    if (plan) out[plan] = { id: p.id, displayPrice: p.displayPrice, price: p.price ?? undefined, currency: p.currency };
   }
   return out;
 }

@@ -1,6 +1,8 @@
 import type { PlanId } from './types';
 
-// Fair pricing: yearly is a real, modest discount (12 × $5.99 = $71.88 → $47.99), not an inflated anchor.
+// Fair pricing: yearly is a real, modest discount (12 × $5.99 = $71.88 → $49.99), not an inflated anchor.
+// These are the US prices, matching App Store Connect. In the iPhone app the Plans screen shows
+// Apple's own prices instead, in the person's currency.
 export const PLANS: {
   id: PlanId;
   name: string;
@@ -39,10 +41,10 @@ export const PLANS: {
   {
     id: 'yearly',
     name: 'Yearly',
-    price: '$47.99',
+    price: '$49.99',
     period: 'per year',
-    note: 'Works out to $4.00/month — save 33%',
-    features: ['Everything in Monthly', 'Save 33% vs. monthly', 'Cancel anytime'],
+    note: 'Works out to $4.17/month — save 30%',
+    features: ['Everything in Monthly', 'Cancel anytime'],
   },
 ];
 

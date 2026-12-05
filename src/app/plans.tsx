@@ -26,6 +26,23 @@ import {
 const TEST_MODE = !STORE_BILLING && (__DEV__ || Platform.OS === 'web');
 const UNAVAILABLE = 'Purchases are unavailable right now. Please try again later.';
 
+/**
+ * "Works out to $4.17/month — save 30%" from Apple's own prices for this person's storefront.
+ * Left out when the prices aren't loaded or can't be compared, rather than showing a wrong number.
+ */
+function yearlyNote(products: Partial<Record<PaidPlan, StoreProduct>> | null): string | undefined {
+  const month = products?.monthly;
+  const year = products?.yearly;
+  if (!month?.price || !year?.price || !year.currency || month.currency !== year.currency) return undefined;
+  const save = Math.floor((1 - year.price / (month.price * 12)) * 100); // round down: never overstate it
+  try {
+    const perMonth = new Intl.NumberFormat(undefined, { style: 'currency', currency: year.currency }).format(year.price / 12);
+    return save > 0 ? `Works out to ${perMonth}/month — save ${save}%` : `Works out to ${perMonth}/month`;
+  } catch {
+    return undefined;
+  }
+}
+
 export default function Plans() {
   const { profile, choosePlan } = useSession();
   const theme = useTheme();
@@ -38,6 +55,8 @@ export default function Plans() {
   // Going from a paid plan back to Free is a cancel, which Apple handles in its own settings.
   const downgrading = STORE_BILLING && selected === 'free' && profile.plan !== 'free';
   const priceOf = (id: PlanId) => (id === 'free' ? undefined : products?.[id]?.displayPrice);
+  // With real App Store prices the yearly note is worked out from them, so it's right in every currency.
+  const noteOf = (id: PlanId, note?: string) => (STORE_BILLING && id === 'yearly' ? yearlyNote(products) : note);
 
   useEffect(() => {
     if (!STORE_BILLING) return;
@@ -130,7 +149,7 @@ export default function Plans() {
                 {p.period}
               </ThemedText>
             </ThemedText>
-            {p.note && <ThemedText type="small">{p.note}</ThemedText>}
+            {noteOf(p.id, p.note) && <ThemedText type="small">{noteOf(p.id, p.note)}</ThemedText>}
             <View style={styles.features}>
               {p.features.map((f) => (
                 <View key={f} style={styles.feature}>
