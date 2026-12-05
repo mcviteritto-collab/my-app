@@ -54,7 +54,7 @@
     },
     "review": {
       "demoRequired": false,
-      "notes": "Accounts are stored only on the device, so no demo account is needed. On first launch, tap \"Get started — it's free\", create an account with any email and a password of at least 8 characters, then answer the short quiz.\n\nFaith for Fitness Plus is sold as two auto-renewable subscriptions (Monthly and Yearly). Open them from Profile > See plans, or from any locked workout or recipe. Restore purchases, Terms of Use and Privacy Policy links are on the same screen.\n\nApple Health access is optional and only used to show steps and save finished workouts."
+      "notes": "Changes since the last review (submission 7221c2fd):\n• 2.1(a): New users now open on the Welcome screen. Before, they could land on the Terms page with no way out. Terms and Privacy now always show a \"Back to the app\" button.\n• 2.3.10: All Google Play references were removed from the app and from its Terms and Privacy Policy.\n• 2.1(b): Both subscriptions (Monthly and Yearly) are submitted with this version, each with an App Review screenshot.\n\nAccounts are stored only on the device, so no demo account is needed. On first launch, tap \"Get started — it's free\", create an account with any email and a password of at least 8 characters, then answer the short quiz.\n\nFaith for Fitness Plus is sold as two auto-renewable subscriptions (Monthly and Yearly). Open them from Profile > See plans, or from any locked workout or recipe. Restore purchases, Terms of Use and Privacy Policy links are on the same screen.\n\nApple Health access is optional and only used to show steps and save finished workouts."
     }
   }
 }
