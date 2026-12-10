@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { HandHeart } from 'lucide-react-native';
+import { HandHeart, Headphones } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { ExerciseDemo } from '@/components/exercise-demo';
+import { GuidedWorkout } from '@/components/guided-workout';
 import { Button, Card, Disclaimer, Eyebrow, HeroCard, Screen } from '@/components/kit';
 import { LockedCard } from '@/components/locked-card';
 import { ReminderPrompt } from '@/components/reminder-card';
@@ -32,6 +33,8 @@ export function WorkoutPlayer({ session }: { session: Session }) {
   const [startedAt] = useState(() => new Date());
   // Which move's animated demo is open (only one at a time, so videos don't pile up).
   const [showDemo, setShowDemo] = useState<string | null>(null);
+  // Coach mode: one set at a time with the voice coach.
+  const [coaching, setCoaching] = useState(false);
 
   const locked = !canUse(session, profile);
   const moment = postWorkoutMoment(profile.completed.length);
@@ -66,6 +69,17 @@ export function WorkoutPlayer({ session }: { session: Session }) {
     logFaith();
     router.back();
   };
+
+  if (coaching) {
+    return (
+      <GuidedWorkout
+        session={session}
+        onMoveDone={(key) => setChecked((prev) => new Set(prev).add(key))}
+        onFinish={() => setCoaching(false)}
+        onClose={() => setCoaching(false)}
+      />
+    );
+  }
 
   return (
     <Screen>
@@ -102,6 +116,9 @@ export function WorkoutPlayer({ session }: { session: Session }) {
           <ThemedText type="small" themeColor="textSecondary">
             {session.intro} Tap a move to check it off.
           </ThemedText>
+          {!finished && (
+            <Button title="Coach me through it" icon={Headphones} onPress={() => setCoaching(true)} />
+          )}
 
           {session.warmUp && (
             <Card>
