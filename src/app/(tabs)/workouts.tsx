@@ -9,7 +9,7 @@ import { useSession } from '@/context/session';
 import { programDay, todayName } from '@/data/program';
 import { recommendWorkouts } from '@/data/workouts';
 import { canUse } from '@/lib/progress';
-import { currentProgramWeek, userTrack } from '@/lib/today';
+import { currentProgramWeek, currentQuickWeek, todayPlan, userTrack } from '@/lib/today';
 
 export default function Workouts() {
   const { profile, setTrack } = useSession();
@@ -18,6 +18,8 @@ export default function Workouts() {
   const track = userTrack(profile);
   const week = currentProgramWeek(profile);
   const today = programDay(week, todayName());
+  const quick = currentQuickWeek(profile);
+  const next = track === 'quick' ? todayPlan(profile)?.today : undefined;
 
   return (
     <Screen tabs>
@@ -30,8 +32,8 @@ export default function Workouts() {
       <View style={styles.tracks}>
         <View style={styles.flex}>
           <Choice
-            label="Quick workouts"
-            detail="10–30 min, rotates daily"
+            label="4-Week Plan"
+            detail="10–30 min, new each week"
             selected={track === 'quick'}
             onPress={() => setTrack('quick')}
           />
@@ -47,6 +49,22 @@ export default function Workouts() {
       </View>
 
       <HeroCard
+        goal="get-active"
+        emoji="📅"
+        eyebrow={`4-week plan · Week ${quick.week}${quick.cycle > 1 ? ` · Round ${quick.cycle}` : ''}`}
+        title="4-Week Plan"
+        meta={
+          next
+            ? next.rest
+              ? 'This week’s workouts are done. Rest up!'
+              : `Up next: ${next.title}`
+            : 'Home, dumbbell or gym workouts that change every week'
+        }
+        onPress={() => router.push('/quick-plan')}>
+        <Badge>{track === 'quick' ? '✓ Your plan' : `${a?.daysPerWeek ?? 3} days a week`}</Badge>
+      </HeroCard>
+
+      <HeroCard
         goal="build-muscle"
         emoji="🗓️"
         eyebrow={`4-week program · Week ${week}`}
@@ -56,7 +74,7 @@ export default function Workouts() {
         <Badge>{track === 'split' ? '✓ Your plan' : '6 days a week'}</Badge>
       </HeroCard>
 
-      <Eyebrow>Quick workouts</Eyebrow>
+      <Eyebrow>Extra workouts, anytime</Eyebrow>
       {workouts.map((w, i) => (
         <WorkoutCard key={w.id} workout={w} locked={!canUse(w, profile)} bestMatch={i === 0} />
       ))}

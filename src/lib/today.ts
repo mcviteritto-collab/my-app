@@ -1,6 +1,19 @@
 import { programDay, programDayById, programDayIsFree, todayName, type ProgramDay } from '@/data/program';
+import {
+  MOVE_TIPS,
+  QUICK_PLAN_THEMES,
+  WEIGHTED_MOVES,
+  quickPlanDay,
+  quickPlanDayById,
+  quickPlanDayIsFree,
+  quickPlanMoves,
+  quickPlanRounds,
+  quickSlotsFor,
+  type QuickPlanDay,
+  type QuickSlot,
+} from '@/data/quick-plan';
 import type { GoalId, Profile, Track } from '@/data/types';
-import { recommendWorkouts, workoutById, type Workout } from '@/data/workouts';
+import { workoutById, type Workout } from '@/data/workouts';
 import { addDays, dayKey, mondayOf } from '@/lib/dates';
 import { canUse } from '@/lib/progress';
 
@@ -72,11 +85,58 @@ function fromProgramDay(d: ProgramDay): Session {
   };
 }
 
-export function sessionById(id: string): Session | undefined {
+function fromQuickPlanDay(d: QuickPlanDay, profile?: Profile, cycle = 1): Session {
+  const a = profile?.answers;
+  const rounds = quickPlanRounds(d, a?.minutes ?? 20, cycle);
+  const roundsText = `${rounds} ${rounds === 1 ? 'round' : 'rounds'}`;
+  const theme = QUICK_PLAN_THEMES[d.week];
+  const moves = quickPlanMoves(d, a?.level ?? 'brand-new').map((mv) => ({
+    ...mv,
+    tip: MOVE_TIPS[mv.name],
+    trackWeight: WEIGHTED_MOVES.has(mv.name),
+  }));
+  return {
+    id: d.id,
+    kind: 'quick',
+    title: d.title,
+    emoji: d.emoji,
+    goal: d.goal,
+    eyebrow: `Week ${d.week} · ${theme.name} · ${roundsText}`,
+    meta: `${d.focus} · ${moves.length} moves`,
+    intro: d.oneRound
+      ? 'Do each move once and note your numbers.'
+      : `Do every move in order, then repeat for ${roundsText}. Rest ${d.week === 3 ? '30 sec' : '30–60 sec'} between moves.`,
+    note: d.note,
+    free: quickPlanDayIsFree(d),
+    warmUp: true,
+    blocks: [{ label: `The moves · ${roundsText}`, moves }],
+  };
+}
+
+/** Shown on Today once this week's plan workouts are all done. */
+const QUICK_REST: Session = {
+  id: 'qp-rest',
+  kind: 'quick',
+  title: 'Rest day',
+  emoji: '🙏',
+  goal: 'get-active',
+  eyebrow: '4-Week Plan',
+  meta: 'You finished this week’s workouts. Recover, refuel and rest in Him.',
+  intro: '',
+  free: true,
+  rest: true,
+  blocks: [],
+};
+
+/** `profile` sizes 4-Week Plan workouts to the member's minutes, level and round. */
+export function sessionById(id: string, profile?: Profile): Session | undefined {
   const w = workoutById(id);
   if (w) return fromWorkout(w);
   const d = programDayById(id);
-  return d ? fromProgramDay(d) : undefined;
+  if (d) return fromProgramDay(d);
+  if (id === QUICK_REST.id) return QUICK_REST;
+  const q = quickPlanDayById(id);
+  return q ? fromQuickPlanDay(q, profile, profile ? currentQuickWeek(profile).cycle : 1) : undefined;
 }
 
 export function quickMeta(w: Workout) {
@@ -101,6 +161,28 @@ export function currentProgramWeek(profile: Profile, date = new Date()) {
   return (((weeks % 4) + 4) % 4) + 1;
 }
 
+/**
+ * The 4-Week Plan follows the calendar the same way: Week 1 starts the week of the first plan
+ * workout, moves on every Monday and loops after Week 4. `cycle` counts the times round.
+ */
+export function currentQuickWeek(profile: Profile, date = new Date()) {
+  const first = profile.completed.find((c) => c.workoutId.startsWith('qp-'));
+  if (!first) return { week: 1, cycle: 1 };
+  const weeks = Math.round((mondayOf(date).getTime() - mondayOf(first.date).getTime()) / (7 * 24 * 3600 * 1000));
+  return { week: (((weeks % 4) + 4) % 4) + 1, cycle: Math.floor(Math.max(0, weeks) / 4) + 1 };
+}
+
+/** The slot of a plan workout id in the given week ("qp-gym-w2-b" → "b"), whatever the equipment. */
+function slotIn(workoutId: string, week: number): QuickSlot | undefined {
+  return new RegExp(`^qp-[a-z]+-w${week}-([a-d])$`).exec(workoutId)?.[1] as QuickSlot | undefined;
+}
+
+/** A plan slot finished since this Monday. */
+export function quickSlotDoneThisWeek(profile: Profile, week: number, slot: QuickSlot, date = new Date()) {
+  const monday = mondayOf(date);
+  return profile.completed.some((c) => slotIn(c.workoutId, week) === slot && new Date(c.date) >= monday);
+}
+
 /** Finished at least once since this Monday (program days repeat every 4 weeks). */
 export function doneThisWeek(profile: Profile, id: string) {
   const monday = mondayOf(new Date());
@@ -122,21 +204,30 @@ export function todayPlan(profile: Profile): TodayPlan | null {
     return { today, tomorrow, doneToday: doneToday(today.id), locked: !canUse(today, profile) };
   }
 
-  // Quick workouts rotate through the ones that fit the user and their plan.
-  const usable = recommendWorkouts(profile.answers).filter((w) => canUse(w, profile));
-  if (!usable.length) return null;
-  const quickDone = profile.completed.filter((c) => workoutById(c.workoutId));
-  const last = quickDone.at(-1);
-  if (last && dayKey(last.date) === todayKey) {
-    const today = sessionById(last.workoutId)!;
-    const next = usable[quickDone.length % usable.length];
-    return { today, tomorrow: fromWorkout(next), doneToday: true, locked: false };
-  }
-  const n = quickDone.length;
-  return {
-    today: fromWorkout(usable[n % usable.length]),
-    tomorrow: fromWorkout(usable[(n + 1) % usable.length]),
-    doneToday: false,
-    locked: false,
+  // Quick workouts follow the 4-Week Plan: this week's next unfinished workout, then rest.
+  const a = profile.answers;
+  const equipment = a?.equipment ?? 'none';
+  const slots = quickSlotsFor(a?.daysPerWeek ?? 3);
+  const { week, cycle } = currentQuickWeek(profile, now);
+  const session = (w: number, s: QuickSlot, c: number) => {
+    const d = quickPlanDay(equipment, w, s);
+    return d ? fromQuickPlanDay(d, profile, c) : QUICK_REST;
   };
+  const done = (s: QuickSlot) => quickSlotDoneThisWeek(profile, week, s, now);
+  const finishedToday = [...profile.completed]
+    .reverse()
+    .find((c) => dayKey(c.date) === todayKey && slotIn(c.workoutId, week));
+  const todaySlot = finishedToday ? slotIn(finishedToday.workoutId, week) : slots.find((s) => !done(s));
+  const today = todaySlot ? session(week, todaySlot, cycle) : QUICK_REST;
+
+  const tomorrowDate = addDays(now, 1);
+  let tomorrow: Session;
+  if (tomorrowDate.getDay() === 1) {
+    const next = currentQuickWeek(profile, tomorrowDate);
+    tomorrow = session(next.week, slots[0], next.cycle);
+  } else {
+    const left = slots.find((s) => s !== todaySlot && !done(s));
+    tomorrow = left ? session(week, left, cycle) : QUICK_REST;
+  }
+  return { today, tomorrow, doneToday: !!finishedToday, locked: !canUse(today, profile) };
 }

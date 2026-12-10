@@ -17,6 +17,7 @@ export const PLANS: {
     features: [
       'Grace Streak and weekly progress',
       'Verse of the Day',
+      'Week 1 of the 4-Week Plan and Gym Split',
       '3 beginner workouts with video demos',
       'Starter meal-prep plan with grocery list',
       'Goal tracking',
@@ -29,6 +30,7 @@ export const PLANS: {
     period: 'per month',
     features: [
       'Everything in Free',
+      'Every week of the 4-Week Plan and Gym Split',
       'Every workout + video demos',
       'Every recipe and meal-prep plan',
       // The Daniel Fast itself is free for everyone, so it isn't listed as a paid feature.

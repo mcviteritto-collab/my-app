@@ -67,6 +67,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: 'Workout' }} />
         <Stack.Screen name="gym-split" options={{ headerShown: true, title: 'Gym Split' }} />
+        <Stack.Screen name="quick-plan" options={{ headerShown: true, title: '4-Week Plan' }} />
         <Stack.Screen name="program/[id]" options={{ headerShown: true, title: 'Workout' }} />
         <Stack.Screen name="meal/[id]" options={{ headerShown: true, title: 'Meal plan' }} />
         <Stack.Screen name="recipe/[id]" options={{ headerShown: true, title: 'Recipe' }} />
