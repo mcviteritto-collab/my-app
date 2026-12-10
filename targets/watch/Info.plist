@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Faith for Fitness reads your heart rate and calories during workouts so you can see them on your wrist.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Faith for Fitness saves your watch workouts to Apple Health so they count toward your Activity rings.</string>
+</dict>
+</plist>

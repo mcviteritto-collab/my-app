@@ -10,6 +10,7 @@
     "ios": {
       "icon": "./assets/images/brand/icon.png",
       "bundleIdentifier": "com.faithforfitness.app",
+      "appleTeamId": "KG9R86375U",
       "config": {
         "usesNonExemptEncryption": false
       }
@@ -68,7 +69,8 @@
         }
       ],
       "expo-video",
-      "expo-iap"
+      "expo-iap",
+      "@bacons/apple-targets"
     ],
     "experiments": {
       "typedRoutes": true,

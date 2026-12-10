@@ -6,6 +6,7 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Celebration } from '@/components/celebration';
 import { PurchaseSync } from '@/components/purchase-sync';
 import { ReminderSync } from '@/components/reminder-card';
+import { WatchSync } from '@/components/watch-sync';
 import { Colors } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/context/session';
 
@@ -31,6 +32,7 @@ export default function RootLayout() {
         <AnimatedSplashOverlay />
         <ReminderSync />
         <PurchaseSync />
+        <WatchSync />
         <RootNavigator />
         <Celebration />
       </SessionProvider>

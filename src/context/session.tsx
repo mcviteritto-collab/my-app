@@ -98,6 +98,8 @@ type SessionValue = {
   saveAnswers: (answers: Answers) => void;
   choosePlan: (plan: PlanId) => void;
   completeWorkout: (workoutId: string) => void;
+  /** A workout finished on the Apple Watch. `date` is when it ended (ISO); repeats the same day are ignored. */
+  logWatchWorkout: (workoutId: string, date: string) => void;
   setTrack: (track: Track) => void;
   logFaith: () => void;
   logLift: (move: string, weight: number) => void;
@@ -123,6 +125,21 @@ type SessionValue = {
 
 const toggle = (list: string[], key: string) =>
   list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
+
+/**
+ * Records a finished workout, kept in date order: a watch workout from yesterday can sync after
+ * today's, and "done today", the quick-workout rotation and the Gym Split week all read the order.
+ */
+function addCompleted(p: Profile, workoutId: string, date: string): Profile {
+  const at = p.completed.findIndex((c) => c.date > date);
+  const entry = { workoutId, date };
+  return {
+    ...p,
+    completed: at === -1 ? [...p.completed, entry] : [...p.completed.slice(0, at), entry, ...p.completed.slice(at)],
+    // A finished workout counts toward the "Workouts this month" goal automatically.
+    goals: p.goals.map((g) => (g.unit === 'workouts' ? { ...g, progress: Math.min(g.target, g.progress + 1) } : g)),
+  };
+}
 
 const SessionContext = createContext<SessionValue | null>(null);
 
@@ -230,14 +247,16 @@ export function SessionProvider({ children }: PropsWithChildren) {
     },
 
     completeWorkout(workoutId) {
-      updateProfile((p) => ({
-        ...p,
-        completed: [...p.completed, { workoutId, date: new Date().toISOString() }],
-        // A finished workout counts toward the "Workouts this month" goal automatically.
-        goals: p.goals.map((g) =>
-          g.unit === 'workouts' ? { ...g, progress: Math.min(g.target, g.progress + 1) } : g
-        ),
-      }));
+      updateProfile((p) => addCompleted(p, workoutId, new Date().toISOString()));
+    },
+
+    logWatchWorkout(workoutId, date) {
+      updateProfile((p) =>
+        // Finished on the phone too (or synced twice): it already counts.
+        p.completed.some((c) => c.workoutId === workoutId && dayKey(c.date) === dayKey(date))
+          ? p
+          : addCompleted(p, workoutId, date)
+      );
     },
 
     setTrack(track) {

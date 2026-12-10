@@ -1,59 +1,90 @@
-import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Eyebrow, HeroCard, Screen } from '@/components/kit';
+import { Button } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Rise, WelcomeBackground, WelcomeLogo } from '@/components/welcome-intro';
+import { Colors, Spacing } from '@/constants/theme';
 
-const POINTS = [
-  { emoji: '🏃', title: 'Workouts that fit you', text: 'Matched to your level, time and equipment — with video demos.' },
-  { emoji: '🥗', title: 'Real meal prep', text: 'Recipes, auto grocery lists and a prep-day checklist.' },
-  { emoji: '✝️', title: 'Faith every day', text: 'A daily verse, prayer after workouts, and faith goals.' },
-  { emoji: '🎯', title: 'Goals you can track', text: 'Small weekly wins that add up.' },
-];
-
+/**
+ * The first screen a new user sees: a moving Faith for Fitness logo backdrop,
+ * the logo building itself, the FAITH wordmark, and the two ways in.
+ */
 export default function Welcome() {
   return (
-    <Screen>
-      <View style={styles.brandRow}>
-        <Image source={require('@/assets/images/brand/logo-mark.png')} style={styles.logo} contentFit="contain" />
-        <ThemedText style={styles.brand}>FAITH FOR FITNESS</ThemedText>
-      </View>
-
-      <HeroCard
-        goal="get-active"
-        emoji="💪"
-        eyebrow="Faith + fitness for beginners"
-        title={'Strong in body.\nStrong in spirit.'}
-        meta="A plan made for you in under a minute — with daily scripture to keep you going."
-        tall
+    <View style={styles.page}>
+      <WelcomeBackground />
+      {/* Darkens the bottom so the buttons always read clearly over the moving lines. */}
+      <LinearGradient
+        colors={['rgba(10,10,10,0)', 'rgba(10,10,10,0.85)', Colors.dark.background]}
+        locations={[0, 0.55, 1]}
+        style={styles.bottomFade}
+        pointerEvents="none"
       />
 
-      <View style={styles.points}>
-        {POINTS.map((p) => (
-          <View key={p.title} style={styles.point}>
-            <ThemedText style={styles.pointEmoji}>{p.emoji}</ThemedText>
-            <View style={styles.flex}>
-              <Eyebrow>{p.title}</Eyebrow>
-              <ThemedText type="small">{p.text}</ThemedText>
-            </View>
-          </View>
-        ))}
-      </View>
+      <SafeAreaView edges={['top', 'bottom']} style={styles.flex}>
+        <View style={styles.hero}>
+          <WelcomeLogo size={136} />
 
-      <Button title="Get started — it’s free" onPress={() => router.push('/sign-up')} />
-      <Button title="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
-    </Screen>
+          <Rise delay={1250} distance={22}>
+            <ThemedText style={styles.wordmark} accessibilityRole="header" accessibilityLabel="Faith for Fitness">
+              FAITH
+            </ThemedText>
+          </Rise>
+
+          <Rise delay={1500}>
+            <ThemedText style={styles.subMark}>FOR FITNESS</ThemedText>
+          </Rise>
+
+          <Rise delay={1750}>
+            <ThemedText style={styles.tagline}>{'Strong in body.\nStrong in spirit.'}</ThemedText>
+          </Rise>
+        </View>
+
+        <Rise delay={2000}>
+          <View style={styles.actions}>
+            <Button title="Get started — it’s free" onPress={() => router.push('/sign-up')} />
+            <Button title="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
+          </View>
+        </Rise>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, marginTop: Spacing.two },
-  logo: { width: 40, height: 40 },
-  brand: { fontSize: 16, lineHeight: 22, fontWeight: 900, letterSpacing: 2 },
-  points: { gap: Spacing.three, paddingVertical: Spacing.two },
-  point: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  pointEmoji: { fontSize: 28, lineHeight: 34 },
-  flex: { flex: 1, gap: 2 },
+  page: { flex: 1, backgroundColor: Colors.dark.background, overflow: 'hidden' },
+  flex: { flex: 1 },
+  bottomFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 320 },
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three, paddingHorizontal: Spacing.four },
+  wordmark: {
+    marginTop: Spacing.three,
+    fontSize: 76,
+    lineHeight: 82,
+    fontWeight: 900,
+    fontStyle: 'italic',
+    letterSpacing: 6,
+    color: Colors.dark.text,
+    textAlign: 'center',
+  },
+  subMark: {
+    marginTop: -Spacing.three,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: 800,
+    letterSpacing: 9,
+    color: Colors.dark.accent,
+    textAlign: 'center',
+  },
+  tagline: {
+    marginTop: Spacing.two,
+    fontSize: 17,
+    lineHeight: 24,
+    fontWeight: 600,
+    color: Colors.dark.textSecondary,
+    textAlign: 'center',
+  },
+  actions: { gap: Spacing.two, paddingHorizontal: Spacing.four, paddingBottom: Spacing.three },
 });
