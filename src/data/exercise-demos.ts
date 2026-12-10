@@ -1,12 +1,15 @@
 import type { AnimationObject } from 'lottie-react-native';
 
 import type { FigureMoveId } from '@/data/figure-moves';
+import { MOVE_VIDEOS, NEW_MOVE_NAMES } from '@/data/move-videos';
 
 /**
  * Animated exercise demos that ship inside the app.
  *
- * Every exercise in the app plays one of our own animations (src/data/figure-moves.ts),
- * matched by name below. Lottie or MP4 files can still be added for a move if wanted:
+ * Every exercise in the app plays one of our own animations, matched by name below.
+ * Moves whose 3D trainer video is finished (src/data/move-videos.ts) play that video;
+ * the rest play the drawn trainer (src/data/figure-moves.ts) until their video is ready.
+ * Lottie or MP4 files from outside can still be added for a move if wanted:
  *   'bodyweight squats': lottie(require('../../assets/exercises/bodyweight-squats.json')),
  *   'bodyweight squats': video(require('../../assets/exercises/bodyweight-squats.mp4')),
  * Only add files you own or have a commercial license for.
@@ -210,6 +213,10 @@ export function demoFor(exerciseName: string): ExerciseDemoSource | undefined {
   if (FILES[key]) return FILES[key];
   // "walking lunges with dumbbells" keeps its dumbbells, so try the full name before trimming.
   const full = exerciseName.trim().toLowerCase();
-  const move = MOVES[full] ?? MOVES[key];
-  return move ? figure(move) : undefined;
+  const move = NEW_MOVE_NAMES[full] ?? NEW_MOVE_NAMES[key] ?? MOVES[full] ?? MOVES[key];
+  if (!move) return undefined;
+  const clip = MOVE_VIDEOS[move];
+  if (clip) return video(clip);
+  // NEW_MOVE_NAMES only lists moves that already have a video, so anything left is a drawn move.
+  return figure(move as FigureMoveId);
 }
