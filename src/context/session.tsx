@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-import { createContext, use, useState, type PropsWithChildren } from 'react';
+import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 
 import { DANIEL_FAST_PLAN_ID } from '@/data/daniel-fast';
 import { starterGoals } from '@/data/goals';
@@ -15,11 +15,16 @@ import type {
   Track,
 } from '@/data/types';
 import { dayKey } from '@/lib/dates';
+import { pushSummary } from '@/lib/friends';
 import { currentPlanWeek } from '@/lib/grocery';
 import { readJSON, writeJSON } from '@/lib/storage';
+import { CLOUD, supabase } from '@/lib/supabase';
 
-// NOTE: Accounts are stored on this device only. Swap this for a real backend
-// (e.g. Supabase or Firebase Auth) before launching, so users can log in on any phone.
+// Accounts: with Supabase set up (CLOUD), logins and saved progress live on the server, so people
+// can log in on any phone and friends can see each other's progress. This phone keeps a copy so the
+// app opens instantly and works offline; changes go up a moment later.
+// Without Supabase (local testing), accounts stay on this device only, as before.
+// Accounts made before the server existed move over the first time the person logs in.
 
 type StoredUser = {
   id: string;
@@ -62,9 +67,12 @@ const emptyProfile: Profile = {
   reminders: null,
 };
 
-// Fills in fields added in later app versions so older saved profiles keep working.
 function loadProfile(userId: string): Profile {
-  const stored = readJSON<Partial<Profile>>(profileKey(userId), {});
+  return normalizeProfile(readJSON<Partial<Profile>>(profileKey(userId), {}));
+}
+
+// Fills in fields added in later app versions so older saved profiles keep working.
+function normalizeProfile(stored: Partial<Profile>): Profile {
   const mealPrep = { ...emptyMealPrep, ...stored.mealPrep };
   // Saved before plans had weeks: if the menu matches a plan's first week, that's the plan they picked.
   if (stored.mealPrep && stored.mealPrep.planId === undefined) {
@@ -82,7 +90,74 @@ function hashPassword(password: string, salt: string) {
   return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${salt}:${password}`);
 }
 
+// ---- Server accounts (CLOUD) ----
+
+/** The signed-in server account, remembered so the app opens straight into it. */
+const CLOUD_USER_KEY = 'cloud-user';
+/** Set while this phone has changes the server hasn't got yet (offline, app closed early). */
+const CLOUD_DIRTY_KEY = 'cloud-dirty';
+
+let pushTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Saves the whole profile (private to its owner) and the small summary friends can see. */
+async function pushProfile(userId: string, profile: Profile) {
+  const { error } = await supabase
+    .from('member_data')
+    .upsert({ user_id: userId, profile, updated_at: new Date().toISOString() });
+  if (error) throw error;
+  const { data: share } = await supabase
+    .from('members')
+    .select('share_streak, share_workouts, share_faith')
+    .eq('id', userId)
+    .single();
+  if (share) await pushSummary(profile, share);
+  writeJSON(CLOUD_DIRTY_KEY, null);
+}
+
+/** Waits a moment so a burst of taps (ticking off a grocery list) goes up as one save. */
+function schedulePush(userId: string, profile: Profile) {
+  writeJSON(CLOUD_DIRTY_KEY, true);
+  if (pushTimer) clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    pushTimer = null;
+    // Stays marked dirty on failure and goes up next time the app opens.
+    void pushProfile(userId, profile).catch(() => {});
+  }, 1500);
+}
+
+async function pullProfile(userId: string): Promise<Partial<Profile> | null> {
+  const { data, error } = await supabase.from('member_data').select('profile').eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  return (data?.profile as Partial<Profile> | undefined) ?? null;
+}
+
+/**
+ * An account from before the server existed with this email and password, if this phone has one.
+ * The password must match, so nobody else on a shared phone can claim someone's old progress.
+ */
+async function legacyAccount(email: string, password: string) {
+  const found = readJSON<StoredUser[]>(USERS_KEY, []).find((u) => u.email === email);
+  if (!found || (await hashPassword(password, found.salt)) !== found.passwordHash) return null;
+  return found;
+}
+
+/** After an on-phone account has moved to the server, forget its saved password hash and old copy. */
+function forgetLegacyAccount(id: string) {
+  writeJSON(USERS_KEY, readJSON<StoredUser[]>(USERS_KEY, []).filter((u) => u.id !== id));
+  writeJSON(profileKey(id), null);
+  if (readJSON<string | null>(SESSION_KEY, null) === id) writeJSON(SESSION_KEY, null);
+}
+
+function friendlyAuthError(message: string) {
+  if (/already registered|already exists/i.test(message)) return 'An account with this email already exists.';
+  if (/email not confirmed/i.test(message)) return 'Please tap the link in the email we sent you, then log in.';
+  if (/password/i.test(message) && /least|short|weak/i.test(message)) return 'Please choose a longer password.';
+  if (/network|fetch/i.test(message)) return 'Can’t reach the server. Check your connection and try again.';
+  return 'Something went wrong. Please try again.';
+}
+
 function loadUser(): User | null {
+  if (CLOUD) return readJSON<User | null>(CLOUD_USER_KEY, null);
   const id = readJSON<string | null>(SESSION_KEY, null);
   const found = readJSON<StoredUser[]>(USERS_KEY, []).find((u) => u.id === id);
   return found ? { id: found.id, name: found.name, email: found.email } : null;
@@ -94,7 +169,8 @@ type SessionValue = {
   signUp: (name: string, email: string, password: string) => Promise<string | null>;
   signIn: (email: string, password: string) => Promise<string | null>;
   signOut: () => void;
-  deleteAccount: () => void;
+  /** Returns an error message, or null once the account is gone. */
+  deleteAccount: () => Promise<string | null>;
   saveAnswers: (answers: Answers) => void;
   choosePlan: (plan: PlanId) => void;
   completeWorkout: (workoutId: string) => void;
@@ -142,6 +218,58 @@ export function SessionProvider({ children }: PropsWithChildren) {
     setProfile(loadProfile(u.id));
   };
 
+  const endSession = () => {
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = null;
+    writeJSON(SESSION_KEY, null);
+    writeJSON(CLOUD_USER_KEY, null);
+    writeJSON(CLOUD_DIRTY_KEY, null);
+    setUser(null);
+    setProfile(emptyProfile);
+  };
+
+  /**
+   * Opens a server account: the server's saved progress wins. If it has none yet, this phone's copy
+   * goes up, either from a moved on-phone account or from an earlier offline session.
+   */
+  const startCloudSession = async (u: User, legacy: StoredUser | null) => {
+    const pulled = await pullProfile(u.id);
+    let next: Profile;
+    if (pulled) {
+      next = normalizeProfile(pulled);
+    } else {
+      next = legacy ? loadProfile(legacy.id) : loadProfile(u.id);
+      await pushProfile(u.id, next);
+    }
+    if (legacy) forgetLegacyAccount(legacy.id);
+    writeJSON(profileKey(u.id), next);
+    writeJSON(CLOUD_USER_KEY, u);
+    setUser(u);
+    setProfile(next);
+  };
+
+  // On open: if the server ended this login (password change, account deleted on another phone),
+  // sign out here too, and send up anything that didn't save last time.
+  useEffect(() => {
+    if (!CLOUD) return;
+    const cachedId = user?.id;
+    void supabase.auth.getSession().then(({ data, error }) => {
+      // An error here usually means no connection: stay signed in and try again next time.
+      if (!cachedId || error) return;
+      if (data.session?.user.id !== cachedId) {
+        endSession();
+      } else if (readJSON<boolean>(CLOUD_DIRTY_KEY, false)) {
+        void pushProfile(cachedId, loadProfile(cachedId)).catch(() => {});
+      }
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') endSession();
+    });
+    return () => listener.subscription.unsubscribe();
+    // Runs once when the app opens; endSession only touches state setters and storage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Changing what's on the menu starts a fresh shopping list and prep checklist.
   const updateMealPrep = (change: (m: MealPrep) => Partial<MealPrep>, resetProgress = false) =>
     updateProfile((p) => ({
@@ -154,6 +282,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
     setProfile((prev) => {
       const next = change(prev);
       writeJSON(profileKey(user.id), next);
+      if (CLOUD) schedulePush(user.id, next);
       return next;
     });
   };
@@ -167,6 +296,27 @@ export function SessionProvider({ children }: PropsWithChildren) {
       if (!name.trim()) return 'Please enter your name.';
       if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) return 'Please enter a valid email.';
       if (password.length < 8) return 'Password must be at least 8 characters.';
+
+      if (CLOUD) {
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: { data: { name: name.trim() } },
+        });
+        if (error) return friendlyAuthError(error.message);
+        if (!data.session || !data.user) {
+          return 'Check your email for a link to confirm your account, then come back and log in.';
+        }
+        try {
+          await startCloudSession(
+            { id: data.user.id, name: name.trim(), email: cleanEmail },
+            await legacyAccount(cleanEmail, password)
+          );
+        } catch {
+          return friendlyAuthError('network');
+        }
+        return null;
+      }
 
       const taken = () => readJSON<StoredUser[]>(USERS_KEY, []).some((u) => u.email === cleanEmail);
       if (taken()) return 'An account with this email already exists.';
@@ -190,6 +340,39 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
     async signIn(email, password) {
       const cleanEmail = email.trim().toLowerCase();
+
+      if (CLOUD) {
+        const legacy = await legacyAccount(cleanEmail, password);
+        const attempt = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+        let authUser = attempt.data.user;
+        const error = attempt.error;
+        // First log-in since the update for an account made on this phone: create it on the server.
+        if (error && legacy && /invalid/i.test(error.message)) {
+          const created = await supabase.auth.signUp({
+            email: cleanEmail,
+            password,
+            options: { data: { name: legacy.name } },
+          });
+          if (created.error) return friendlyAuthError(created.error.message);
+          if (!created.data.session) {
+            return 'We sent you an email to confirm your account. Tap the link, then log in again to bring your progress over.';
+          }
+          authUser = created.data.user;
+        } else if (error) {
+          if (/email not confirmed|network|fetch/i.test(error.message)) return friendlyAuthError(error.message);
+          return 'Email or password is incorrect.';
+        }
+        if (!authUser) return 'Email or password is incorrect.';
+        const name = String(authUser.user_metadata?.name ?? legacy?.name ?? '');
+        try {
+          await startCloudSession({ id: authUser.id, name, email: cleanEmail }, legacy);
+        } catch {
+          void supabase.auth.signOut();
+          return friendlyAuthError('network');
+        }
+        return null;
+      }
+
       const found = readJSON<StoredUser[]>(USERS_KEY, []).find((u) => u.email === cleanEmail);
       if (!found || (await hashPassword(password, found.salt)) !== found.passwordHash) {
         return 'Email or password is incorrect.';
@@ -199,19 +382,28 @@ export function SessionProvider({ children }: PropsWithChildren) {
     },
 
     signOut() {
-      writeJSON(SESSION_KEY, null);
-      setUser(null);
-      setProfile(emptyProfile);
+      if (CLOUD) {
+        // Send up anything still waiting before the login goes away.
+        const pending = user && pushTimer ? pushProfile(user.id, profile).catch(() => {}) : Promise.resolve();
+        void pending.then(() => supabase.auth.signOut());
+      }
+      endSession();
     },
 
-    // Required by the App Store: removes the login and every bit of saved progress for this user.
-    deleteAccount() {
-      if (!user) return;
-      writeJSON(USERS_KEY, readJSON<StoredUser[]>(USERS_KEY, []).filter((u) => u.id !== user.id));
+    // Required by the App Store: removes the login and every bit of saved progress for this user,
+    // on the server (friends, cheers and shared progress included) and on this phone.
+    async deleteAccount() {
+      if (!user) return null;
+      if (CLOUD) {
+        const { error } = await supabase.rpc('delete_my_account');
+        if (error) return 'Couldn’t delete your account. Check your connection and try again.';
+        void supabase.auth.signOut();
+      } else {
+        writeJSON(USERS_KEY, readJSON<StoredUser[]>(USERS_KEY, []).filter((u) => u.id !== user.id));
+      }
       writeJSON(profileKey(user.id), null);
-      writeJSON(SESSION_KEY, null);
-      setUser(null);
-      setProfile(emptyProfile);
+      endSession();
+      return null;
     },
 
     saveAnswers(answers) {

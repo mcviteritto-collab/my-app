@@ -78,6 +78,7 @@ function RootNavigator() {
         <Stack.Screen name="add-food"options={{ headerShown: true, title: 'Add food' }} />
         <Stack.Screen name="plans"options={{ presentation: 'modal', headerShown: true, title: 'Plans' }} />
         <Stack.Screen name="edit-answers" options={{ headerShown: true, title: 'Update my answers' }} />
+        <Stack.Screen name="friend/[code]" options={{ headerShown: true, title: 'Friend invite' }} />
       </Stack.Protected>
 
       {/* Legal pages open from anywhere, signed in or not. */}

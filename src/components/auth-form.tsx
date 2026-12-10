@@ -6,6 +6,7 @@ import { Button, Field, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
 import { useSession } from '@/context/session';
 import { useTheme } from '@/hooks/use-theme';
+import { CLOUD } from '@/lib/supabase';
 
 /** Shared form for sign-up and sign-in. The root layout moves the user on once the session starts. */
 export function AuthForm({ mode }: { mode: 'sign-up' | 'sign-in' }) {
@@ -64,6 +65,12 @@ export function AuthForm({ mode }: { mode: 'sign-up' | 'sign-in' }) {
       />
 
       {error && <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>}
+      {CLOUD && !isSignUp && (
+        <ThemedText type="caption" themeColor="textSecondary">
+          Made your account before accounts moved online? Log in with the same email and password and your progress
+          comes with you.
+        </ThemedText>
+      )}
 
       <Button title={busy ? 'Please wait…' : isSignUp ? 'Create account' : 'Log in'} onPress={submit} disabled={busy} />
       {isSignUp && (

@@ -1,4 +1,4 @@
-import { Dumbbell, House, Target, User, Utensils, type LucideIcon } from 'lucide-react-native';
+import { Dumbbell, House, Target, User, Users, Utensils, type LucideIcon } from 'lucide-react-native';
 import {
   Tabs,
   TabList,
@@ -33,6 +33,9 @@ export default function AppTabs() {
           </TabTrigger>
           <TabTrigger name="goals" href="/goals" asChild>
             <TabButton icon={Target}>Goals</TabButton>
+          </TabTrigger>
+          <TabTrigger name="friends" href="/friends" asChild>
+            <TabButton icon={Users}>Friends</TabButton>
           </TabTrigger>
           <TabTrigger name="profile" href="/profile" asChild>
             <TabButton icon={User}>Profile</TabButton>
@@ -93,7 +96,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.one,
   },
-  // Five equal columns: fits a 360px-wide phone with room to spare.
+  // Six equal columns: still fits a 360px-wide phone (about 55px each).
   tab: {
     flex: 1,
     minWidth: 0,

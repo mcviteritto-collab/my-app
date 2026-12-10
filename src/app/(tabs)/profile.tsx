@@ -9,12 +9,28 @@ import { ReminderCard } from '@/components/reminder-card';
 import { ThemedText } from '@/components/themed-text';
 import { useSession } from '@/context/session';
 import { PLANS } from '@/data/plans';
+import { useTheme } from '@/hooks/use-theme';
+import { CLOUD } from '@/lib/supabase';
 
 export default function Profile() {
   const { user, profile, signOut, deleteAccount } = useSession();
   const plan = PLANS.find((p) => p.id === profile.plan) ?? PLANS[0];
   // Two taps to delete, so nobody loses everything by accident. (Alert.alert doesn't work on web.)
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const theme = useTheme();
+
+  const runDelete = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    const err = await deleteAccount();
+    // On success the app moves to the welcome screen; only an error needs showing here.
+    if (err) {
+      setDeleteError(err);
+      setDeleting(false);
+    }
+  };
 
   return (
     <Screen tabs>
@@ -53,10 +69,13 @@ export default function Profile() {
         <Card>
           <ThemedText type="smallBold">Delete your account?</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            This erases your login, workouts, streak, goals, meal prep and weigh-ins from this phone. It can’t be
-            undone. A paid plan must be canceled separately in your App Store or Google Play settings.
+            {CLOUD
+              ? 'This erases your login, workouts, streak, goals, meal prep, weigh-ins, friends and cheers from our server and this phone.'
+              : 'This erases your login, workouts, streak, goals, meal prep and weigh-ins from this phone.'}{' '}
+            It can’t be undone. A paid plan must be canceled separately in your App Store or Google Play settings.
           </ThemedText>
-          <Button title="Yes, delete everything" onPress={deleteAccount} />
+          {deleteError && <ThemedText style={{ color: theme.danger }}>{deleteError}</ThemedText>}
+          <Button title={deleting ? 'Deleting…' : 'Yes, delete everything'} onPress={runDelete} disabled={deleting} />
           <Button title="Cancel" variant="secondary" onPress={() => setConfirmDelete(false)} />
         </Card>
       ) : (
