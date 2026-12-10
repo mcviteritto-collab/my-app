@@ -19,6 +19,12 @@ const LEAD = 5;
  * Coach mode: one set at a time, with a set counter, rest timer and the coach's voice.
  * Reps: the member taps "Set done". Timed moves and rests count down and move on by themselves.
  */
+
+/** Seconds of "get ready" before a timed set starts the clock. */
+function leadOf(step: CoachStep | undefined) {
+  return step?.kind === 'work' && step.target.kind === 'time' ? LEAD : 0;
+}
+
 export function GuidedWorkout({
   session,
   onMoveDone,
@@ -37,7 +43,7 @@ export function GuidedWorkout({
   const theme = useTheme();
   const plan = useMemo(() => buildCoachPlan(session), [session]);
   const [index, setIndex] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
+  const [elapsed, setElapsed] = useState(() => -leadOf(plan[0]));
   const [paused, setPaused] = useState(false);
   const [muted, setMutedState] = useState(coach.isMuted());
   const [finished, setFinished] = useState(false);
@@ -49,14 +55,13 @@ export function GuidedWorkout({
 
   const step: CoachStep | undefined = plan[index];
   const nextWork = plan.slice(index + 1).find((s): s is WorkStep => s.kind === 'work');
-  const lead = step?.kind === 'work' && step.target.kind === 'time' ? LEAD : 0;
+  const lead = leadOf(step);
 
   // Start each step: reset the clock and say its intro.
   useEffect(() => {
     if (!step || finished) return;
     zeroAt.current = Date.now() + lead * 1000;
     prevElapsed.current = -Infinity;
-    setElapsed(-lead);
     if (step.kind === 'work') {
       coach.say(...(index === 0 ? [FIXED.start] : []), ...step.intro);
       if (step.target.kind === 'reps') coach.say(coach.pick('go'));
@@ -125,6 +130,7 @@ export function GuidedWorkout({
       setFinished(true);
       return;
     }
+    setElapsed(-leadOf(upcoming));
     setIndex(index + 1);
   }
 
