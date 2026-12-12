@@ -2,11 +2,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { Button, Heading, Screen } from '@/components/kit';
 import { WorkoutPlayer } from '@/components/workout-player';
+import { useSession } from '@/context/session';
 import { sessionById } from '@/lib/today';
 
 export default function WorkoutDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const session = sessionById(id);
+  const { profile } = useSession();
+  const session = sessionById(id, profile);
 
   if (!session) {
     return (

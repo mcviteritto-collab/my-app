@@ -73,6 +73,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: 'Workout' }} />
         <Stack.Screen name="gym-split" options={{ headerShown: true, title: 'Gym Split' }} />
+        <Stack.Screen name="quick-plan" options={{ headerShown: true, title: '4-Week Plan' }} />
         <Stack.Screen name="program/[id]" options={{ headerShown: true, title: 'Workout' }} />
         <Stack.Screen name="meal/[id]" options={{ headerShown: true, title: 'Meal plan' }} />
         <Stack.Screen name="recipe/[id]" options={{ headerShown: true, title: 'Recipe' }} />
@@ -83,6 +84,7 @@ function RootNavigator() {
         <Stack.Screen name="add-food"options={{ headerShown: true, title: 'Add food' }} />
         <Stack.Screen name="plans"options={{ presentation: 'modal', headerShown: true, title: 'Plans' }} />
         <Stack.Screen name="edit-answers" options={{ headerShown: true, title: 'Update my answers' }} />
+        <Stack.Screen name="friend/[code]" options={{ headerShown: true, title: 'Friend invite' }} />
       </Stack.Protected>
 
       {/* Legal pages open from anywhere, signed in or not. */}
