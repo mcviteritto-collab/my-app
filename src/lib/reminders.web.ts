@@ -8,3 +8,19 @@ export async function enableReminders() {
 }
 
 export async function scheduleReminders(_profile: Profile) {}
+
+export async function remindersAllowed() {
+  return false;
+}
+
+export async function scheduledReminders(): Promise<Date[]> {
+  return [];
+}
+
+export async function sendTestReminder(_seconds = 5) {
+  return false;
+}
+
+export function onRemindersChanged(_listener: () => void) {
+  return () => {};
+}

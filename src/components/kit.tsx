@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { Check } from 'lucide-react-native';
 import type { PropsWithChildren, ReactNode } from 'react';
 import {
   Pressable,
@@ -219,33 +220,49 @@ export function Choice({
   label,
   detail,
   selected,
+  multi = false,
   onPress,
 }: {
   label: string;
   detail?: string;
   selected: boolean;
+  /** One of several picks: shows a tick box instead of acting like a radio button. */
+  multi?: boolean;
   onPress: () => void;
 }) {
   const theme = useTheme();
   return (
     <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityRole={multi ? 'checkbox' : 'radio'}
+      accessibilityState={multi ? { checked: selected } : { selected }}
       onPress={onPress}
       style={({ pressed }) => [
         styles.choice,
+        multi && styles.choiceRow,
         {
           backgroundColor: selected ? theme.accentSoft : theme.backgroundElement,
           borderColor: selected ? theme.accent : theme.border,
         },
         pressed && styles.pressed,
       ]}>
-      <ThemedText style={styles.choiceLabel}>{label}</ThemedText>
-      {detail ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {detail}
-        </ThemedText>
-      ) : null}
+      <View style={multi ? styles.choiceText : undefined}>
+        <ThemedText style={styles.choiceLabel}>{label}</ThemedText>
+        {detail ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {detail}
+          </ThemedText>
+        ) : null}
+      </View>
+      {multi && (
+        <View
+          style={[
+            styles.tick,
+            { borderColor: selected ? theme.accent : theme.textSecondary },
+            selected && { backgroundColor: theme.accent },
+          ]}>
+          {selected && <Icon icon={Check} color={theme.onAccent} />}
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -422,6 +439,9 @@ const styles = StyleSheet.create({
   buttonText: { fontSize: 15, lineHeight: 20, fontWeight: 900, letterSpacing: 1.4, textTransform: 'uppercase' },
   choice: { borderRadius: CardRadius, borderWidth: 1.5, padding: Spacing.three, gap: Spacing.half },
   choiceLabel: { fontSize: 16, lineHeight: 22, fontWeight: 800 },
+  choiceRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  choiceText: { flex: 1, gap: Spacing.half },
+  tick: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   segments: { flexDirection: 'row', borderRadius: ControlRadius, padding: 4, gap: 4 },
   segment: { flex: 1, minHeight: 40, borderRadius: ControlRadius - 3, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.one },
   segmentText: { fontSize: 12, lineHeight: 18, fontWeight: 900, letterSpacing: 0.8, textTransform: 'uppercase' },

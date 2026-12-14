@@ -26,6 +26,7 @@ import { useSession } from '@/context/session';
 import { verseOfTheDay } from '@/data/faith';
 import { goalById } from '@/data/goals';
 import { useTheme } from '@/hooks/use-theme';
+import { goalsOf } from '@/lib/answers';
 import { workoutsThisWeek } from '@/lib/progress';
 import { graceStreak, streakMessage } from '@/lib/streak';
 import { todayPlan } from '@/lib/today';
@@ -49,7 +50,7 @@ export default function Today() {
   const { user, profile } = useSession();
   const theme = useTheme();
   const answers = profile.answers;
-  const goal = answers ? goalById(answers.goal) : null;
+  const goals = answers ? goalsOf(answers).map(goalById) : [];
   const done = workoutsThisWeek(profile);
   const target = answers?.daysPerWeek ?? 3;
   const plan = todayPlan(profile);
@@ -208,9 +209,9 @@ export default function Today() {
         <Card>
           <Eyebrow>💡 Coach tip</Eyebrow>
           <ThemedText style={styles.tip}>{tip}</ThemedText>
-          {goal && (
+          {goals.length > 0 && (
             <ThemedText type="caption" themeColor="textSecondary">
-              Your focus: {goal.emoji} {goal.title}
+              Your focus: {goals.map((g) => `${g.emoji} ${g.title}`).join(' · ')}
             </ThemedText>
           )}
         </Card>

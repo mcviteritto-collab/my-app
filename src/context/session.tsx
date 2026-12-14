@@ -14,6 +14,7 @@ import type {
   Profile,
   Track,
 } from '@/data/types';
+import { goalsOf } from '@/lib/answers';
 import { dayKey } from '@/lib/dates';
 import { pushSummary } from '@/lib/friends';
 import { currentPlanWeek } from '@/lib/grocery';
@@ -430,7 +431,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
         // Only seed starter goals the first time through the quiz.
         goals: p.goals.length
           ? p.goals
-          : starterGoals(answers.goal, answers.daysPerWeek).map((g) => ({ ...g, id: Crypto.randomUUID() })),
+          : starterGoals(goalsOf(answers), answers.daysPerWeek).map((g) => ({ ...g, id: Crypto.randomUUID() })),
       }));
     },
 

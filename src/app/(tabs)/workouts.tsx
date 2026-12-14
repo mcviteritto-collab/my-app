@@ -8,6 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { programDay, todayName } from '@/data/program';
 import { recommendWorkouts } from '@/data/workouts';
+import { daysRangeLabel, minutesRangeLabel } from '@/lib/answers';
 import { canUse } from '@/lib/progress';
 import { currentProgramWeek, currentQuickWeek, todayPlan, userTrack } from '@/lib/today';
 
@@ -25,7 +26,7 @@ export default function Workouts() {
     <Screen tabs>
       <Heading
         title="Workouts for you"
-        subtitle={a ? `Sorted for ${a.minutes}-minute sessions, ${a.daysPerWeek} days a week.` : undefined}
+        subtitle={a ? `Sorted for ${minutesRangeLabel(a)} sessions, ${daysRangeLabel(a)}.` : undefined}
       />
 
       <Eyebrow>Your plan (sets what Today shows)</Eyebrow>
@@ -61,7 +62,7 @@ export default function Workouts() {
             : 'Home, dumbbell or gym workouts that change every week'
         }
         onPress={() => router.push('/quick-plan')}>
-        <Badge>{track === 'quick' ? '✓ Your plan' : `${a?.daysPerWeek ?? 3} days a week`}</Badge>
+        <Badge>{track === 'quick' ? '✓ Your plan' : a ? daysRangeLabel(a) : '3 days a week'}</Badge>
       </HeroCard>
 
       <HeroCard
