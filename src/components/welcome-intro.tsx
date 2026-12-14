@@ -14,8 +14,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Rect } from 'react-native-svg';
 
+import { AccentGlow, Colors } from '@/constants/theme';
+
 /**
- * The moving welcome intro: the Faith for Fitness "cross-bell" logo, drawn huge in thin lime
+ * The moving welcome intro: the Faith for Fitness "cross-bell" logo, drawn huge in thin white
  * outlines behind everything, with a light tracing around its edges on a loop, and the solid
  * logo building itself piece by piece in the middle of the screen.
  *
@@ -23,7 +25,9 @@ import Svg, { Rect } from 'react-native-svg';
  * so there is no video file to ship and it stays sharp on every screen.
  */
 
-const LIME = '#C6F432';
+/** The solid logo keeps the brand accent; the outlines behind it are quiet white light. */
+const ACCENT = Colors.dark.accent;
+const LINE = '#FFFFFF';
 
 // The six bars of the logo, in the 1024 × 1024 space of logo.svg.
 type Bar = { x: number; y: number; w: number; h: number; r: number };
@@ -74,7 +78,7 @@ function TraceBar({ bar, trace, draw, strokeWidth }: {
   // Then a bright segment keeps running around it.
   const traceProps = useAnimatedProps(() => ({
     strokeDashoffset: -trace.value * p,
-    strokeOpacity: draw.value * 0.9,
+    strokeOpacity: draw.value * 0.55,
   }));
 
   return (
@@ -86,8 +90,8 @@ function TraceBar({ bar, trace, draw, strokeWidth }: {
         height={bar.h}
         rx={bar.r}
         fill="none"
-        stroke={LIME}
-        strokeOpacity={0.16}
+        stroke={LINE}
+        strokeOpacity={0.1}
         strokeWidth={strokeWidth}
         strokeDasharray={[p, p]}
         animatedProps={outlineProps}
@@ -99,7 +103,7 @@ function TraceBar({ bar, trace, draw, strokeWidth }: {
         height={bar.h}
         rx={bar.r}
         fill="none"
-        stroke={LIME}
+        stroke={LINE}
         strokeWidth={strokeWidth * 1.6}
         strokeLinecap="round"
         strokeDasharray={[seg, p - seg]}
@@ -194,8 +198,8 @@ function Piece({ bar, scale, style }: { bar: Bar; scale: number; style: ReturnTy
           width: bar.w * scale,
           height: bar.h * scale,
           borderRadius: bar.r * scale,
-          backgroundColor: LIME,
-          boxShadow: '0px 0px 16px rgba(198, 244, 50, 0.45)',
+          backgroundColor: ACCENT,
+          boxShadow: AccentGlow,
         },
         style,
       ]}

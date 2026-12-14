@@ -284,7 +284,7 @@ function PrepList({ onAdd }: { onAdd: AddFn }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderRadius: 999, borderWidth: 1.5, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  chip: { borderRadius: 8, borderWidth: 1.5, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   pressed: { opacity: 0.75 },
   listRow: {
     flexDirection: 'row',

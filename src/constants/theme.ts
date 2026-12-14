@@ -8,68 +8,88 @@ import '@/global.css';
 import { Platform, type TextStyle } from 'react-native';
 
 // Faith for Fitness is a dark, high-contrast app in every mode.
-// The palette: background → card surface → text, one main accent (lime) and one secondary accent (gold).
+// The look: near-black pages, warm off-white text, thin-edged dark panels, heavy condensed
+// all-caps headlines and one bright accent, with a soft white glow at the top of each screen.
+
+/**
+ * The one accent color. Lime matches the logo and app icon; 'orange' is the warmer
+ * Life Reset-style option. Change this one word to switch the whole app.
+ */
+export const ACCENT: 'lime' | 'orange' = 'lime';
+
+const accents = {
+  lime: { accent: '#C6F432', accentSoft: '#1E260A', glow: 'rgba(198, 244, 50, 0.40)' },
+  orange: { accent: '#FF6A13', accentSoft: '#2E1606', glow: 'rgba(255, 106, 19, 0.40)' },
+} as const;
+const a = accents[ACCENT];
+
 const brand = {
-  /** Page background. */
-  background: '#0A0A0A',
-  /** Card surface: see-through "glass", so the top glow shows through softly. */
-  backgroundElement: 'rgba(255,255,255,0.06)',
+  /** Page background: near black. */
+  background: '#070707',
+  /** Card surface: a solid dark panel with a thin light edge. */
+  backgroundElement: '#121212',
   /** Raised surface inside a card: pressed/selected states, day circles, secondary buttons. */
-  backgroundSelected: 'rgba(255,255,255,0.11)',
-  /** Thin edge around glass cards and round icon buttons. */
-  glassBorder: 'rgba(255,255,255,0.10)',
-  /** Primary text. */
-  text: '#FFFFFF',
-  /** Secondary text: 4.9:1 or better everywhere, including glass cards over the top glow (WCAG AA is 4.5:1). */
-  textSecondary: '#B3B3B3',
+  backgroundSelected: '#1E1E1E',
+  /** Thin edge around cards and round icon buttons. */
+  glassBorder: 'rgba(255,255,255,0.12)',
+  /** Primary text: warm off-white, softer than pure white on black. */
+  text: '#F4F1EC',
+  /** Secondary text: 7:1 or better on the page and on cards (WCAG AA is 4.5:1). */
+  textSecondary: '#A9A59F',
   /** Main accent: buttons, active tab, progress, streak. */
-  accent: '#C6F432',
-  accentSoft: '#26300D',
-  /** Text and icons on a lime fill. */
-  onAccent: '#0A0A0A',
+  accent: a.accent,
+  accentSoft: a.accentSoft,
+  /** Text and icons on an accent fill. */
+  onAccent: '#070707',
   /** Secondary accent, used for faith moments: verse references and grace days. */
   accentAlt: '#F5C451',
-  /** Text on gradient hero cards, and the white button that sits on them. */
+  /** Text on hero cards, and the light button that sits on them. */
   onGradient: '#FFFFFF',
-  border: '#2B2B2B',
+  border: '#262626',
   danger: '#FF6B6B',
 } as const;
 
 export const Colors = { light: brand, dark: brand } as const;
 
 /**
- * The orange-to-pink gradient is reserved for the Today's Workout card.
- * Deepened from #FF7A18 so white text stays readable (about 4.9:1 at its lightest point).
+ * Today's Workout card: a dark panel lit from one corner by the accent.
+ * White text stays well above 4.5:1 everywhere on it.
  */
-export const FeaturedGradient = ['#C9430A', '#C2185B'] as const;
+export const FeaturedGradient =
+  ACCENT === 'lime' ? (['#2C3A0C', '#0E1204'] as const) : (['#4A1F06', '#140904'] as const);
 
 /**
- * Hero-card gradients for everywhere else, one per goal (never the orange-to-pink above).
- * Every color keeps white text at 4.5:1 or better (WCAG AA), even at its lightest point.
+ * Hero-card gradients for everywhere else, one per goal: deep, dark tints so the cards
+ * sit quietly on the black page. White text is 10:1 or better on all of them.
  */
 export const GoalGradients = {
-  'lose-weight': ['#9B3BE0', '#3B0A6B'], // purple, 5.1:1
-  'build-muscle': ['#5B5BFF', '#1A1A6E'], // blue, 4.8:1
-  'get-active': ['#0B7F57', '#0B5F5A'], // green, 5.0:1 (was #18C98A, 2.2:1)
-  'more-energy': ['#A85F00', '#6B3A00'], // amber gold, 4.9:1 (was #FFC531, 1.6:1)
+  'lose-weight': ['#34214A', '#100B16'], // deep purple
+  'build-muscle': ['#1F2650', '#0B0D19'], // deep blue
+  'get-active': ['#0F3A2C', '#06120E'], // deep green
+  'more-energy': ['#45300C', '#140E05'], // deep amber
 } as const;
 
-/** Corner radius for every card, so they all match. */
-export const CardRadius = 20;
+/** Corner radius for every card, so they all match. Tighter corners give the sharper look. */
+export const CardRadius = 12;
+
+/** Corner radius for buttons, tabs, chips and fields. */
+export const ControlRadius = 10;
 
 /**
- * The soft lime glow at the top of every screen, fading into the page background.
- * Deep enough that even gray text on a glass card at its brightest point stays readable
- * (4.9:1; white text 12:1, lime 8:1). A brighter lime dropped gray text below WCAG AA.
+ * The soft white glow at the top of every screen, fading into the page background,
+ * like light from above. Gray text on a card stays above 6:1 even at its brightest point.
  */
 export const ScreenGlow = {
-  colors: ['#2A3A0B', '#151C07', '#0A0A0A'],
+  colors: ['#1F1F1F', '#101010', '#070707'],
   locations: [0, 0.45, 1],
-  height: 460,
+  height: 420,
 } as const;
 
-/** The soft lime halo around the main action button. */
-export const AccentGlow = '0px 0px 22px rgba(198, 244, 50, 0.45)';
+/** The soft accent halo around the main action button. */
+export const AccentGlow = `0px 0px 22px ${a.glow}`;
+
+/** Bold condensed display face (Anton, SIL Open Font License) for headlines and big numbers. */
+export const DisplayFont = 'Anton-Regular';
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
@@ -100,15 +120,24 @@ export const Fonts = Platform.select({
 
 /**
  * The app's type scale. Use these instead of one-off font sizes.
- * ALL CAPS is only for `label`; headings and titles use normal capitalization.
+ * Page headings and big numbers use the condensed display face in ALL CAPS; small labels are caps too.
  */
 export const Type = {
-  /** Page headings: "Let's go, Sam", "Meal prep", "Goals". */
-  screenTitle: { fontSize: 34, lineHeight: 39, fontWeight: 600, letterSpacing: -0.8 },
+  /** Page headings: "LET'S GO, SAM", "MEAL PREP", "GOALS". */
+  screenTitle: {
+    fontFamily: DisplayFont,
+    fontSize: 36,
+    lineHeight: 42,
+    fontWeight: 400,
+    letterSpacing: 0.3,
+    textTransform: 'uppercase',
+  },
+  /** Big numbers: streak days, workouts this week. */
+  stat: { fontFamily: DisplayFont, fontSize: 40, lineHeight: 46, fontWeight: 400, letterSpacing: 0.5 },
   /** The main line of a card. */
   cardTitle: { fontSize: 18, lineHeight: 24, fontWeight: 800 },
   /** Small all-caps label above a section, like "VERSE OF THE DAY". */
-  label: { fontSize: 12, lineHeight: 16, fontWeight: 800, letterSpacing: 1.2, textTransform: 'uppercase' },
+  label: { fontSize: 12, lineHeight: 16, fontWeight: 800, letterSpacing: 1.6, textTransform: 'uppercase' },
   /** Regular reading text. */
   body: { fontSize: 16, lineHeight: 24, fontWeight: 500 },
   /** Supporting text: details, hints, stats. */

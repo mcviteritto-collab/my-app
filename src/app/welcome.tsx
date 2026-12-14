@@ -2,11 +2,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { Button } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
 import { Rise, WelcomeBackground, WelcomeLogo } from '@/components/welcome-intro';
-import { Colors, Spacing } from '@/constants/theme';
+import { Colors, DisplayFont, Spacing } from '@/constants/theme';
 
 /**
  * The first screen a new user sees: a moving Faith for Fitness logo backdrop,
@@ -15,10 +16,21 @@ import { Colors, Spacing } from '@/constants/theme';
 export default function Welcome() {
   return (
     <View style={styles.page}>
+      {/* A soft white light behind the logo, like a sunrise on a black sky. */}
+      <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Defs>
+          <RadialGradient id="welcomeLight" cx="50%" cy="38%" rx="75%" ry="42%">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.16} />
+            <Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0.05} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#welcomeLight)" />
+      </Svg>
       <WelcomeBackground />
       {/* Darkens the bottom so the buttons always read clearly over the moving lines. */}
       <LinearGradient
-        colors={['rgba(10,10,10,0)', 'rgba(10,10,10,0.85)', Colors.dark.background]}
+        colors={['rgba(7,7,7,0)', 'rgba(7,7,7,0.85)', Colors.dark.background]}
         locations={[0, 0.55, 1]}
         style={styles.bottomFade}
         pointerEvents="none"
@@ -61,11 +73,11 @@ const styles = StyleSheet.create({
   hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three, paddingHorizontal: Spacing.four },
   wordmark: {
     marginTop: Spacing.three,
-    fontSize: 76,
-    lineHeight: 82,
-    fontWeight: 900,
-    fontStyle: 'italic',
-    letterSpacing: 6,
+    fontFamily: DisplayFont,
+    fontSize: 92,
+    lineHeight: 100,
+    fontWeight: 400,
+    letterSpacing: 4,
     color: Colors.dark.text,
     textAlign: 'center',
   },
@@ -73,8 +85,8 @@ const styles = StyleSheet.create({
     marginTop: -Spacing.three,
     fontSize: 15,
     lineHeight: 20,
-    fontWeight: 800,
-    letterSpacing: 9,
+    fontWeight: 900,
+    letterSpacing: 10,
     color: Colors.dark.accent,
     textAlign: 'center',
   },

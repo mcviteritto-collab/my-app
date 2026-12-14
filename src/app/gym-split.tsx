@@ -117,7 +117,7 @@ export default function ProgramOverview() {
 
 const styles = StyleSheet.create({
   weeks: { flexDirection: 'row', gap: Spacing.two },
-  weekChip: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: 999 },
+  weekChip: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: 8 },
   weekText: { fontSize: 13, fontWeight: 800 },
   day: {
     flexDirection: 'row',

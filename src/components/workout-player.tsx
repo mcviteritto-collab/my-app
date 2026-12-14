@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   watch: {
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderRadius: 999,
+    borderRadius: 8,
   },
   pressed: { opacity: 0.6 },
   prayer: { fontSize: 16, lineHeight: 24, fontStyle: 'italic' },

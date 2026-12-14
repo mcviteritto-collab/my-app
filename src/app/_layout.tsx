@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -7,7 +8,7 @@ import { Celebration } from '@/components/celebration';
 import { PurchaseSync } from '@/components/purchase-sync';
 import { ReminderSync } from '@/components/reminder-card';
 import { WatchSync } from '@/components/watch-sync';
-import { Colors } from '@/constants/theme';
+import { Colors, DisplayFont } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/context/session';
 
 SplashScreen.preventAutoHideAsync();
@@ -25,6 +26,11 @@ const navTheme = {
 };
 
 export default function RootLayout() {
+  // The condensed headline face. The splash screen stays up until it is ready (or fails, and the
+  // system font is used instead), so headlines never jump from one font to another.
+  const [fontsLoaded, fontError] = useFonts({ [DisplayFont]: require('../../assets/fonts/Anton-Regular.ttf') });
+  if (!fontsLoaded && !fontError) return null;
+
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style="light" />

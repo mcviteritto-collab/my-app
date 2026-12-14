@@ -19,6 +19,7 @@ import {
   BottomTabInset,
   CardRadius,
   Colors,
+  ControlRadius,
   FeaturedGradient,
   GoalGradients,
   MaxContentWidth,
@@ -29,7 +30,7 @@ import {
 import type { GoalId } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
-/** Scrollable page with safe-area padding, a readable max width, and the soft lime glow at the top. */
+/** Scrollable page with safe-area padding, a readable max width, and the soft glow at the top. */
 export function Screen({ children, tabs = false }: PropsWithChildren<{ tabs?: boolean }>) {
   const theme = useTheme();
   return (
@@ -60,7 +61,7 @@ export function Card({ children, style }: PropsWithChildren<{ style?: StyleProp<
   );
 }
 
-/** Round see-through icon button, for headers (bell, menu). */
+/** Square-cornered icon button with a thin edge, for headers (bell, menu). */
 export function GlassIconButton({
   icon,
   label,
@@ -70,7 +71,7 @@ export function GlassIconButton({
   icon: LucideIcon;
   label: string;
   onPress: () => void;
-  /** Small lime dot, e.g. "reminders are on". */
+  /** Small accent dot, e.g. "reminders are on". */
   dot?: boolean;
 }) {
   const theme = useTheme();
@@ -131,15 +132,17 @@ export function HeroCard({
   meta?: string;
   onPress?: () => void;
   tall?: boolean;
-  /** Today's Workout only: uses the orange-to-pink featured gradient instead of the goal's colors. */
+  /** Today's Workout only: uses the accent-lit featured gradient and edge instead of the goal's colors. */
   featured?: boolean;
 }>) {
+  const theme = useTheme();
   const body = (
     <LinearGradient
       colors={featured ? FeaturedGradient : GoalGradients[goal]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={[styles.hero, tall && styles.heroTall]}>
+      // A thin edge, in the accent on Today's Workout, like a lit panel.
+      style={[styles.hero, { borderColor: featured ? theme.accent : theme.glassBorder }, tall && styles.heroTall]}>
       <ThemedText style={styles.heroEmoji}>{emoji}</ThemedText>
       <View style={styles.heroText}>
         {eyebrow ? <ThemedText style={styles.heroEyebrow}>{eyebrow}</ThemedText> : null}
@@ -299,12 +302,27 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
   );
 }
 
+/** How many blocks the progress bar is split into, like an XP meter. */
+const PROGRESS_BLOCKS = 20;
+
+/** A segmented XP-style meter: blocks light up in the accent as `value` goes from 0 to 1. */
 export function ProgressBar({ value }: { value: number }) {
   const theme = useTheme();
-  const pct = Math.max(0, Math.min(1, value)) * 100;
+  const v = Math.max(0, Math.min(1, value));
+  const lit = v * PROGRESS_BLOCKS;
   return (
-    <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
-      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: theme.accent }]} />
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
+      style={styles.track}>
+      {Array.from({ length: PROGRESS_BLOCKS }, (_, i) => (
+        <View key={i} style={[styles.block, { backgroundColor: theme.backgroundSelected }]}>
+          {/* A block can be part-lit, so the meter still moves smoothly. */}
+          <View
+            style={[styles.fill, { width: `${Math.max(0, Math.min(1, lit - i)) * 100}%`, backgroundColor: theme.accent }]}
+          />
+        </View>
+      ))}
     </View>
   );
 }
@@ -370,41 +388,49 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: ControlRadius,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconDot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4 },
   pressed: { opacity: 0.75 },
-  hero: { borderRadius: CardRadius, padding: Spacing.four, minHeight: 170, justifyContent: 'space-between', overflow: 'hidden' },
+  hero: {
+    borderRadius: CardRadius,
+    borderWidth: 1,
+    padding: Spacing.four,
+    minHeight: 170,
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+  },
   heroTall: { minHeight: 260 },
   heroEmoji: { fontSize: 44, lineHeight: 52 },
   heroText: { gap: Spacing.one },
   // Full-strength white on gradients so small text stays readable.
   heroEyebrow: { ...Type.label, color: Colors.dark.onGradient },
-  // Hero titles are big headings, so normal capitalization (caps are for small labels only).
-  heroTitle: { ...Type.screenTitle, color: Colors.dark.onGradient, fontSize: 24, lineHeight: 30 },
+  // Hero titles use the condensed all-caps display face, like page headings.
+  heroTitle: { ...Type.screenTitle, color: Colors.dark.onGradient, fontSize: 28, lineHeight: 34 },
   heroTitleTall: { fontSize: Type.screenTitle.fontSize + 2, lineHeight: Type.screenTitle.lineHeight + 2 },
   heroMeta: { ...Type.caption, color: Colors.dark.onGradient, fontWeight: 600 },
   button: {
     minHeight: 54,
-    borderRadius: 999,
+    borderRadius: ControlRadius,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.four,
   },
-  buttonText: { fontSize: 15, lineHeight: 20, fontWeight: 800, letterSpacing: 1, textTransform: 'uppercase' },
+  buttonText: { fontSize: 15, lineHeight: 20, fontWeight: 900, letterSpacing: 1.4, textTransform: 'uppercase' },
   choice: { borderRadius: CardRadius, borderWidth: 1.5, padding: Spacing.three, gap: Spacing.half },
   choiceLabel: { fontSize: 16, lineHeight: 22, fontWeight: 800 },
-  segments: { flexDirection: 'row', borderRadius: 999, padding: 4, gap: 4 },
-  segment: { flex: 1, minHeight: 40, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.one },
-  segmentText: { fontSize: 13, lineHeight: 18, fontWeight: 800 },
+  segments: { flexDirection: 'row', borderRadius: ControlRadius, padding: 4, gap: 4 },
+  segment: { flex: 1, minHeight: 40, borderRadius: ControlRadius - 3, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.one },
+  segmentText: { fontSize: 12, lineHeight: 18, fontWeight: 900, letterSpacing: 0.8, textTransform: 'uppercase' },
   field: { gap: Spacing.one },
-  input: { minHeight: 54, borderRadius: 14, borderWidth: 1, paddingHorizontal: Spacing.three, fontSize: 16 },
-  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 3 },
-  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: Spacing.two + 2, paddingVertical: 3 },
+  input: { minHeight: 54, borderRadius: ControlRadius, borderWidth: 1, paddingHorizontal: Spacing.three, fontSize: 16 },
+  track: { flexDirection: 'row', gap: 3, height: 8 },
+  block: { flex: 1, borderRadius: 1.5, overflow: 'hidden' },
+  fill: { height: '100%' },
+  badge: { alignSelf: 'flex-start', borderRadius: 6, paddingHorizontal: Spacing.two + 2, paddingVertical: 3 },
   badgeText: { fontSize: 11, lineHeight: 14, fontWeight: 800, letterSpacing: 0.8, textTransform: 'uppercase' },
   eyebrow: Type.label,
   heading: { gap: Spacing.one, marginTop: Spacing.two },

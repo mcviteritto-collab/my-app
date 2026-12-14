@@ -222,7 +222,7 @@ export default function Today() {
   );
 }
 
-/** Round lime button with a soft glow that gently "breathes", like the mic button in the design. */
+/** Square-cornered accent button with a soft glow that gently "breathes". */
 function StartButton({ locked, onPress }: { locked: boolean; onPress: () => void }) {
   const theme = useTheme();
   const scale = useSharedValue(1);
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   welcome: { flex: 1, marginLeft: Spacing.one },
   welcomeBack: { fontWeight: 600 },
   hero: { gap: Spacing.two, marginTop: Spacing.five, marginBottom: Spacing.one },
-  headline: { ...Type.screenTitle, fontSize: 40, lineHeight: 44, letterSpacing: -1.2 },
+  headline: { ...Type.screenTitle, fontSize: 48, lineHeight: 54 },
   // The row runs edge to edge, so cards slide in from the screen's side.
   quickScroll: { marginHorizontal: -Spacing.three },
   quickRow: { paddingHorizontal: Spacing.three, gap: Spacing.two + 2 },
@@ -281,9 +281,9 @@ const styles = StyleSheet.create({
   panel: { padding: Spacing.four, gap: Spacing.two },
   panelRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   panelTitle: { ...Type.cardTitle, fontSize: 22, lineHeight: 28 },
-  start: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
+  start: { width: 64, height: 64, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   right: { alignItems: 'flex-end' },
-  stat: Type.screenTitle,
+  stat: Type.stat,
   tip: Type.cardTitle,
 });
