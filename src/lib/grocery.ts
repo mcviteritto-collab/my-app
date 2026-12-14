@@ -1,7 +1,7 @@
 import { DANIEL_FAST_PLAN_ID } from '@/data/daniel-fast';
 import { MEAL_SLOTS, recipeById, weekIsFree, type Aisle, type MealPrepPlan, type Recipe } from '@/data/meals';
 import type { MealPrep, Profile } from '@/data/types';
-import { addDays, daysSince } from '@/lib/dates';
+import { addDays, dayKey, daysSince, mondayOf } from '@/lib/dates';
 
 export type GroceryItem = { key: string; name: string; amount: number; unit: string; aisle: Aisle };
 
@@ -11,36 +11,51 @@ export function weekRecipes(mealPrep: Pick<MealPrep, 'week'>): Recipe[] {
   return MEAL_SLOTS.map((slot) => recipeById(mealPrep.week[slot])).filter((r): r is Recipe => !!r);
 }
 
-/** Week of the month: days 1–7 are Week 1, 8–14 Week 2, 15–21 Week 3, and 22 to the end Week 4. */
-export function weekOfMonth(date = new Date()) {
-  return Math.min(4, Math.ceil(date.getDate() / 7));
+const WEEK_MS = 7 * 24 * 3600 * 1000;
+/** Used for plans picked before plans rotated, until they pick a plan again. */
+const ROTATION_EPOCH = '2026-01-05';
+
+/** "YYYY-MM-DD" of the Monday that makes `weekNum` the plan's week right now. */
+export function planStartFor(weekNum: number, now = new Date()) {
+  return dayKey(addDays(mondayOf(now), -(Math.max(1, weekNum) - 1) * 7));
+}
+
+/** Whole weeks from the plan's start Monday to this week's Monday (0 = the first week). */
+function weeksIn(profile: Profile, now: Date) {
+  const start = mondayOf(parseDay(profile.mealPrep.planStart ?? ROTATION_EPOCH));
+  return Math.round((mondayOf(now).getTime() - start.getTime()) / WEEK_MS);
+}
+
+function parseDay(key: string) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
 }
 
 /**
- * Which week of a plan to eat now. The Daniel Fast counts from the day the fast started;
- * every other plan follows the week of the month.
+ * Which week of a plan to eat now. The Daniel Fast counts from the day the fast started.
+ * Every other plan rotates: a new menu each week from the Monday it was started, through
+ * all of its weeks, then back to Week 1.
  */
 export function currentPlanWeek(plan: MealPrepPlan, profile: Profile, now = new Date()) {
   if (plan.id === DANIEL_FAST_PLAN_ID && profile.danielFast) {
     const fastWeek = Math.floor(daysSince(profile.danielFast.start, now) / 7) + 1;
     return Math.min(plan.weeks.length, Math.max(1, fastWeek));
   }
-  return ((weekOfMonth(now) - 1) % plan.weeks.length) + 1;
+  const n = plan.weeks.length;
+  return (((weeksIn(profile, now) % n) + n) % n) + 1;
 }
 
-/** "Nov 8–14" for that week of this month (or of the fast). null for the fast plan when no fast is running. */
+/** "Dec 15–21" for that week of the current round of the plan (or of the fast). null for the fast plan when no fast is running. */
 export function weekDates(plan: MealPrepPlan, weekNum: number, profile: Profile, now = new Date()): string | null {
   let start: Date;
-  let end: Date;
   if (plan.id === DANIEL_FAST_PLAN_ID) {
     if (!profile.danielFast) return null;
-    const [y, m, d] = profile.danielFast.start.split('-').map(Number);
-    start = addDays(new Date(y, m - 1, d), (weekNum - 1) * 7);
-    end = addDays(start, 6);
+    start = addDays(parseDay(profile.danielFast.start), (weekNum - 1) * 7);
   } else {
-    start = new Date(now.getFullYear(), now.getMonth(), (weekNum - 1) * 7 + 1);
-    end = weekNum >= 4 ? new Date(now.getFullYear(), now.getMonth() + 1, 0) : addDays(start, 6);
+    const thisWeek = currentPlanWeek(plan, profile, now);
+    start = addDays(mondayOf(now), (weekNum - thisWeek) * 7);
   }
+  const end = addDays(start, 6);
   const month = (x: Date) => x.toLocaleDateString(undefined, { month: 'short' });
   return start.getMonth() === end.getMonth()
     ? `${month(start)} ${start.getDate()}–${end.getDate()}`
@@ -112,6 +127,8 @@ export function totals(recipes: Recipe[]) {
   return {
     calories: recipes.reduce((s, r) => s + r.calories, 0),
     protein: recipes.reduce((s, r) => s + r.protein, 0),
+    carbs: recipes.reduce((s, r) => s + r.carbs, 0),
+    fat: recipes.reduce((s, r) => s + r.fat, 0),
     minutes: recipes.reduce((s, r) => s + r.minutes, 0),
   };
 }

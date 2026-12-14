@@ -31,6 +31,12 @@ const FOODS: UsdaFood[] = (rows as unknown as Row[]).map(([fdcId, name, cal, pro
   portions: portions.map(([label, grams]) => ({ label, grams })),
 }));
 
+const BY_ID = new Map(FOODS.map((f) => [f.fdcId, f]));
+
+export function foodById(fdcId: number | null | undefined): UsdaFood | undefined {
+  return fdcId == null ? undefined : BY_ID.get(fdcId);
+}
+
 /** Precomputed once: lowercase words, the main name before the first comma, and ranking hints. */
 const INDEX = (rows as unknown as Row[]).map((row) => {
   const name = row[1];

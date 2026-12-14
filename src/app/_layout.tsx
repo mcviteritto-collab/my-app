@@ -91,6 +91,10 @@ function RootNavigator() {
         <Stack.Screen name="plans"options={{ presentation: 'modal', headerShown: true, title: 'Plans' }} />
         <Stack.Screen name="edit-answers" options={{ headerShown: true, title: 'Update my answers' }} />
         <Stack.Screen name="friend/[code]" options={{ headerShown: true, title: 'Friend invite' }} />
+        <Stack.Screen name="targets" options={{ headerShown: true, title: 'My daily targets' }} />
+        <Stack.Screen name="nutrition-sources" options={{ headerShown: true, title: 'About our nutrition' }} />
+        <Stack.Screen name="women" options={{ headerShown: true, title: 'Women’s fitness' }} />
+        <Stack.Screen name="her-program" options={{ headerShown: true, title: 'Her Strength' }} />
       </Stack.Protected>
 
       {/* Legal pages open from anywhere, signed in or not. */}
