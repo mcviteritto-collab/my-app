@@ -1,14 +1,30 @@
 export type GoalId = 'lose-weight' | 'build-muscle' | 'get-active' | 'more-energy';
-export type Level = 'brand-new' | 'some-experience';
+export type Level = 'brand-new' | 'some-experience' | 'falling-off' | 'active';
 export type Equipment = 'none' | 'dumbbells' | 'gym';
 export type PlanId = 'free' | 'monthly' | 'yearly';
+export type Minutes = 10 | 20 | 30 | 60 | 120 | 180;
+export type DaysPerWeek = 2 | 3 | 4 | 5 | 6 | 7;
 
+/**
+ * Sign-up answers. Goals, equipment, minutes and days can each have several picks (the *All and
+ * `goals` lists); the single fields are worked out from them in src/lib/answers.ts. Answers saved
+ * before multi-pick only have the single fields.
+ */
 export type Answers = {
+  /** Main goal: the first one picked. */
   goal: GoalId;
+  /** Every goal picked, main goal first. */
+  goals?: GoalId[];
   level: Level;
+  /** The best equipment picked (a gym covers the rest). */
   equipment: Equipment;
-  minutes: 10 | 20 | 30;
-  daysPerWeek: 2 | 3 | 4;
+  equipmentAll?: Equipment[];
+  /** The longest workout length picked. */
+  minutes: Minutes;
+  minutesAll?: Minutes[];
+  /** The fewest days picked: the weekly target. */
+  daysPerWeek: DaysPerWeek;
+  daysAll?: DaysPerWeek[];
   /** Bulk mode: wants to gain weight (only asked for the build-muscle goal). */
   bulk?: boolean;
 };
@@ -95,8 +111,8 @@ export type Profile = {
   healthConnected: boolean;
   /** Everything the user logged in the calorie tracker, oldest first. */
   foodLog: FoodEntry[];
-  /** Daily reminder settings; null = never asked yet. `hour` is 0–23 local time. */
-  reminders: { on: boolean; hour: number } | null;
+  /** Daily reminder settings; null = never asked yet. `hour` is 0–23 and `minute` 0–59, local time. */
+  reminders: { on: boolean; hour: number; minute?: number } | null;
   /** For daily calorie and macro targets; null = not set up yet. */
   body: Body | null;
 };

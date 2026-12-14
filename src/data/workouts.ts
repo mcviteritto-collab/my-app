@@ -1,3 +1,5 @@
+import { EQUIPMENT_RANK, goalsOf, minutesOf, workoutLevel } from '@/lib/answers';
+
 import type { Answers, Equipment, GoalId, Level } from './types';
 
 /** `video` is an optional link to your own demo video; without it the app finds one on YouTube. */
@@ -187,19 +189,21 @@ export function workoutById(id: string) {
   return WORKOUTS.find((w) => w.id === id);
 }
 
-// Equipment you have also unlocks workouts that need less.
-const EQUIPMENT_RANK: Record<Equipment, number> = { none: 0, dumbbells: 1, gym: 2 };
-
 /** Workouts that fit the user's answers, best match first. */
 export function recommendWorkouts(answers: Answers | null): Workout[] {
   if (!answers) return WORKOUTS;
   return WORKOUTS.filter((w) => EQUIPMENT_RANK[w.equipment] <= EQUIPMENT_RANK[answers.equipment])
     .map((w) => {
       let score = 0;
-      if (w.goals.includes(answers.goal)) score += 3;
-      if (w.level === answers.level) score += 2;
-      if (answers.level === 'brand-new' && w.level === 'some-experience') score -= 2;
-      score -= Math.abs(w.minutes - answers.minutes) / 10;
+      // Equipment you have also unlocks workouts that need less (EQUIPMENT_RANK).
+      // The main goal counts most; any other goal picked still counts.
+      const goals = goalsOf(answers);
+      if (w.goals.includes(goals[0])) score += 3;
+      else if (goals.some((g) => w.goals.includes(g))) score += 2;
+      const level = workoutLevel(answers.level);
+      if (w.level === level) score += 2;
+      if (level === 'brand-new' && w.level === 'some-experience') score -= 2;
+      score -= Math.min(...minutesOf(answers).map((m) => Math.abs(w.minutes - m))) / 10;
       return { w, score };
     })
     .sort((a, b) => b.score - a.score)

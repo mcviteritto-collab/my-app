@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useSession } from '@/context/session';
 import { PLANS } from '@/data/plans';
 import { useTheme } from '@/hooks/use-theme';
+import { manageSubscriptions } from '@/lib/purchases';
 import { CLOUD } from '@/lib/supabase';
 
 // Each store's app may only name its own store (App Store guideline 2.3.10).
@@ -23,6 +24,13 @@ export default function Profile() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const theme = useTheme();
+  const paid = profile.plan !== 'free';
+  // Opened Apple's (or Google's) subscription screen from the delete step at least once.
+  const [openedBilling, setOpenedBilling] = useState(false);
+  const openBilling = () => {
+    setOpenedBilling(true);
+    void manageSubscriptions().catch(() => {});
+  };
 
   const runDelete = async () => {
     setDeleting(true);
@@ -59,6 +67,7 @@ export default function Profile() {
           variant="secondary"
           onPress={() => router.push('/plans')}
         />
+        {paid && <Button title="Cancel subscription" variant="ghost" onPress={openBilling} />}
       </Card>
 
       <ReminderCard />
@@ -71,15 +80,38 @@ export default function Profile() {
       {confirmDelete ? (
         <Card>
           <ThemedText type="smallBold">Delete your account?</ThemedText>
+          {paid && (
+            <Card style={{ borderColor: theme.accent }}>
+              <ThemedText type="smallBold">Step 1: Cancel your subscription</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                You’re on {plan.name} ({plan.price} {plan.period}). Deleting your account does not stop{' '}
+                {STORE_NAME} billing, so cancel first and you won’t be charged again. You keep Plus until the end of
+                the period you paid for.
+              </ThemedText>
+              <Button
+                title={openedBilling ? 'Open subscriptions again' : 'Cancel my subscription'}
+                variant={openedBilling ? 'secondary' : 'primary'}
+                onPress={openBilling}
+              />
+            </Card>
+          )}
+          {paid && <ThemedText type="smallBold">Step 2: Delete your account</ThemedText>}
           <ThemedText type="small" themeColor="textSecondary">
             {CLOUD
               ? 'This erases your login, workouts, streak, goals, meal prep, weigh-ins, friends and cheers from our server and this phone.'
               : 'This erases your login, workouts, streak, goals, meal prep and weigh-ins from this phone.'}{' '}
-            It can’t be undone. A paid plan must be canceled separately in your {STORE_NAME} settings.
+            It can’t be undone.
+            {paid ? '' : ` You don’t have a paid plan on this account, so there’s nothing to cancel.`}
           </ThemedText>
+          {!paid && <Button title={`Check my ${STORE_NAME} subscriptions`} variant="ghost" onPress={openBilling} />}
           {deleteError && <ThemedText style={{ color: theme.danger }}>{deleteError}</ThemedText>}
-          <Button title={deleting ? 'Deleting…' : 'Yes, delete everything'} onPress={runDelete} disabled={deleting} />
-          <Button title="Cancel" variant="secondary" onPress={() => setConfirmDelete(false)} />
+          <Button
+            title={deleting ? 'Deleting…' : 'Yes, delete everything'}
+            variant={paid && !openedBilling ? 'secondary' : 'primary'}
+            onPress={runDelete}
+            disabled={deleting}
+          />
+          <Button title="Keep my account" variant="ghost" onPress={() => setConfirmDelete(false)} />
         </Card>
       ) : (
         <Button title="Delete my account" variant="ghost" onPress={() => setConfirmDelete(true)} />

@@ -15,6 +15,7 @@ import {
 } from '@/data/quick-plan';
 import type { GoalId, Profile, Track } from '@/data/types';
 import { workoutById, type Workout } from '@/data/workouts';
+import { isExperienced, planDays } from '@/lib/answers';
 import { addDays, dayKey, mondayOf } from '@/lib/dates';
 import { canUse } from '@/lib/progress';
 
@@ -185,7 +186,7 @@ export function quickMeta(w: Workout) {
 export function userTrack(profile: Profile): Track {
   if (profile.track) return profile.track;
   const a = profile.answers;
-  return a?.equipment === 'gym' && a.level === 'some-experience' ? 'split' : 'quick';
+  return a?.equipment === 'gym' && isExperienced(a.level) ? 'split' : 'quick';
 }
 
 /**
@@ -268,7 +269,7 @@ export function todayPlan(profile: Profile): TodayPlan | null {
   // Quick workouts follow the 4-Week Plan: this week's next unfinished workout, then rest.
   const a = profile.answers;
   const equipment = a?.equipment ?? 'none';
-  const slots = quickSlotsFor(a?.daysPerWeek ?? 3);
+  const slots = quickSlotsFor(planDays(a));
   const { week, cycle } = currentQuickWeek(profile, now);
   const session = (w: number, s: QuickSlot, c: number) => {
     const d = quickPlanDay(equipment, w, s);

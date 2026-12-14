@@ -326,7 +326,7 @@ export function quickPlanDayIsFree(day: Pick<QuickPlanDay, 'week'>) {
 /** Rounds from the minutes answer, one more each time round (up to 5), one fewer in Week 4. */
 export function quickPlanRounds(day: Pick<QuickPlanDay, 'week' | 'oneRound'>, minutes: number, cycle = 1) {
   if (day.oneRound) return 1;
-  const base = minutes <= 10 ? 2 : minutes <= 20 ? 3 : 4;
+  const base = minutes <= 10 ? 2 : minutes <= 20 ? 3 : minutes <= 30 ? 4 : 5;
   const rounds = Math.min(5, base + Math.max(0, cycle - 1));
   return day.week === 4 ? Math.max(1, rounds - 1) : rounds;
 }

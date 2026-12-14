@@ -12,7 +12,7 @@ export function goalById(id: GoalId) {
 }
 
 // Starter goals added after onboarding, so the Goals tab isn't empty on day one.
-export function starterGoals(goal: GoalId, daysPerWeek: number): Omit<PersonalGoal, 'id'>[] {
+export function starterGoals(goals: GoalId[], daysPerWeek: number): Omit<PersonalGoal, 'id'>[] {
   const common = [
     { title: 'Workouts this month', target: daysPerWeek * 4, unit: 'workouts', progress: 0 },
     { title: 'Morning devotional', target: 7, unit: 'days', progress: 0 },
@@ -24,5 +24,5 @@ export function starterGoals(goal: GoalId, daysPerWeek: number): Omit<PersonalGo
     'get-active': { title: 'Walk 7,000 steps', target: 10, unit: 'days', progress: 0 },
     'more-energy': { title: 'In bed by 11pm', target: 14, unit: 'nights', progress: 0 },
   };
-  return [...common, byGoal[goal]];
+  return [...common, ...goals.map((g) => byGoal[g])];
 }

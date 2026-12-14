@@ -16,6 +16,7 @@ import {
   quickSlotsFor,
 } from '@/data/quick-plan';
 import { useTheme } from '@/hooks/use-theme';
+import { daysRangeLabel, minutesRangeLabel, planDays } from '@/lib/answers';
 import { canUse } from '@/lib/progress';
 import { currentQuickWeek, quickSlotDoneThisWeek, todayPlan } from '@/lib/today';
 
@@ -28,7 +29,7 @@ export default function QuickPlanOverview() {
   const [week, setWeek] = useState<number>(thisWeek);
   const a = profile.answers;
   const equipment = a?.equipment ?? 'none';
-  const days = a?.daysPerWeek ?? 3;
+  const days = planDays(a);
   const minutes = a?.minutes ?? 20;
   const nextId = todayPlan(profile)?.today.id;
   const themeOfWeek = QUICK_PLAN_THEMES[week as keyof typeof QUICK_PLAN_THEMES];
@@ -38,7 +39,7 @@ export default function QuickPlanOverview() {
       <HeroCard
         goal="get-active"
         emoji="🗓️"
-        eyebrow={`${days} days a week · ${minutes} min · ${EQUIPMENT_LABEL[equipment]}`}
+        eyebrow={`${a ? daysRangeLabel(a) : '3 days a week'} · ${a ? minutesRangeLabel(a) : '20 min'} · ${EQUIPMENT_LABEL[equipment]}`}
         title={cycle > 1 ? `4-Week Plan · Round ${cycle}` : '4-Week Plan'}
         meta={QUICK_PLAN_INTRO}
         tall
