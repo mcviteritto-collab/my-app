@@ -162,7 +162,7 @@ export default function Today() {
                     {plan.today.emoji} {plan.today.title}
                   </ThemedText>
                   <ThemedText type="caption" themeColor="textSecondary">
-                    {plan.today.kind === 'split' ? plan.today.eyebrow : plan.today.meta}
+                    {plan.today.kind !== 'quick' ? plan.today.eyebrow : plan.today.meta}
                   </ThemedText>
                 </View>
                 <StartButton locked={plan.locked} onPress={plan.locked ? () => router.push('/plans') : openToday} />

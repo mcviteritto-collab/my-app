@@ -72,7 +72,8 @@ export type Body = {
 };
 
 /** Which training plan drives the Today screen. */
-export type Track = 'quick' | 'split';
+/** Which program Today follows: the 4-Week Plan, the Gym Split, or Her Strength (women's program). */
+export type Track = 'quick' | 'split' | 'her';
 
 export type Profile = {
   answers: Answers | null;

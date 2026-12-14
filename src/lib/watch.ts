@@ -75,10 +75,10 @@ function toWatchWorkout(s: Session): WatchWorkout {
     title: s.title,
     emoji: s.emoji,
     eyebrow: s.eyebrow,
-    kind: /hiit/i.test(s.title) ? 'hiit' : s.kind === 'split' ? 'strength' : 'other',
+    kind: /hiit/i.test(s.title) ? 'hiit' : s.kind !== 'quick' ? 'strength' : 'other',
     rest: !!s.rest,
     rounds: s.kind === 'quick' ? (workoutById(s.id)?.rounds ?? 1) : 1,
-    restSec: s.kind === 'split' ? 60 : 45,
+    restSec: s.kind !== 'quick' ? 60 : 45,
     restBetweenMoves: s.kind === 'quick',
     // Names and amounts only: tips and videos stay on the phone to keep the watch payload small.
     blocks: s.blocks.map((b) => ({

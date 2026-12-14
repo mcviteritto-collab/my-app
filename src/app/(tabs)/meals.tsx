@@ -1,17 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Badge, Button, Card, Choice, Disclaimer, Eyebrow, Heading, HeroCard, Screen, Segments } from '@/components/kit';
+import { Button, Card, Choice, Disclaimer, Eyebrow, Heading, Screen, Segments } from '@/components/kit';
 import { BulkTargetsCard } from '@/components/bulk-cards';
 import { DanielFastCard } from '@/components/daniel-fast-card';
 import { FoodLogCard } from '@/components/food-log-card';
+import { PlanCard } from '@/components/plan-card';
+import { RecipeBook, type RecipeFor } from '@/components/recipe-book';
 import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
 import { CardRadius, Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { DANIEL_FAST_PLAN_ID } from '@/data/daniel-fast';
 import { VERSES } from '@/data/faith';
-import { MEAL_SLOTS, mealPlanById, planRecipes, recipeById, recommendMealPlans, type MealPrepPlan } from '@/data/meals';
+import { MEAL_SLOTS, mealPlanById, recipeById, recommendMealPlans, type MealPrepPlan } from '@/data/meals';
 import type { MealPrep } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -23,51 +25,39 @@ import {
   weekDates,
   weekRecipes,
 } from '@/lib/grocery';
-import { canUse } from '@/lib/progress';
 
 const DAY_OPTIONS: MealPrep['days'][] = [3, 5, 7];
 const MEAL_VERSE = VERSES.find((v) => v.ref === '1 Corinthians 10:31') ?? VERSES[0];
 const BULK_PLAN_ID = 'bulk-fuel';
 
-type Section = 'prep' | 'calories' | 'fast';
+// 'calories' keeps its old id so existing links still open the tracker.
+type Section = 'prep' | 'recipes' | 'calories' | 'fast';
 const SECTIONS: { id: Section; label: string; title: string; subtitle: string }[] = [
   { id: 'prep', label: 'Meal Prep', title: 'Meal prep', subtitle: 'Cook once, eat well all week.' },
-  { id: 'calories', label: 'Calories', title: 'Calories', subtitle: 'Log what you eat. Real USDA numbers.' },
+  { id: 'recipes', label: 'Recipes', title: 'Recipe book', subtitle: 'Every recipe, with real USDA macros.' },
+  { id: 'calories', label: 'Tracker', title: 'Macro tracker', subtitle: 'Log what you eat. Real USDA numbers.' },
   { id: 'fast', label: 'Daniel Fast', title: 'Daniel Fast', subtitle: '21 days of plant-based food and prayer.' },
 ];
 
-/** The Meals tab has three sections; links can open one directly with ?section=calories or ?section=fast. */
+/**
+ * The Meals tab has four sections; links can open one directly with ?section=recipes,
+ * ?section=calories (the tracker) or ?section=fast. The recipe book also takes ?for=her or ?for=him.
+ */
 export default function Meals() {
-  const params = useLocalSearchParams<{ section?: string }>();
+  const params = useLocalSearchParams<{ section?: string; for?: string }>();
   const section = SECTIONS.find((s) => s.id === params.section) ?? SECTIONS[0];
+  const recipeFor: RecipeFor = params.for === 'her' || params.for === 'him' ? params.for : 'all';
 
   return (
     <Screen tabs>
       <Heading title={section.title} subtitle={section.subtitle} />
       <Segments options={SECTIONS} value={section.id} onChange={(id) => router.setParams({ section: id })} />
       {section.id === 'prep' && <MealPrepSection />}
+      {section.id === 'recipes' && <RecipeBook key={recipeFor} initialFor={recipeFor} />}
       {section.id === 'calories' && <FoodLogCard />}
       {section.id === 'fast' && <DanielFastSection />}
       <Disclaimer />
     </Screen>
-  );
-}
-
-function PlanCard({ plan }: { plan: MealPrepPlan }) {
-  const { profile } = useSession();
-  const goal = profile.answers?.goal;
-  const locked = !canUse(plan, profile);
-  const t = totals(planRecipes(plan));
-  return (
-    <HeroCard
-      goal={plan.goals[0]}
-      emoji={plan.emoji}
-      eyebrow={`${plan.weeks.length} weekly menus · ~${t.calories} cal · ${t.protein}g protein${locked ? ' · 🔒 Plus' : ''}`}
-      title={plan.title}
-      meta={plan.summary}
-      onPress={() => router.push({ pathname: '/meal/[id]', params: { id: plan.id } })}>
-      {goal && plan.goals.includes(goal) && <Badge>⭐ Fits your goal</Badge>}
-    </HeroCard>
   );
 }
 
@@ -78,7 +68,7 @@ function MealPrepSection() {
   const activePlan = mp.planId ? mealPlanById(mp.planId) : undefined;
   const nowWeek = activePlan ? currentPlanWeek(activePlan, profile) : null;
   const dates = activePlan && mp.planWeek ? weekDates(activePlan, mp.planWeek, profile) : null;
-  // A new week of the month started since this menu was loaded.
+  // The plan moved on to a new weekly menu (every Monday) since this menu was loaded.
   const newWeek = activePlan && nowWeek && mp.planWeek !== nowWeek ? nowWeek : null;
   const chosen = weekRecipes(mp);
   const sum = totals(chosen);
@@ -90,9 +80,17 @@ function MealPrepSection() {
   );
   const bulkPlan = mealPlanById(BULK_PLAN_ID);
   // Bulk and Daniel Fast plans live in their own groups, so they're left out of the main list.
-  const plans = recommendMealPlans(profile.answers?.goal).filter(
+  const sex = profile.body?.sex ?? null;
+  const plans = recommendMealPlans(profile.answers?.goal, sex).filter(
     (p) => p.id !== BULK_PLAN_ID && p.id !== DANIEL_FAST_PLAN_ID
   );
+  // Grouped as Everyone, For women and For men, with the member's own group before the other.
+  const groups: { title: string; plans: MealPrepPlan[] }[] = [
+    { title: 'Ready-made plans', plans: plans.filter((p) => !p.forWho) },
+    { title: '🌸 Made for women', plans: plans.filter((p) => p.forWho === 'her') },
+    { title: '💪 Made for men', plans: plans.filter((p) => p.forWho === 'him') },
+  ];
+  if (sex === 'male') groups.splice(1, 2, groups[2], groups[1]);
 
   return (
     <>
@@ -148,7 +146,8 @@ function MealPrepSection() {
         {chosen.length > 0 ? (
           <>
             <ThemedText type="small" themeColor="textSecondary">
-              Per day: ~{sum.calories} cal · {sum.protein}g protein · Prep time ~{sum.minutes} min total
+              Per day: ~{sum.calories} cal · {sum.protein}g protein · {sum.carbs}g carbs · {sum.fat}g fat · Prep
+              time ~{sum.minutes} min total
             </ThemedText>
             <Button
               title={`🛒 ${activePlan && mp.planWeek ? `Week ${mp.planWeek} grocery list` : 'Grocery list'} (${groceryCount} items)`}
@@ -179,10 +178,17 @@ function MealPrepSection() {
         )}
       </Card>
 
-      <Eyebrow>Ready-made plans</Eyebrow>
-      {plans.map((p) => (
-        <PlanCard key={p.id} plan={p} />
-      ))}
+      {groups.map((g) =>
+        g.plans.length ? (
+          <View key={g.title} style={styles.group}>
+            <Eyebrow>{g.title}</Eyebrow>
+            {g.plans.map((p) => (
+              <PlanCard key={p.id} plan={p} />
+            ))}
+          </View>
+        ) : null
+      )}
+      <Button title="🌸 Women’s fitness: training, plans and nutrition" variant="secondary" onPress={() => router.push('/women')} />
 
       {bulkPlan && (
         <>
@@ -223,4 +229,5 @@ const styles = StyleSheet.create({
   slotLabel: { width: 76 },
   newWeek: { borderRadius: CardRadius, padding: Spacing.three, gap: Spacing.two },
   pressed: { opacity: 0.75 },
+  group: { gap: Spacing.three },
 });
