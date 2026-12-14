@@ -38,7 +38,7 @@ export default function Welcome() {
 
       <SafeAreaView edges={['top', 'bottom']} style={styles.flex}>
         <View style={styles.hero}>
-          <WelcomeLogo size={136} />
+          <WelcomeLogo size={104} />
 
           <Rise delay={1250} distance={22}>
             <ThemedText style={styles.wordmark} accessibilityRole="header" accessibilityLabel="Faith for Fitness">

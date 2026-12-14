@@ -1,12 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- Faith for Fitness "Cross-bell" logo. Lime #C6F432 on #0A0A0A. Remove the first rect for a transparent version. -->
+  <!-- Faith for Fitness "kettlebell cross" logo. Lime #C6F432 on #0A0A0A. Remove the first rect for a transparent version. -->
   <rect width="1024" height="1024" fill="#0A0A0A"/>
-  <g fill="#C6F432">
-    <rect x="472" y="170" width="80" height="684" rx="40"/>
-    <rect x="236" y="372" width="552" height="80" rx="40"/>
-    <rect x="166" y="282" width="80" height="260" rx="26"/>
-    <rect x="778" y="282" width="80" height="260" rx="26"/>
-    <rect x="110" y="332" width="56" height="160" rx="22"/>
-    <rect x="858" y="332" width="56" height="160" rx="22"/>
+  <g fill="#C6F432" fill-rule="evenodd">
+    <path d="M446,160 H578 A150,150 0 0 1 728,310 V340 A150,150 0 0 1 578,490 H446 A150,150 0 0 1 296,340 V310 A150,150 0 0 1 446,160 Z M458,236 H566 A84,84 0 0 1 650,320 V342 A84,84 0 0 1 566,426 H458 A84,84 0 0 1 374,342 V320 A84,84 0 0 1 458,236 Z"/>
+    <path d="M380.4,872 A265,265 0 1 1 643.6,872 Z M480,500 L544,500 L544,568 L630,568 L630,632 L544,632 L544,800 L480,800 L480,632 L394,632 L394,568 L480,568 Z"/>
   </g>
 </svg>
