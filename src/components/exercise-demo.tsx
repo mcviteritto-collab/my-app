@@ -3,17 +3,20 @@ import LottieView from 'lottie-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { ExerciseFigure } from '@/components/exercise-figure';
+import { MuscleDemoView } from '@/components/muscle-demo';
 import { ThemedText } from '@/components/themed-text';
 import { CardRadius, Spacing, Type } from '@/constants/theme';
 import type { ExerciseDemoSource } from '@/data/exercise-demos';
 import { useTheme } from '@/hooks/use-theme';
 
 /** An animated trainer showing the move, playing on a silent loop right in the workout. */
-export function ExerciseDemo({ demo, name }: { demo: ExerciseDemoSource; name: string }) {
+export function ExerciseDemo({ demo, name, amount }: { demo: ExerciseDemoSource; name: string; amount?: string }) {
   const theme = useTheme();
   return (
     <View style={[styles.wrap, { backgroundColor: theme.backgroundElement }]}>
-      {demo.kind === 'figure' ? (
+      {demo.kind === 'glow' ? (
+        <MuscleDemoView demo={demo.demo} name={name} amount={amount} />
+      ) : demo.kind === 'figure' ? (
         <View accessible accessibilityRole="image" accessibilityLabel={`Animated demo of ${name}`}>
           <ExerciseFigure move={demo.move} />
         </View>

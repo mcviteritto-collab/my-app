@@ -205,7 +205,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
                         </Pressable>
                       </View>
                     </Pressable>
-                    {demo && showDemo === key && <ExerciseDemo demo={demo} name={mv.name} />}
+                    {demo && showDemo === key && <ExerciseDemo demo={demo} name={mv.name} amount={mv.amount} />}
                   </Fragment>
                 );
               })}

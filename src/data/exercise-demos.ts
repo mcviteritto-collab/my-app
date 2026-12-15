@@ -2,6 +2,7 @@ import type { AnimationObject } from 'lottie-react-native';
 
 import type { FigureMoveId } from '@/data/figure-moves';
 import { MOVE_VIDEOS, NEW_MOVE_NAMES } from '@/data/move-videos';
+import { MUSCLE_DEMOS, type MuscleDemo } from '@/data/muscle-demos';
 
 /**
  * Animated exercise demos that ship inside the app.
@@ -21,6 +22,8 @@ export type ExerciseDemoSource = (
   | { kind: 'video'; source: number }
   /** Our own animated trainer: free, tiny, in our brand style. */
   | { kind: 'figure'; move: FigureMoveId }
+  /** The 3D trainer with the worked muscles lit up, from three angles. */
+  | { kind: 'glow'; demo: MuscleDemo }
 ) & {
   /** A free evaluation sample, not yet covered by a commercial license. */
   sample?: boolean;
@@ -109,6 +112,8 @@ const MOVES: Record<string, FigureMoveId> = {
   // Shoulders
   'shoulder press': 'shoulder-press',
   'dumbbell shoulder press': 'shoulder-press',
+  'seated dumbbell shoulder press': 'seated-dumbbell-press',
+  'seated shoulder press': 'seated-dumbbell-press',
   'light shoulder press': 'shoulder-press',
   'arnold press': 'shoulder-press',
   'overhead press': 'barbell-press',
@@ -215,6 +220,7 @@ export function demoFor(exerciseName: string): ExerciseDemoSource | undefined {
   const full = exerciseName.trim().toLowerCase();
   const move = NEW_MOVE_NAMES[full] ?? NEW_MOVE_NAMES[key] ?? MOVES[full] ?? MOVES[key];
   if (!move) return undefined;
+  if (MUSCLE_DEMOS[move]) return { kind: 'glow', demo: MUSCLE_DEMOS[move] };
   const clip = MOVE_VIDEOS[move];
   if (clip) return video(clip);
   // NEW_MOVE_NAMES only lists moves that already have a video, so anything left is a drawn move.
