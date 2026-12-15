@@ -1,26 +1,26 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Eyebrow, ProgressBar } from '@/components/kit';
+import { Button, Card, Eyebrow } from '@/components/kit';
+import { MacroProgress } from '@/components/macro-row';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { MEAL_SLOTS } from '@/data/meals';
 import { useTheme } from '@/hooks/use-theme';
-import { bulkOn, bulkTargets, latestWeight } from '@/lib/bulk';
 import { dayKey } from '@/lib/dates';
 import { FOOD_SOURCE, dayEntries, sumEntries } from '@/lib/food';
+import { dailyTargets } from '@/lib/targets';
 
 const n = (x: number | null) => (x === null ? '–' : String(Math.round(x)));
 
-/** Meals tab: today's calorie table (Food | Cal | P | C | F) with totals and the bulk target. */
+/** Meals tab: today's food table (Food | Cal | P | C | F) with totals against the daily targets. */
 export function FoodLogCard() {
   const { profile, removeFood } = useSession();
   const theme = useTheme();
   const entries = dayEntries(profile.foodLog, dayKey(new Date()));
   const sum = sumEntries(entries);
-  const lb = latestWeight(profile);
-  const target = bulkOn(profile) && lb !== null ? bulkTargets(lb) : null;
+  const target = dailyTargets(profile);
 
   return (
     <Card>
@@ -28,14 +28,17 @@ export function FoodLogCard() {
 
       {target ? (
         <>
-          <ThemedText type="small" themeColor="textSecondary">
-            {sum.cal.toLocaleString()} of {target.calories.toLocaleString()} cal · {Math.round(sum.protein)} of{' '}
-            {target.protein}g protein
-          </ThemedText>
-          <ProgressBar value={sum.cal / target.calories} />
+          <MacroProgress
+            eaten={{ calories: sum.cal, protein: sum.protein, carbs: sum.carbs, fat: sum.fat }}
+            target={target}
+          />
+          <Button title="Change my targets" variant="ghost" onPress={() => router.push('/targets')} />
         </>
       ) : (
-        <ThemedText style={styles.big}>{sum.cal.toLocaleString()} cal</ThemedText>
+        <>
+          <ThemedText style={styles.big}>{sum.cal.toLocaleString()} cal</ThemedText>
+          <Button title="🎯 Set my daily calorie & macro targets" variant="secondary" onPress={() => router.push('/targets')} />
+        </>
       )}
 
       {entries.length === 0 ? (
@@ -134,6 +137,7 @@ export function FoodLogCard() {
       <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
         Nutrition data: {FOOD_SOURCE}.
       </ThemedText>
+      <Button title="About our nutrition numbers" variant="ghost" onPress={() => router.push('/nutrition-sources')} />
     </Card>
   );
 }

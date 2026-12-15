@@ -8,14 +8,6 @@ export function latestWeight(profile: Profile) {
   return profile.weighIns.at(-1)?.lb ?? null;
 }
 
-/**
- * Lean-bulk estimate: about 17 calories and 0.9 g protein per pound of bodyweight a day.
- * A simple starting point; the weekly weigh-in tells the user whether to adjust.
- */
-export function bulkTargets(lb: number) {
-  return { calories: Math.round((lb * 17) / 50) * 50, protein: Math.round((lb * 0.9) / 5) * 5 };
-}
-
 /** Due if there's no check-in in the last 6 days. */
 export function weighInDue(profile: Profile, now = new Date()) {
   const last = profile.weighIns.at(-1);
@@ -27,7 +19,10 @@ export type BulkTrend = { gained: number; perWeek: number; advice: string } | nu
 
 const WEEK = 7 * 24 * 3600 * 1000;
 
-/** Pounds gained over the last ~4 weeks and the weekly rate, with what to do next. */
+/**
+ * Pounds gained over the last ~4 weeks and the weekly rate, with what to do next. The aim is
+ * 0.25–0.5% of bodyweight a week (Iraki et al., Sports 2019), e.g. about 0.4–0.8 lb at 160 lb.
+ */
 export function bulkTrend(profile: Profile): BulkTrend {
   const w = profile.weighIns;
   if (w.length < 2) return null;
@@ -39,10 +34,12 @@ export function bulkTrend(profile: Profile): BulkTrend {
   if (weeks < 0.5) return null;
   const gained = Math.round((last.lb - first.lb) * 10) / 10;
   const perWeek = Math.round((gained / weeks) * 10) / 10;
+  const low = last.lb * 0.0025;
+  const high = last.lb * 0.005;
   const advice =
-    perWeek < 0.25
+    perWeek < low
       ? 'Gaining slowly. Add about 250 calories a day, like an extra snack or a shake.'
-      : perWeek <= 0.75
+      : perWeek <= high
         ? 'Right on track. Slow and steady gains are mostly muscle.'
         : 'Gaining fast. Cut about 250 calories a day so it’s more muscle than fat.';
   return { gained, perWeek, advice };

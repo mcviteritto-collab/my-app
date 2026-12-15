@@ -6,6 +6,7 @@ import { starterGoals } from '@/data/goals';
 import { MEAL_PLANS, MEAL_SLOTS, mealPlanById, planWeek } from '@/data/meals';
 import type {
   Answers,
+  Body,
   FoodEntry,
   MealPrep,
   MealSlot,
@@ -17,7 +18,7 @@ import type {
 import { goalsOf } from '@/lib/answers';
 import { dayKey } from '@/lib/dates';
 import { pushSummary } from '@/lib/friends';
-import { currentPlanWeek } from '@/lib/grocery';
+import { currentPlanWeek, planStartFor } from '@/lib/grocery';
 import { readJSON, writeJSON } from '@/lib/storage';
 import { CLOUD, supabase } from '@/lib/supabase';
 
@@ -46,6 +47,7 @@ const emptyMealPrep: MealPrep = {
   week: { Breakfast: null, Lunch: null, Snack: null, Dinner: null },
   planId: null,
   planWeek: null,
+  planStart: null,
   days: 5,
   bought: [],
   prepDone: [],
@@ -66,6 +68,7 @@ const emptyProfile: Profile = {
   healthConnected: false,
   foodLog: [],
   reminders: null,
+  body: null,
 };
 
 function loadProfile(userId: string): Profile {
@@ -79,6 +82,10 @@ function normalizeProfile(stored: Partial<Profile>): Profile {
   if (stored.mealPrep && stored.mealPrep.planId === undefined) {
     const match = MEAL_PLANS.find((p) => MEAL_SLOTS.every((s) => p.weeks[0][s] === mealPrep.week[s]));
     if (match) Object.assign(mealPrep, { planId: match.id, planWeek: 1 });
+  }
+  // Saved before plans rotated week to week: keep the week they're on as this week.
+  if (mealPrep.planId && mealPrep.planWeek && !mealPrep.planStart) {
+    mealPrep.planStart = planStartFor(mealPrep.planWeek);
   }
   return { ...emptyProfile, ...stored, mealPrep };
 }
@@ -184,6 +191,8 @@ type SessionValue = {
   endDanielFast: () => void;
   setBulk: (on: boolean) => void;
   logWeighIn: (lb: number) => void;
+  /** Saves the details the daily calorie and macro targets are worked out from. */
+  setBody: (body: Body | null) => void;
   setHealthConnected: (on: boolean) => void;
   logFood: (entry: Omit<FoodEntry, 'id' | 'day'>) => void;
   removeFood: (entryId: string) => void;
@@ -192,7 +201,7 @@ type SessionValue = {
   bumpGoal: (goalId: string, delta: number) => void;
   removeGoal: (goalId: string) => void;
   setMealRecipe: (slot: MealSlot, recipeId: string | null) => void;
-  /** Fills the week from a plan. Leave out `weekNum` to use this week of the month. */
+  /** Fills the week from a plan. Leave out `weekNum` to use this week of the plan (Week 1 for a new plan). */
   applyMealPlan: (planId: string, weekNum?: number) => void;
   setPrepDays: (days: MealPrep['days']) => void;
   toggleGrocery: (key: string) => void;
@@ -485,7 +494,16 @@ export function SessionProvider({ children }: PropsWithChildren) {
         danielFast: { start: dayKey(new Date()) },
         // Fill the week with fast-friendly meals, prepped for all 7 days.
         mealPrep: plan
-          ? { ...p.mealPrep, week: { ...planWeek(plan, 1) }, planId: plan.id, planWeek: 1, days: 7, bought: [], prepDone: [] }
+          ? {
+              ...p.mealPrep,
+              week: { ...planWeek(plan, 1) },
+              planId: plan.id,
+              planWeek: 1,
+              planStart: planStartFor(1),
+              days: 7,
+              bought: [],
+              prepDone: [],
+            }
           : p.mealPrep,
       }));
     },
@@ -505,6 +523,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
         const others = p.weighIns.filter((w) => dayKey(w.date) !== today);
         return { ...p, weighIns: [...others, { date: new Date().toISOString(), lb }] };
       });
+    },
+
+    setBody(body) {
+      updateProfile((p) => ({ ...p, body }));
     },
 
     setHealthConnected(on) {
@@ -551,10 +573,20 @@ export function SessionProvider({ children }: PropsWithChildren) {
       const plan = mealPlanById(planId);
       if (!plan) return;
       updateProfile((p) => {
-        const n = weekNum ?? currentPlanWeek(plan, p);
+        // A new plan starts at Week 1 this week; picking a week of the same plan makes that week "this week".
+        const samePlan = p.mealPrep.planId === plan.id;
+        const n = weekNum ?? (samePlan ? currentPlanWeek(plan, p) : 1);
         return {
           ...p,
-          mealPrep: { ...p.mealPrep, week: { ...planWeek(plan, n) }, planId: plan.id, planWeek: n, bought: [], prepDone: [] },
+          mealPrep: {
+            ...p.mealPrep,
+            week: { ...planWeek(plan, n) },
+            planId: plan.id,
+            planWeek: n,
+            planStart: planStartFor(n),
+            bought: [],
+            prepDone: [],
+          },
         };
       });
     },

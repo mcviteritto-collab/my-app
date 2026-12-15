@@ -10,7 +10,7 @@ import { programDay, todayName } from '@/data/program';
 import { recommendWorkouts } from '@/data/workouts';
 import { daysRangeLabel, minutesRangeLabel } from '@/lib/answers';
 import { canUse } from '@/lib/progress';
-import { currentProgramWeek, currentQuickWeek, todayPlan, userTrack } from '@/lib/today';
+import { currentHerWeek, currentProgramWeek, currentQuickWeek, todayPlan, userTrack } from '@/lib/today';
 
 export default function Workouts() {
   const { profile, setTrack } = useSession();
@@ -21,6 +21,8 @@ export default function Workouts() {
   const today = programDay(week, todayName());
   const quick = currentQuickWeek(profile);
   const next = track === 'quick' ? todayPlan(profile)?.today : undefined;
+  const her = currentHerWeek(profile);
+  const herToday = track === 'her' ? todayPlan(profile)?.today : undefined;
 
   return (
     <Screen tabs>
@@ -45,6 +47,14 @@ export default function Workouts() {
             detail="6 days a week, gym"
             selected={track === 'split'}
             onPress={() => setTrack('split')}
+          />
+        </View>
+        <View style={styles.flex}>
+          <Choice
+            label="Her Strength"
+            detail="3 days a week, for women"
+            selected={track === 'her'}
+            onPress={() => setTrack('her')}
           />
         </View>
       </View>
@@ -74,6 +84,23 @@ export default function Workouts() {
         onPress={() => router.push('/gym-split')}>
         <Badge>{track === 'split' ? '✓ Your plan' : '6 days a week'}</Badge>
       </HeroCard>
+
+      <HeroCard
+        goal="build-muscle"
+        emoji="🌸"
+        eyebrow={`8-week program for women · Week ${her.week}${her.cycle > 1 ? ` · Round ${her.cycle}` : ''}`}
+        title="Her Strength"
+        meta={
+          herToday
+            ? herToday.rest
+              ? 'Today: rest day'
+              : `Today: ${herToday.title}`
+            : 'Full-body dumbbell workouts that get a little harder every week'
+        }
+        onPress={() => router.push('/her-program')}>
+        <Badge>{track === 'her' ? '✓ Your plan' : '3 days a week'}</Badge>
+      </HeroCard>
+      <Button title="🌸 Women’s fitness: training, plans and nutrition" variant="ghost" onPress={() => router.push('/women')} />
 
       <Eyebrow>Extra workouts, anytime</Eyebrow>
       {workouts.map((w, i) => (

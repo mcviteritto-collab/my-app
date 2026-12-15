@@ -8,9 +8,10 @@ import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { mealPlanById } from '@/data/meals';
 import { useTheme } from '@/hooks/use-theme';
-import { bulkOn, bulkTargets, bulkTrend, latestWeight, weighInDue } from '@/lib/bulk';
+import { bulkOn, bulkTrend, latestWeight, weighInDue } from '@/lib/bulk';
 import { totals, weekRecipes } from '@/lib/grocery';
 import { canUse } from '@/lib/progress';
+import { dailyTargets, noTargetsReason } from '@/lib/targets';
 
 function WeighInForm({ cta = 'Save weigh-in' }: { cta?: string }) {
   const { logWeighIn } = useSession();
@@ -72,7 +73,7 @@ export function WeighInCard() {
         {trend
           ? trend.advice
           : lb === null
-            ? 'Weigh yourself once a week, same day, first thing in the morning. Aim to gain about ½ lb a week.'
+            ? 'Weigh yourself once a week, same day, first thing in the morning. Aim to gain about ¼ to ½ percent of your weight a week (0.4 to 0.8 lb at 160 lb).'
             : 'Weigh in again next week to see your trend.'}
       </ThemedText>
       {weighInDue(profile) && <WeighInForm cta={lb === null ? 'Start my bulk' : 'Save this week’s weight'} />}
@@ -112,7 +113,7 @@ export function BulkTargetsCard() {
           <WeighInForm cta="Get my targets" />
         </>
       ) : (
-        <BulkTargets lb={lb} />
+        <BulkTargets />
       )}
       {bulkPlan && !usingBulkFuel && (
         <Button
@@ -126,9 +127,20 @@ export function BulkTargetsCard() {
   );
 }
 
-function BulkTargets({ lb }: { lb: number }) {
+function BulkTargets() {
   const { profile } = useSession();
-  const t = bulkTargets(lb);
+  const t = dailyTargets(profile);
+  const reason = noTargetsReason(profile.body, latestWeight(profile));
+  if (!t) {
+    return (
+      <View style={styles.targets}>
+        <ThemedText type="small" themeColor="textSecondary">
+          {reason}
+        </ThemedText>
+        <Button title="🎯 Set my daily targets" onPress={() => router.push('/targets')} />
+      </View>
+    );
+  }
   const prep = totals(weekRecipes(profile.mealPrep));
   const short = t.calories - prep.calories;
 
@@ -153,11 +165,11 @@ function BulkTargets({ lb }: { lb: number }) {
       <ThemedText type="small" themeColor="textSecondary">
         {prep.calories.toLocaleString()} of {t.calories.toLocaleString()} cal · {prep.protein} of {t.protein}g protein.{' '}
         {short > 300
-          ? `Eat about ${(Math.round(short / 50) * 50).toLocaleString()} more calories from other meals, or prep bigger portions.`
+          ? `Eat about ${(Math.round(short / 50) * 50).toLocaleString()} more calories from other meals, or a shake.`
           : 'Your prep hits your target. Nice!'}
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        Based on {lb} lb. This is an estimate. Your weekly weigh-in shows if you need more or less.
+        About 10% over your maintenance calories. Your weekly weigh-in shows if you need more or less.
       </ThemedText>
     </View>
   );

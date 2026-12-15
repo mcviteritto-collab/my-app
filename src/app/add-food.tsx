@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Chip } from '@/components/chip';
 import { Button, Card, Eyebrow, Field, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -11,26 +12,7 @@ import type { FoodEntry, MealSlot } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 import { weekRecipes } from '@/lib/grocery';
 import { FOOD_SOURCE, forGrams, mealForNow, recentFoods, searchFoods, type UsdaFood } from '@/lib/food';
-
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.chip,
-        {
-          backgroundColor: selected ? theme.accentSoft : theme.backgroundElement,
-          borderColor: selected ? theme.accent : theme.border,
-        },
-        pressed && styles.pressed,
-      ]}>
-      <ThemedText type="smallBold">{label}</ThemedText>
-    </Pressable>
-  );
-}
+import { recipeLogEntry } from '@/lib/nutrition';
 
 function ListRow({ title, detail, onPress }: { title: string; detail: string; onPress: () => void }) {
   const theme = useTheme();
@@ -66,6 +48,8 @@ export default function AddFood() {
   const [quickName, setQuickName] = useState('');
   const [quickCal, setQuickCal] = useState('');
   const [quickProtein, setQuickProtein] = useState('');
+  const [quickCarbs, setQuickCarbs] = useState('');
+  const [quickFat, setQuickFat] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const add = (entry: Omit<FoodEntry, 'id' | 'day' | 'meal'>) => {
@@ -88,8 +72,9 @@ export default function AddFood() {
       amount: '1 serving',
       cal: Math.round(cal),
       protein: Number(quickProtein) || 0,
-      carbs: null,
-      fat: null,
+      // Blank means "not on the label", which the log shows as unknown rather than 0.
+      carbs: quickCarbs ? Number(quickCarbs) : null,
+      fat: quickFat ? Number(quickFat) : null,
       estimate: true,
     });
   };
@@ -216,6 +201,26 @@ export default function AddFood() {
               />
             </View>
           </View>
+          <View style={styles.chips}>
+            <View style={styles.flex}>
+              <Field
+                label="Carbs (g)"
+                value={quickCarbs}
+                onChangeText={(t) => setQuickCarbs(cleanNumber(t))}
+                keyboardType="numeric"
+                placeholder="25"
+              />
+            </View>
+            <View style={styles.flex}>
+              <Field
+                label="Fat (g)"
+                value={quickFat}
+                onChangeText={(t) => setQuickFat(cleanNumber(t))}
+                keyboardType="numeric"
+                placeholder="8"
+              />
+            </View>
+          </View>
           {error && <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>}
           <Button title={`Quick add to ${meal}`} variant="secondary" onPress={addQuick} />
         </Card>
@@ -251,7 +256,7 @@ function RecentList({ onAdd }: { onAdd: AddFn }) {
   );
 }
 
-/** This week's prepped meals. Recipe numbers are estimates, so they're marked that way. */
+/** This week's prepped meals, with each recipe's numbers worked out from USDA data. */
 function PrepList({ onAdd }: { onAdd: AddFn }) {
   const { profile } = useSession();
   const recipes = weekRecipes(profile.mealPrep);
@@ -263,18 +268,8 @@ function PrepList({ onAdd }: { onAdd: AddFn }) {
         <ListRow
           key={r.id}
           title={`${r.emoji} ${r.name}`}
-          detail={`1 serving · ~${r.calories} cal · ${r.protein}g protein (estimate)`}
-          onPress={() =>
-            onAdd({
-              name: r.name,
-              amount: '1 serving',
-              cal: r.calories,
-              protein: r.protein,
-              carbs: null,
-              fat: null,
-              estimate: true,
-            })
-          }
+          detail={`1 serving · ${r.calories} cal · ${r.protein}g P · ${r.carbs}g C · ${r.fat}g F`}
+          onPress={() => onAdd(recipeLogEntry(r, 1))}
         />
       ))}
     </View>
@@ -284,7 +279,6 @@ function PrepList({ onAdd }: { onAdd: AddFn }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderRadius: 8, borderWidth: 1.5, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   pressed: { opacity: 0.75 },
   listRow: {
     flexDirection: 'row',

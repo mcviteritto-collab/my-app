@@ -41,7 +41,7 @@ export default function ChooseRecipe() {
                   {r.name} {locked ? '🔒' : ''}
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  {r.calories} cal · {r.protein}g protein · {r.minutes} min
+                  {r.calories} cal · {r.protein}g protein · {r.carbs}g carbs · {r.fat}g fat · {r.minutes} min
                 </ThemedText>
               </View>
             </View>

@@ -1,3 +1,4 @@
+import { HER_HOW_TO, HER_WEIGHTED, herDay, herDayById, herDayIsFree, type HerDay } from '@/data/her-program';
 import { programDay, programDayById, programDayIsFree, todayName, type ProgramDay } from '@/data/program';
 import {
   MOVE_TIPS,
@@ -86,6 +87,40 @@ function fromProgramDay(d: ProgramDay): Session {
   };
 }
 
+function fromHerDay(d: HerDay): Session {
+  const moves = d.blocks.reduce((n, b) => n + b.moves.length, 0);
+  return {
+    id: d.id,
+    kind: 'her',
+    title: d.title,
+    emoji: d.emoji,
+    goal: 'build-muscle',
+    eyebrow: `Her Strength · Week ${d.week} · ${d.day}`,
+    meta: `${d.focus} · ${moves} moves`,
+    intro: HER_HOW_TO,
+    free: herDayIsFree(d),
+    blocks: d.blocks.map((b) => ({
+      ...b,
+      moves: b.moves.map((m) => ({ ...m, trackWeight: HER_WEIGHTED.has(m.name) })),
+    })),
+  };
+}
+
+/** Her Strength trains Monday, Wednesday and Friday; the other days show this. */
+const HER_REST: Session = {
+  id: 'her-rest',
+  kind: 'her',
+  title: 'Rest day',
+  emoji: '🙏',
+  goal: 'get-active',
+  eyebrow: 'Her Strength',
+  meta: 'Muscles grow on rest days. A walk is a great extra. Recover, refuel and rest in Him.',
+  intro: '',
+  free: true,
+  rest: true,
+  blocks: [],
+};
+
 function fromQuickPlanDay(d: QuickPlanDay, profile?: Profile, cycle = 1): Session {
   const a = profile?.answers;
   const rounds = quickPlanRounds(d, a?.minutes ?? 20, cycle);
@@ -135,7 +170,10 @@ export function sessionById(id: string, profile?: Profile): Session | undefined 
   if (w) return fromWorkout(w);
   const d = programDayById(id);
   if (d) return fromProgramDay(d);
+  const h = herDayById(id);
+  if (h) return fromHerDay(h);
   if (id === QUICK_REST.id) return QUICK_REST;
+  if (id === HER_REST.id) return HER_REST;
   const q = quickPlanDayById(id);
   return q ? fromQuickPlanDay(q, profile, profile ? currentQuickWeek(profile).cycle : 1) : undefined;
 }
@@ -160,6 +198,23 @@ export function currentProgramWeek(profile: Profile, date = new Date()) {
   if (!first) return 1;
   const weeks = Math.round((mondayOf(date).getTime() - mondayOf(first.date).getTime()) / (7 * 24 * 3600 * 1000));
   return (((weeks % 4) + 4) % 4) + 1;
+}
+
+/**
+ * Her Strength follows the calendar too: Week 1 starts the week of the first Her Strength workout,
+ * moves on every Monday and loops after Week 8. `cycle` counts the times round.
+ */
+export function currentHerWeek(profile: Profile, date = new Date()) {
+  const first = profile.completed.find((c) => c.workoutId.startsWith('her-w'));
+  if (!first) return { week: 1, cycle: 1 };
+  const weeks = Math.round((mondayOf(date).getTime() - mondayOf(first.date).getTime()) / (7 * 24 * 3600 * 1000));
+  return { week: (((weeks % 8) + 8) % 8) + 1, cycle: Math.floor(Math.max(0, weeks) / 8) + 1 };
+}
+
+/** Her Strength's session for a date: that weekday's workout, or a rest day. */
+export function herSession(profile: Profile, date = new Date()) {
+  const d = herDay(currentHerWeek(profile, date).week, todayName(date));
+  return d ? fromHerDay(d) : HER_REST;
 }
 
 /**
@@ -197,6 +252,12 @@ export function todayPlan(profile: Profile): TodayPlan | null {
   const now = new Date();
   const todayKey = dayKey(now);
   const doneToday = (id: string) => profile.completed.some((c) => c.workoutId === id && dayKey(c.date) === todayKey);
+
+  if (userTrack(profile) === 'her') {
+    const today = herSession(profile, now);
+    const tomorrow = herSession(profile, addDays(now, 1));
+    return { today, tomorrow, doneToday: doneToday(today.id), locked: !canUse(today, profile) };
+  }
 
   if (userTrack(profile) === 'split') {
     const tomorrowDate = addDays(now, 1);

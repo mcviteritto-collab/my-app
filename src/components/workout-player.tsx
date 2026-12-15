@@ -16,6 +16,7 @@ import { demoFor } from '@/data/exercise-demos';
 import { postWorkoutMoment, verseOfTheDay } from '@/data/faith';
 import { useTheme } from '@/hooks/use-theme';
 import { saveWorkoutToHealth } from '@/lib/health';
+import { overloadLine } from '@/lib/overload';
 import { canUse } from '@/lib/progress';
 import { todayPlan, type Session } from '@/lib/today';
 import { openExerciseVideo } from '@/lib/videos';
@@ -58,7 +59,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
       // Fire and forget: shows up in the watch's activity history.
       void saveWorkoutToHealth({
         title: session.title,
-        kind: /hiit/i.test(session.title) ? 'hiit' : session.kind === 'split' ? 'strength' : 'other',
+        kind: /hiit/i.test(session.title) ? 'hiit' : session.kind !== 'quick' ? 'strength' : 'other',
         start: startedAt,
         end: new Date(),
       });
@@ -164,7 +165,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
                         ) : null}
                         {mv.trackWeight && last ? (
                           <ThemedText type="small" themeColor="textSecondary">
-                            Last time: {last.weight} lb. Try to beat it!
+                            {overloadLine(last.weight)}
                           </ThemedText>
                         ) : null}
                       </View>

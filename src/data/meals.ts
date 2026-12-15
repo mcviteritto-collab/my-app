@@ -1,4 +1,6 @@
 import type { GoalId, MealSlot } from './types';
+import { recipeNutrition } from '@/lib/nutrition';
+import { MORE_RECIPES } from './recipes-more';
 
 export const MEAL_SLOTS: MealSlot[] = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
 
@@ -7,22 +9,26 @@ export type Aisle = 'Produce' | 'Meat & fish' | 'Dairy & eggs' | 'Pantry' | 'Fro
 /** Amount is per serving. The grocery list multiplies it by the number of prep days. */
 export type Ingredient = { name: string; amount: number; unit: string; aisle: Aisle };
 
-export type Recipe = {
+/** A recipe as written. Calories and macros are never typed in: they're worked out below. */
+export type RecipeSource = {
   id: string;
   name: string;
   emoji: string;
   slot: MealSlot;
   free: boolean;
   goals: GoalId[];
-  calories: number;
-  protein: number;
   minutes: number;
   ingredients: Ingredient[];
   steps: string[];
   storage: string;
+  /** Who the recipe is built for, so the recipe book can filter (default: everyone). */
+  forWho?: 'her' | 'him';
 };
 
-export const RECIPES: Recipe[] = [
+/** Per serving, from USDA FoodData Central values for each ingredient (src/data/ingredients.ts). */
+export type Recipe = RecipeSource & { calories: number; protein: number; carbs: number; fat: number };
+
+const RECIPE_SOURCES: RecipeSource[] = [
   // Breakfast
   {
     id: 'overnight-oats',
@@ -31,14 +37,12 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: true,
     goals: ['get-active', 'more-energy', 'lose-weight'],
-    calories: 350,
-    protein: 15,
     minutes: 10,
     ingredients: [
       { name: 'Rolled oats', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
-      { name: 'Milk (any kind)', amount: 0.5, unit: 'cup', aisle: 'Dairy & eggs' },
-      { name: 'Greek yogurt', amount: 0.25, unit: 'cup', aisle: 'Dairy & eggs' },
-      { name: 'Frozen mixed berries', amount: 0.5, unit: 'cup', aisle: 'Frozen' },
+      { name: '2% milk', amount: 0.5, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: 'Plain nonfat Greek yogurt', amount: 0.25, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: 'Frozen blueberries', amount: 0.5, unit: 'cup', aisle: 'Frozen' },
       { name: 'Honey', amount: 1, unit: 'tsp', aisle: 'Pantry' },
     ],
     steps: [
@@ -56,14 +60,12 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: false,
     goals: ['lose-weight', 'build-muscle'],
-    calories: 280,
-    protein: 22,
     minutes: 30,
     ingredients: [
       { name: 'Eggs', amount: 2.5, unit: '', aisle: 'Dairy & eggs' },
       { name: 'Baby spinach', amount: 0.5, unit: 'cup', aisle: 'Produce' },
       { name: 'Bell pepper', amount: 0.25, unit: '', aisle: 'Produce' },
-      { name: 'Shredded cheese', amount: 2, unit: 'tbsp', aisle: 'Dairy & eggs' },
+      { name: 'Shredded cheddar', amount: 2, unit: 'tbsp', aisle: 'Dairy & eggs' },
     ],
     steps: [
       'Heat oven to 350°F (175°C). Grease a muffin tin.',
@@ -81,15 +83,13 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: false,
     goals: ['build-muscle'],
-    calories: 480,
-    protein: 30,
     minutes: 10,
     ingredients: [
       { name: 'Rolled oats', amount: 0.75, unit: 'cup', aisle: 'Pantry' },
-      { name: 'Protein powder', amount: 1, unit: 'scoop', aisle: 'Pantry' },
+      { name: 'Whey protein powder', amount: 1, unit: 'scoop', aisle: 'Pantry' },
       { name: 'Banana', amount: 1, unit: '', aisle: 'Produce' },
       { name: 'Peanut butter', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
-      { name: 'Milk (any kind)', amount: 0.75, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: '2% milk', amount: 0.75, unit: 'cup', aisle: 'Dairy & eggs' },
     ],
     steps: [
       'Portion dry oats and a scoop of protein powder into each container.',
@@ -105,17 +105,15 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: false,
     goals: ['more-energy', 'get-active'],
-    calories: 320,
-    protein: 12,
     minutes: 10,
     ingredients: [
-      { name: 'Chia seeds', amount: 3, unit: 'tbsp', aisle: 'Pantry' },
-      { name: 'Almond milk', amount: 0.75, unit: 'cup', aisle: 'Dairy & eggs' },
-      { name: 'Frozen mango', amount: 0.5, unit: 'cup', aisle: 'Frozen' },
+      { name: 'Chia seeds', amount: 1, unit: 'oz', aisle: 'Pantry' },
+      { name: 'Unsweetened almond milk', amount: 0.75, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: 'Mango chunks (fresh or frozen)', amount: 0.5, unit: 'cup', aisle: 'Frozen' },
       { name: 'Maple syrup', amount: 1, unit: 'tsp', aisle: 'Pantry' },
     ],
     steps: [
-      'In each jar, stir 3 tbsp chia seeds into ¾ cup almond milk with the maple syrup.',
+      'In each jar, stir 1 oz (28 g) chia seeds into ¾ cup almond milk with the maple syrup.',
       'Wait 5 minutes and stir again so it doesn’t clump.',
       'Top with frozen mango (it thaws overnight). Refrigerate.',
     ],
@@ -130,15 +128,13 @@ export const RECIPES: Recipe[] = [
     slot: 'Lunch',
     free: true,
     goals: ['lose-weight', 'build-muscle', 'get-active', 'more-energy'],
-    calories: 520,
-    protein: 40,
     minutes: 35,
     ingredients: [
       { name: 'Chicken breast', amount: 0.35, unit: 'lb', aisle: 'Meat & fish' },
       { name: 'Brown rice (dry)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
       { name: 'Broccoli', amount: 1, unit: 'cup', aisle: 'Produce' },
       { name: 'Olive oil', amount: 1, unit: 'tsp', aisle: 'Pantry' },
-      { name: 'Teriyaki or soy sauce', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
+      { name: 'Teriyaki sauce', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
     ],
     steps: [
       'Start the rice (follow the package — brown rice takes about 30 min).',
@@ -156,13 +152,11 @@ export const RECIPES: Recipe[] = [
     slot: 'Lunch',
     free: false,
     goals: ['lose-weight'],
-    calories: 450,
-    protein: 38,
     minutes: 20,
     ingredients: [
-      { name: 'Ground turkey', amount: 0.3, unit: 'lb', aisle: 'Meat & fish' },
+      { name: 'Ground turkey (93% lean)', amount: 0.3, unit: 'lb', aisle: 'Meat & fish' },
       { name: 'Taco seasoning', amount: 1, unit: 'tsp', aisle: 'Pantry' },
-      { name: 'Black beans (canned)', amount: 0.25, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Black beans (canned, rinsed)', amount: 0.25, unit: 'cup', aisle: 'Pantry' },
       { name: 'Romaine lettuce', amount: 2, unit: 'cup', aisle: 'Produce' },
       { name: 'Salsa', amount: 0.25, unit: 'cup', aisle: 'Pantry' },
     ],
@@ -180,16 +174,14 @@ export const RECIPES: Recipe[] = [
     slot: 'Lunch',
     free: false,
     goals: ['more-energy', 'get-active'],
-    calories: 500,
-    protein: 20,
     minutes: 25,
     ingredients: [
       { name: 'Quinoa (dry)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
-      { name: 'Chickpeas (canned)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Chickpeas (canned, rinsed)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Cucumber', amount: 0.5, unit: '', aisle: 'Produce' },
       { name: 'Cherry tomatoes', amount: 0.5, unit: 'cup', aisle: 'Produce' },
       { name: 'Feta', amount: 2, unit: 'tbsp', aisle: 'Dairy & eggs' },
-      { name: 'Lemon', amount: 0.5, unit: '', aisle: 'Produce' },
+      { name: 'Lemon (juice)', amount: 0.5, unit: '', aisle: 'Produce' },
     ],
     steps: [
       'Rinse quinoa, then simmer with twice as much water for 15 min. Let it cool.',
@@ -206,13 +198,11 @@ export const RECIPES: Recipe[] = [
     slot: 'Lunch',
     free: false,
     goals: ['build-muscle'],
-    calories: 680,
-    protein: 45,
     minutes: 30,
     ingredients: [
-      { name: 'Lean ground beef', amount: 0.3, unit: 'lb', aisle: 'Meat & fish' },
+      { name: 'Lean ground beef (90% lean)', amount: 0.3, unit: 'lb', aisle: 'Meat & fish' },
       { name: 'White rice (dry)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
-      { name: 'Black beans (canned)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Black beans (canned, rinsed)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
       { name: 'Frozen corn', amount: 0.25, unit: 'cup', aisle: 'Frozen' },
       { name: 'Taco seasoning', amount: 1, unit: 'tsp', aisle: 'Pantry' },
       { name: 'Salsa', amount: 0.25, unit: 'cup', aisle: 'Pantry' },
@@ -234,8 +224,6 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: true,
     goals: ['get-active', 'more-energy', 'lose-weight'],
-    calories: 280,
-    protein: 8,
     minutes: 5,
     ingredients: [
       { name: 'Apples', amount: 1, unit: '', aisle: 'Produce' },
@@ -251,11 +239,9 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: false,
     goals: ['lose-weight', 'build-muscle'],
-    calories: 150,
-    protein: 15,
     minutes: 5,
     ingredients: [
-      { name: 'Greek yogurt', amount: 0.75, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: 'Plain nonfat Greek yogurt', amount: 0.75, unit: 'cup', aisle: 'Dairy & eggs' },
       { name: 'Cinnamon', amount: 0.25, unit: 'tsp', aisle: 'Pantry' },
     ],
     steps: ['Portion ¾ cup yogurt into containers.', 'Dust with cinnamon.'],
@@ -268,11 +254,9 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: false,
     goals: ['build-muscle'],
-    calories: 250,
-    protein: 25,
     minutes: 5,
     ingredients: [
-      { name: 'Cottage cheese', amount: 0.75, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: 'Low-fat (2%) cottage cheese', amount: 0.75, unit: 'cup', aisle: 'Dairy & eggs' },
       { name: 'Pineapple chunks', amount: 0.5, unit: 'cup', aisle: 'Produce' },
     ],
     steps: ['Portion cottage cheese into containers.', 'Top with pineapple.'],
@@ -285,8 +269,6 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: false,
     goals: ['more-energy', 'get-active'],
-    calories: 200,
-    protein: 6,
     minutes: 5,
     ingredients: [{ name: 'Trail mix', amount: 0.25, unit: 'cup', aisle: 'Pantry' }],
     steps: ['Portion ¼ cup into small bags or containers so you don’t eat the whole bag.'],
@@ -301,12 +283,10 @@ export const RECIPES: Recipe[] = [
     slot: 'Dinner',
     free: true,
     goals: ['lose-weight', 'build-muscle', 'get-active', 'more-energy'],
-    calories: 480,
-    protein: 35,
     minutes: 40,
     ingredients: [
-      { name: 'Ground turkey', amount: 0.25, unit: 'lb', aisle: 'Meat & fish' },
-      { name: 'Kidney beans (canned)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Ground turkey (93% lean)', amount: 0.25, unit: 'lb', aisle: 'Meat & fish' },
+      { name: 'Kidney beans (canned, rinsed)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Diced tomatoes (canned)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Onion', amount: 0.25, unit: '', aisle: 'Produce' },
       { name: 'Chili seasoning', amount: 1, unit: 'tsp', aisle: 'Pantry' },
@@ -327,11 +307,9 @@ export const RECIPES: Recipe[] = [
     slot: 'Dinner',
     free: false,
     goals: ['lose-weight', 'more-energy'],
-    calories: 520,
-    protein: 35,
     minutes: 35,
     ingredients: [
-      { name: 'Salmon fillets', amount: 1, unit: '', aisle: 'Meat & fish' },
+      { name: 'Salmon fillet', amount: 5, unit: 'oz', aisle: 'Meat & fish' },
       { name: 'Sweet potatoes', amount: 0.5, unit: '', aisle: 'Produce' },
       { name: 'Zucchini', amount: 0.5, unit: '', aisle: 'Produce' },
       { name: 'Olive oil', amount: 2, unit: 'tsp', aisle: 'Pantry' },
@@ -351,8 +329,6 @@ export const RECIPES: Recipe[] = [
     slot: 'Dinner',
     free: false,
     goals: ['build-muscle'],
-    calories: 650,
-    protein: 48,
     minutes: 30,
     ingredients: [
       { name: 'Chicken thighs (boneless)', amount: 0.4, unit: 'lb', aisle: 'Meat & fish' },
@@ -375,12 +351,10 @@ export const RECIPES: Recipe[] = [
     slot: 'Dinner',
     free: false,
     goals: ['more-energy', 'get-active', 'lose-weight'],
-    calories: 550,
-    protein: 40,
     minutes: 25,
     ingredients: [
       { name: 'Chicken breast', amount: 0.3, unit: 'lb', aisle: 'Meat & fish' },
-      { name: 'Frozen stir-fry veggies', amount: 1.5, unit: 'cup', aisle: 'Frozen' },
+      { name: 'Frozen stir-fry veggies', amount: 5, unit: 'oz', aisle: 'Frozen' },
       { name: 'Soy sauce', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
       { name: 'White rice (dry)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
     ],
@@ -401,14 +375,12 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: false,
     goals: ['build-muscle', 'get-active', 'more-energy'],
-    calories: 400,
-    protein: 24,
     minutes: 30,
     ingredients: [
       { name: 'Eggs', amount: 2, unit: '', aisle: 'Dairy & eggs' },
       { name: 'Whole-wheat tortillas', amount: 1, unit: '', aisle: 'Pantry' },
-      { name: 'Black beans (canned)', amount: 0.25, unit: 'cup', aisle: 'Pantry' },
-      { name: 'Shredded cheese', amount: 2, unit: 'tbsp', aisle: 'Dairy & eggs' },
+      { name: 'Black beans (canned, rinsed)', amount: 0.25, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Shredded cheddar', amount: 2, unit: 'tbsp', aisle: 'Dairy & eggs' },
       { name: 'Salsa', amount: 2, unit: 'tbsp', aisle: 'Pantry' },
     ],
     steps: [
@@ -427,16 +399,14 @@ export const RECIPES: Recipe[] = [
     slot: 'Lunch',
     free: false,
     goals: ['lose-weight', 'build-muscle'],
-    calories: 480,
-    protein: 40,
     minutes: 30,
     ingredients: [
       { name: 'Chicken breast', amount: 0.33, unit: 'lb', aisle: 'Meat & fish' },
       { name: 'Brown rice (dry)', amount: 0.25, unit: 'cup', aisle: 'Pantry' },
       { name: 'Cucumber', amount: 0.5, unit: '', aisle: 'Produce' },
       { name: 'Cherry tomatoes', amount: 0.5, unit: 'cup', aisle: 'Produce' },
-      { name: 'Greek yogurt', amount: 0.25, unit: 'cup', aisle: 'Dairy & eggs' },
-      { name: 'Lemon', amount: 0.5, unit: '', aisle: 'Produce' },
+      { name: 'Plain nonfat Greek yogurt', amount: 0.25, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: 'Lemon (juice)', amount: 0.5, unit: '', aisle: 'Produce' },
       { name: 'Olive oil', amount: 1, unit: 'tsp', aisle: 'Pantry' },
     ],
     steps: [
@@ -455,8 +425,6 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: true,
     goals: ['lose-weight', 'build-muscle', 'get-active'],
-    calories: 200,
-    protein: 13,
     minutes: 15,
     ingredients: [
       { name: 'Eggs', amount: 2, unit: '', aisle: 'Dairy & eggs' },
@@ -476,11 +444,9 @@ export const RECIPES: Recipe[] = [
     slot: 'Dinner',
     free: false,
     goals: ['build-muscle', 'more-energy'],
-    calories: 580,
-    protein: 42,
     minutes: 30,
     ingredients: [
-      { name: 'Flank or sirloin steak', amount: 0.33, unit: 'lb', aisle: 'Meat & fish' },
+      { name: 'Flank steak', amount: 0.33, unit: 'lb', aisle: 'Meat & fish' },
       { name: 'Broccoli', amount: 1.5, unit: 'cup', aisle: 'Produce' },
       { name: 'White rice (dry)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
       { name: 'Soy sauce', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
@@ -503,11 +469,9 @@ export const RECIPES: Recipe[] = [
     slot: 'Dinner',
     free: false,
     goals: ['lose-weight', 'get-active'],
-    calories: 460,
-    protein: 38,
     minutes: 35,
     ingredients: [
-      { name: 'Ground turkey', amount: 0.3, unit: 'lb', aisle: 'Meat & fish' },
+      { name: 'Ground turkey (93% lean)', amount: 0.3, unit: 'lb', aisle: 'Meat & fish' },
       { name: 'Eggs', amount: 0.25, unit: '', aisle: 'Dairy & eggs' },
       { name: 'Breadcrumbs', amount: 2, unit: 'tbsp', aisle: 'Pantry' },
       { name: 'Marinara sauce', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
@@ -530,15 +494,13 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: false,
     goals: ['build-muscle'],
-    calories: 750,
-    protein: 45,
     minutes: 10,
     ingredients: [
       { name: 'Rolled oats', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
-      { name: 'Protein powder', amount: 1, unit: 'scoop', aisle: 'Pantry' },
+      { name: 'Whey protein powder', amount: 1, unit: 'scoop', aisle: 'Pantry' },
       { name: 'Banana', amount: 1, unit: '', aisle: 'Produce' },
       { name: 'Peanut butter', amount: 2, unit: 'tbsp', aisle: 'Pantry' },
-      { name: 'Milk (any kind)', amount: 1.5, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: '2% milk', amount: 1.5, unit: 'cup', aisle: 'Dairy & eggs' },
     ],
     steps: [
       'Fill one bag or jar per day with the oats and a scoop of protein powder.',
@@ -554,11 +516,9 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: false,
     goals: ['build-muscle'],
-    calories: 500,
-    protein: 28,
     minutes: 5,
     ingredients: [
-      { name: 'Greek yogurt', amount: 1, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: 'Plain nonfat Greek yogurt', amount: 1, unit: 'cup', aisle: 'Dairy & eggs' },
       { name: 'Granola', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Honey', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
     ],
@@ -575,13 +535,11 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: false,
     goals: ['build-muscle'],
-    calories: 750,
-    protein: 50,
     minutes: 30,
     ingredients: [
       { name: 'Rolled oats', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Eggs', amount: 2, unit: '', aisle: 'Dairy & eggs' },
-      { name: 'Protein powder', amount: 1, unit: 'scoop', aisle: 'Pantry' },
+      { name: 'Whey protein powder', amount: 1, unit: 'scoop', aisle: 'Pantry' },
       { name: 'Banana', amount: 1, unit: '', aisle: 'Produce' },
       { name: 'Peanut butter', amount: 2, unit: 'tbsp', aisle: 'Pantry' },
       { name: 'Maple syrup', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
@@ -601,20 +559,18 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: false,
     goals: ['build-muscle'],
-    calories: 820,
-    protein: 50,
     minutes: 25,
     ingredients: [
       { name: 'Bagels', amount: 1, unit: '', aisle: 'Pantry' },
       { name: 'Eggs', amount: 2, unit: '', aisle: 'Dairy & eggs' },
-      { name: 'Turkey sausage patties', amount: 2, unit: '', aisle: 'Meat & fish' },
-      { name: 'Cheese slices', amount: 1, unit: '', aisle: 'Dairy & eggs' },
-      { name: 'Milk (any kind)', amount: 1, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: 'Turkey breakfast sausage links', amount: 2, unit: '', aisle: 'Meat & fish' },
+      { name: 'American cheese slices', amount: 1, unit: '', aisle: 'Dairy & eggs' },
+      { name: '2% milk', amount: 1, unit: 'cup', aisle: 'Dairy & eggs' },
     ],
     steps: [
-      'Bake the sausage patties at 400°F (200°C) for 12 min.',
+      'Bake the sausage links at 400°F (200°C) for 12 min.',
       'Whisk the eggs and pour into a greased baking dish. Bake 12–15 min, then cut into squares.',
-      'Build each bagel: egg square, 2 patties, a cheese slice. Wrap in foil.',
+      'Build each bagel: egg square, 2 sausage links (sliced in half), a cheese slice. Wrap in foil.',
       'Each morning: microwave 1–1½ min (out of the foil) and have it with a cup of milk.',
     ],
     storage: 'Fridge up to 4 days, or freeze up to 1 month.',
@@ -626,8 +582,6 @@ export const RECIPES: Recipe[] = [
     slot: 'Lunch',
     free: false,
     goals: ['build-muscle'],
-    calories: 900,
-    protein: 50,
     minutes: 40,
     ingredients: [
       { name: 'Chicken thighs (boneless)', amount: 0.45, unit: 'lb', aisle: 'Meat & fish' },
@@ -652,12 +606,10 @@ export const RECIPES: Recipe[] = [
     slot: 'Dinner',
     free: false,
     goals: ['build-muscle'],
-    calories: 670,
-    protein: 45,
     minutes: 35,
     ingredients: [
-      { name: 'Flank or sirloin steak', amount: 0.4, unit: 'lb', aisle: 'Meat & fish' },
-      { name: 'Baby potatoes', amount: 1.5, unit: 'cup', aisle: 'Produce' },
+      { name: 'Flank steak', amount: 0.4, unit: 'lb', aisle: 'Meat & fish' },
+      { name: 'Red potatoes', amount: 1.5, unit: 'cup', aisle: 'Produce' },
       { name: 'Green beans', amount: 1, unit: 'cup', aisle: 'Produce' },
       { name: 'Butter', amount: 1, unit: 'tbsp', aisle: 'Dairy & eggs' },
       { name: 'Garlic cloves', amount: 1, unit: '', aisle: 'Produce' },
@@ -678,14 +630,12 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: false,
     goals: ['build-muscle'],
-    calories: 550,
-    protein: 24,
     minutes: 10,
     ingredients: [
       { name: 'Whole-wheat bread slices', amount: 2, unit: '', aisle: 'Pantry' },
       { name: 'Peanut butter', amount: 2, unit: 'tbsp', aisle: 'Pantry' },
       { name: 'Jam', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
-      { name: 'Milk (any kind)', amount: 1, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: '2% milk', amount: 1, unit: 'cup', aisle: 'Dairy & eggs' },
     ],
     steps: [
       'Make all the sandwiches at once and wrap each one.',
@@ -700,8 +650,6 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: false,
     goals: ['build-muscle'],
-    calories: 510,
-    protein: 24,
     minutes: 5,
     ingredients: [
       { name: 'Trail mix', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
@@ -717,11 +665,9 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: false,
     goals: ['build-muscle'],
-    calories: 600,
-    protein: 32,
     minutes: 5,
     ingredients: [
-      { name: 'Cottage cheese', amount: 1, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: 'Low-fat (2%) cottage cheese', amount: 1, unit: 'cup', aisle: 'Dairy & eggs' },
       { name: 'Granola', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Pineapple chunks', amount: 0.5, unit: 'cup', aisle: 'Produce' },
       { name: 'Honey', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
@@ -741,8 +687,6 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: true,
     goals: ['get-active', 'more-energy', 'lose-weight'],
-    calories: 320,
-    protein: 9,
     minutes: 25,
     ingredients: [
       { name: 'Steel-cut oats', amount: 0.25, unit: 'cup', aisle: 'Pantry' },
@@ -765,11 +709,9 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: false,
     goals: ['more-energy', 'lose-weight'],
-    calories: 280,
-    protein: 7,
     minutes: 10,
     ingredients: [
-      { name: 'Frozen mixed berries', amount: 1, unit: 'cup', aisle: 'Frozen' },
+      { name: 'Frozen blueberries', amount: 1, unit: 'cup', aisle: 'Frozen' },
       { name: 'Banana', amount: 0.5, unit: '', aisle: 'Produce' },
       { name: 'Baby spinach', amount: 1, unit: 'cup', aisle: 'Produce' },
       { name: 'Ground flaxseed', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
@@ -789,8 +731,6 @@ export const RECIPES: Recipe[] = [
     slot: 'Lunch',
     free: true,
     goals: ['lose-weight', 'build-muscle', 'get-active', 'more-energy'],
-    calories: 340,
-    protein: 18,
     minutes: 40,
     ingredients: [
       { name: 'Brown lentils (dry)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
@@ -815,15 +755,13 @@ export const RECIPES: Recipe[] = [
     slot: 'Lunch',
     free: false,
     goals: ['build-muscle', 'more-energy'],
-    calories: 500,
-    protein: 19,
     minutes: 25,
     ingredients: [
       { name: 'Quinoa (dry)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
-      { name: 'Black beans (canned)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Black beans (canned, rinsed)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Frozen corn', amount: 0.25, unit: 'cup', aisle: 'Frozen' },
       { name: 'Bell pepper', amount: 0.5, unit: '', aisle: 'Produce' },
-      { name: 'Lime', amount: 0.5, unit: '', aisle: 'Produce' },
+      { name: 'Lime (juice)', amount: 0.5, unit: '', aisle: 'Produce' },
       { name: 'Avocado', amount: 0.5, unit: '', aisle: 'Produce' },
     ],
     steps: [
@@ -841,13 +779,11 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: true,
     goals: ['lose-weight', 'get-active', 'more-energy'],
-    calories: 200,
-    protein: 7,
     minutes: 10,
     ingredients: [
-      { name: 'Baby carrots', amount: 1, unit: 'cup', aisle: 'Produce' },
+      { name: 'Baby carrots', amount: 10, unit: '', aisle: 'Produce' },
       { name: 'Cucumber', amount: 0.5, unit: '', aisle: 'Produce' },
-      { name: 'Hummus (no added sugar)', amount: 0.25, unit: 'cup', aisle: 'Dairy & eggs' },
+      { name: 'Hummus', amount: 0.25, unit: 'cup', aisle: 'Dairy & eggs' },
     ],
     steps: ['Slice the cucumber.', 'Pack veggies with ¼ cup hummus in small containers.'],
     storage: 'Fridge up to 5 days.',
@@ -859,8 +795,6 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: false,
     goals: ['more-energy', 'build-muscle'],
-    calories: 240,
-    protein: 7,
     minutes: 5,
     ingredients: [
       { name: 'Raw almonds', amount: 1, unit: 'oz', aisle: 'Pantry' },
@@ -876,12 +810,10 @@ export const RECIPES: Recipe[] = [
     slot: 'Dinner',
     free: true,
     goals: ['lose-weight', 'build-muscle', 'get-active', 'more-energy'],
-    calories: 560,
-    protein: 17,
     minutes: 40,
     ingredients: [
-      { name: 'Chickpeas (canned)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
-      { name: 'Light coconut milk', amount: 0.25, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Chickpeas (canned, rinsed)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Coconut milk (canned)', amount: 2, unit: 'tbsp', aisle: 'Pantry' },
       { name: 'Diced tomatoes (canned)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Baby spinach', amount: 1, unit: 'cup', aisle: 'Produce' },
       { name: 'Onion', amount: 0.25, unit: '', aisle: 'Produce' },
@@ -904,14 +836,12 @@ export const RECIPES: Recipe[] = [
     slot: 'Dinner',
     free: false,
     goals: ['lose-weight', 'get-active'],
-    calories: 450,
-    protein: 15,
     minutes: 50,
     ingredients: [
       { name: 'Sweet potatoes', amount: 1, unit: '', aisle: 'Produce' },
-      { name: 'Black beans (canned)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Black beans (canned, rinsed)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Broccoli', amount: 1, unit: 'cup', aisle: 'Produce' },
-      { name: 'Salsa (no added sugar)', amount: 2, unit: 'tbsp', aisle: 'Pantry' },
+      { name: 'Salsa', amount: 2, unit: 'tbsp', aisle: 'Pantry' },
     ],
     steps: [
       'Heat oven to 400°F (200°C). Poke the sweet potatoes with a fork and bake 45 min until soft.',
@@ -927,12 +857,10 @@ export const RECIPES: Recipe[] = [
     slot: 'Breakfast',
     free: true,
     goals: ['more-energy', 'get-active', 'lose-weight'],
-    calories: 330,
-    protein: 10,
     minutes: 30,
     ingredients: [
       { name: 'Sweet potatoes', amount: 0.5, unit: '', aisle: 'Produce' },
-      { name: 'Black beans (canned)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Black beans (canned, rinsed)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
       { name: 'Bell pepper', amount: 0.25, unit: '', aisle: 'Produce' },
       { name: 'Onion', amount: 0.25, unit: '', aisle: 'Produce' },
       { name: 'Baby spinach', amount: 1, unit: 'cup', aisle: 'Produce' },
@@ -953,13 +881,11 @@ export const RECIPES: Recipe[] = [
     slot: 'Lunch',
     free: true,
     goals: ['lose-weight', 'build-muscle', 'get-active', 'more-energy'],
-    calories: 360,
-    protein: 17,
     minutes: 40,
     ingredients: [
-      { name: 'Kidney beans (canned)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
-      { name: 'Black beans (canned)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
-      { name: 'Chickpeas (canned)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Kidney beans (canned, rinsed)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Black beans (canned, rinsed)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Chickpeas (canned, rinsed)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
       { name: 'Diced tomatoes (canned)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Bell pepper', amount: 0.5, unit: '', aisle: 'Produce' },
       { name: 'Onion', amount: 0.25, unit: '', aisle: 'Produce' },
@@ -981,11 +907,9 @@ export const RECIPES: Recipe[] = [
     slot: 'Snack',
     free: true,
     goals: ['lose-weight', 'more-energy', 'get-active'],
-    calories: 270,
-    protein: 8,
     minutes: 35,
     ingredients: [
-      { name: 'Chickpeas (canned)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
+      { name: 'Chickpeas (canned, rinsed)', amount: 0.5, unit: 'cup', aisle: 'Pantry' },
       { name: 'Olive oil', amount: 1, unit: 'tsp', aisle: 'Pantry' },
       { name: 'Smoked paprika', amount: 0.5, unit: 'tsp', aisle: 'Pantry' },
       { name: 'Apples', amount: 1, unit: '', aisle: 'Produce' },
@@ -1004,12 +928,10 @@ export const RECIPES: Recipe[] = [
     slot: 'Dinner',
     free: true,
     goals: ['lose-weight', 'build-muscle', 'get-active', 'more-energy'],
-    calories: 560,
-    protein: 26,
     minutes: 35,
     ingredients: [
-      { name: 'Firm tofu (14 oz block)', amount: 0.33, unit: '', aisle: 'Produce' },
-      { name: 'Frozen stir-fry veggies', amount: 1.5, unit: 'cup', aisle: 'Frozen' },
+      { name: 'Firm tofu', amount: 5, unit: 'oz', aisle: 'Produce' },
+      { name: 'Frozen stir-fry veggies', amount: 5, unit: 'oz', aisle: 'Frozen' },
       { name: 'Brown rice (dry)', amount: 0.33, unit: 'cup', aisle: 'Pantry' },
       { name: 'Coconut aminos (soy sauce swap)', amount: 1, unit: 'tbsp', aisle: 'Pantry' },
       { name: 'Olive oil', amount: 2, unit: 'tsp', aisle: 'Pantry' },
@@ -1024,6 +946,8 @@ export const RECIPES: Recipe[] = [
     storage: 'Fridge up to 4 days.',
   },
 ];
+
+export const RECIPES: Recipe[] = [...RECIPE_SOURCES, ...MORE_RECIPES].map((r) => ({ ...r, ...recipeNutrition(r.ingredients).macros }));
 
 /** Daniel Fast recipes all use the "df-" id prefix. */
 export function isDanielFastRecipe(r: Recipe) {
@@ -1040,8 +964,15 @@ export type MealPrepPlan = {
   emoji: string;
   goals: GoalId[];
   free: boolean;
+  /** Plain words only; calorie and protein numbers are worked out from the recipes (planStats). */
   summary: string;
-  /** A different menu for each week of the month (Week 1 = days 1–7, and so on). */
+  /** Who the plan is built for. Plans without one suit anyone. */
+  forWho?: 'her' | 'him';
+  /**
+   * One menu per week. Plans rotate week after week (8 different menus in a row, then start
+   * again), counted from the Monday the plan was started. The Daniel Fast has one menu per
+   * week of the fast instead.
+   */
   weeks: Record<MealSlot, string>[];
   /** On a free plan, how many weeks free users get; the rest need Plus. */
   freeWeeks?: number;
@@ -1049,6 +980,7 @@ export type MealPrepPlan = {
 
 const week = (Breakfast: string, Lunch: string, Snack: string, Dinner: string) => ({ Breakfast, Lunch, Snack, Dinner });
 
+// Each week's daily total (one of each meal) is checked by scripts/check-nutrition.ts.
 export const MEAL_PLANS: MealPrepPlan[] = [
   {
     id: 'easy-starter',
@@ -1060,9 +992,53 @@ export const MEAL_PLANS: MealPrepPlan[] = [
     freeWeeks: 1,
     weeks: [
       week('overnight-oats', 'chicken-rice-bowl', 'apple-pb', 'turkey-chili'),
-      week('egg-muffins', 'greek-chicken-bowl', 'eggs-grapes', 'turkey-meatballs'),
-      week('chia-pudding', 'turkey-taco-bowl', 'apple-pb', 'chicken-stir-fry'),
-      week('overnight-oats', 'quinoa-salad', 'yogurt-cinnamon', 'beef-broccoli'),
+      week('turkey-egg-wrap', 'quinoa-salad', 'eggs-grapes', 'chicken-stir-fry'),
+      week('spinach-feta-scramble', 'turkey-hummus-wrap', 'cottage-pineapple', 'sheet-pan-salmon'),
+      week('berry-yogurt-parfait', 'burrito-bowl', 'trail-mix', 'turkey-meatballs'),
+      week('spinach-feta-scramble', 'chicken-rice-bowl', 'cottage-berries', 'lemon-salmon-asparagus'),
+      week('egg-muffins', 'greek-chicken-bowl', 'cheese-almonds', 'chicken-stir-fry'),
+      week('overnight-oats', 'burrito-bowl', 'apple-pb', 'turkey-stuffed-peppers'),
+      week('protein-oats', 'tuna-chickpea-salad', 'edamame-orange', 'garlic-shrimp-pasta'),
+    ],
+  },
+  {
+    id: 'her-lean-strong',
+    title: 'Her Lean & Strong',
+    emoji: '🌸',
+    goals: ['lose-weight', 'get-active'],
+    forWho: 'her',
+    free: true,
+    freeWeeks: 1,
+    summary:
+      'High-protein meals for women losing fat while keeping muscle, with iron and calcium foods like lean beef, beans, spinach, yogurt and cheese.',
+    weeks: [
+      week('spinach-feta-scramble', 'tuna-chickpea-salad', 'edamame-orange', 'lemon-salmon-asparagus'),
+      week('berry-yogurt-parfait', 'greek-chicken-bowl', 'cottage-berries', 'turkey-stuffed-peppers'),
+      week('overnight-oats', 'steak-kale-bowl', 'yogurt-cinnamon', 'sheet-pan-salmon'),
+      week('turkey-egg-wrap', 'chicken-rice-bowl', 'trail-mix', 'turkey-chili'),
+      week('overnight-oats', 'turkey-hummus-wrap', 'turkey-roll-ups', 'garlic-shrimp-pasta'),
+      week('egg-muffins', 'chicken-rice-bowl', 'cheese-almonds', 'pork-sweet-potato'),
+      week('strawberry-seed-oats', 'tuna-chickpea-salad', 'yogurt-cinnamon', 'beef-broccoli'),
+      week('turkey-egg-wrap', 'quinoa-salad', 'eggs-grapes', 'chicken-stir-fry'),
+    ],
+  },
+  {
+    id: 'her-strength-fuel',
+    title: 'Her Strength Fuel',
+    emoji: '🏋️‍♀️',
+    goals: ['build-muscle'],
+    forWho: 'her',
+    free: false,
+    summary: 'More food and protein for women training to get stronger and build muscle.',
+    weeks: [
+      week('spinach-feta-scramble', 'greek-chicken-bowl', 'bulk-cottage-bowl', 'chicken-pasta'),
+      week('bulk-egg-bagel', 'tuna-chickpea-salad', 'bulk-trail-cheese', 'garlic-shrimp-pasta'),
+      week('chia-pudding', 'steak-kale-bowl', 'bulk-cottage-bowl', 'chicken-pasta'),
+      week('turkey-egg-wrap', 'bulk-chicken-sweet-potato', 'cottage-pineapple', 'pork-sweet-potato'),
+      week('berry-yogurt-parfait', 'turkey-taco-bowl', 'bulk-trail-cheese', 'bulk-steak-potatoes'),
+      week('egg-muffins', 'chicken-rice-bowl', 'bulk-yogurt-bowl', 'sheet-pan-salmon'),
+      week('bulk-pancakes', 'tuna-chickpea-salad', 'eggs-grapes', 'lemon-salmon-asparagus'),
+      week('bulk-pb-shake', 'turkey-taco-bowl', 'cottage-berries', 'beef-broccoli'),
     ],
   },
   {
@@ -1070,13 +1046,18 @@ export const MEAL_PLANS: MealPrepPlan[] = [
     title: 'Lean & Light',
     emoji: '🔥',
     goals: ['lose-weight'],
+    forWho: 'him',
     free: false,
-    summary: 'Filling, high-protein meals around 1,400–1,550 calories a day to support fat loss.',
+    summary: 'Filling, high-protein meals for men cutting fat without going hungry.',
     weeks: [
-      week('egg-muffins', 'turkey-taco-bowl', 'yogurt-cinnamon', 'sheet-pan-salmon'),
-      week('overnight-oats', 'greek-chicken-bowl', 'eggs-grapes', 'turkey-meatballs'),
-      week('df-smoothie-packs', 'chicken-rice-bowl', 'df-veggies-hummus', 'chicken-stir-fry'),
-      week('egg-muffins', 'quinoa-salad', 'yogurt-cinnamon', 'turkey-meatballs'),
+      week('turkey-egg-wrap', 'burrito-bowl', 'yogurt-cinnamon', 'beef-broccoli'),
+      week('pb-banana-toast', 'chicken-rice-bowl', 'edamame-orange', 'chicken-fajita-bowl'),
+      week('turkey-egg-wrap', 'turkey-hummus-wrap', 'banana-protein-shake', 'chicken-stir-fry'),
+      week('protein-oats', 'chicken-rice-bowl', 'cottage-pineapple', 'turkey-chili'),
+      week('pb-banana-toast', 'burrito-bowl', 'turkey-roll-ups', 'pork-sweet-potato'),
+      week('overnight-oats', 'chicken-burrito-wrap', 'banana-protein-shake', 'beef-sweet-potato-skillet'),
+      week('breakfast-burritos', 'greek-chicken-bowl', 'apple-pb', 'chicken-fajita-bowl'),
+      week('protein-oats', 'shrimp-edamame-bowl', 'turkey-roll-ups', 'sheet-pan-salmon'),
     ],
   },
   {
@@ -1084,13 +1065,18 @@ export const MEAL_PLANS: MealPrepPlan[] = [
     title: 'Strength Fuel',
     emoji: '💪',
     goals: ['build-muscle'],
+    forWho: 'him',
     free: false,
-    summary: 'More protein and carbs to help you recover and get stronger.',
+    summary: 'More protein and carbs for men lifting to recover and get stronger.',
     weeks: [
-      week('protein-oats', 'burrito-bowl', 'cottage-pineapple', 'chicken-pasta'),
-      week('breakfast-burritos', 'greek-chicken-bowl', 'eggs-grapes', 'beef-broccoli'),
-      week('egg-muffins', 'chicken-rice-bowl', 'cottage-pineapple', 'turkey-chili'),
-      week('protein-oats', 'turkey-taco-bowl', 'trail-mix', 'chicken-stir-fry'),
+      week('protein-oats', 'bulk-chicken-sweet-potato', 'banana-protein-shake', 'bulk-steak-potatoes'),
+      week('bulk-pb-shake', 'greek-chicken-bowl', 'bulk-trail-cheese', 'garlic-shrimp-pasta'),
+      week('bulk-pancakes', 'chicken-burrito-wrap', 'eggs-grapes', 'bulk-steak-potatoes'),
+      week('bulk-pb-shake', 'greek-chicken-bowl', 'bulk-yogurt-bowl', 'beef-broccoli'),
+      week('protein-oats', 'shrimp-edamame-bowl', 'bulk-cottage-bowl', 'chicken-stir-fry'),
+      week('bulk-egg-bagel', 'chicken-burrito-wrap', 'bulk-pbj', 'pork-sweet-potato'),
+      week('pb-banana-toast', 'chicken-rice-bowl', 'bulk-yogurt-bowl', 'chicken-pasta'),
+      week('bulk-pancakes', 'burrito-bowl', 'bulk-cottage-bowl', 'sheet-pan-salmon'),
     ],
   },
   {
@@ -1101,10 +1087,14 @@ export const MEAL_PLANS: MealPrepPlan[] = [
     free: false,
     summary: 'Steady-energy meals with whole grains and healthy fats so you don’t crash at 3pm.',
     weeks: [
-      week('chia-pudding', 'quinoa-salad', 'trail-mix', 'chicken-stir-fry'),
-      week('overnight-oats', 'chicken-rice-bowl', 'apple-pb', 'sheet-pan-salmon'),
-      week('breakfast-burritos', 'df-quinoa-bowl', 'df-almonds-orange', 'beef-broccoli'),
-      week('df-smoothie-packs', 'greek-chicken-bowl', 'trail-mix', 'turkey-chili'),
+      week('protein-oats', 'chicken-burrito-wrap', 'edamame-orange', 'turkey-stuffed-peppers'),
+      week('breakfast-burritos', 'steak-kale-bowl', 'banana-protein-shake', 'turkey-meatballs'),
+      week('spinach-feta-scramble', 'chicken-rice-bowl', 'apple-pb', 'chicken-fajita-bowl'),
+      week('protein-oats', 'turkey-hummus-wrap', 'cottage-pineapple', 'chicken-pasta'),
+      week('spinach-feta-scramble', 'burrito-bowl', 'banana-protein-shake', 'garlic-shrimp-pasta'),
+      week('breakfast-burritos', 'greek-chicken-bowl', 'eggs-grapes', 'chicken-stir-fry'),
+      week('strawberry-seed-oats', 'tuna-chickpea-salad', 'cottage-berries', 'chicken-fajita-bowl'),
+      week('egg-muffins', 'burrito-bowl', 'trail-mix', 'chicken-pasta'),
     ],
   },
   {
@@ -1112,13 +1102,18 @@ export const MEAL_PLANS: MealPrepPlan[] = [
     title: 'Bulk Fuel',
     emoji: '🍚',
     goals: ['build-muscle'],
+    forWho: 'him',
     free: false,
-    summary: 'About 2,500–2,800 calories and 160g protein a day to help you gain size the clean way.',
+    summary: 'The biggest plan, for men gaining size the clean way. Add a shake if your target is higher.',
     weeks: [
-      week('bulk-pb-shake', 'burrito-bowl', 'bulk-yogurt-bowl', 'chicken-pasta'),
-      week('bulk-pancakes', 'bulk-chicken-sweet-potato', 'bulk-pbj', 'beef-broccoli'),
-      week('bulk-egg-bagel', 'chicken-rice-bowl', 'bulk-trail-cheese', 'bulk-steak-potatoes'),
-      week('bulk-pb-shake', 'bulk-chicken-sweet-potato', 'bulk-cottage-bowl', 'chicken-stir-fry'),
+      week('protein-oats', 'bulk-chicken-sweet-potato', 'bulk-yogurt-bowl', 'bulk-steak-potatoes'),
+      week('bulk-pb-shake', 'burrito-bowl', 'bulk-pbj', 'beef-broccoli'),
+      week('bulk-pancakes', 'bulk-chicken-sweet-potato', 'bulk-yogurt-bowl', 'garlic-shrimp-pasta'),
+      week('bulk-egg-bagel', 'burrito-bowl', 'bulk-cottage-bowl', 'chicken-fajita-bowl'),
+      week('bulk-pb-shake', 'chicken-burrito-wrap', 'banana-protein-shake', 'bulk-turkey-pasta-bake'),
+      week('bulk-egg-bagel', 'greek-chicken-bowl', 'bulk-pbj', 'bulk-beef-rice-bowl'),
+      week('pb-banana-toast', 'chicken-burrito-wrap', 'bulk-cottage-bowl', 'bulk-steak-potatoes'),
+      week('bulk-pancakes', 'chicken-rice-bowl', 'bulk-trail-cheese', 'bulk-beef-rice-bowl'),
     ],
   },
   {
@@ -1136,6 +1131,23 @@ export const MEAL_PLANS: MealPrepPlan[] = [
     ],
   },
 ];
+
+/** Lowest and highest daily calories across a plan's weeks, and the lowest daily protein. */
+export function planStats(plan: MealPrepPlan) {
+  const days = plan.weeks.map((w) => {
+    const rs = MEAL_SLOTS.map((s) => recipeById(w[s])).filter((r): r is Recipe => !!r);
+    return { calories: rs.reduce((t, r) => t + r.calories, 0), protein: rs.reduce((t, r) => t + r.protein, 0) };
+  });
+  const cals = days.map((d) => d.calories);
+  return { minCalories: Math.min(...cals), maxCalories: Math.max(...cals), minProtein: Math.min(...days.map((d) => d.protein)) };
+}
+
+/** "1,250–1,500 cal a day" (rounded to the nearest 50) for a plan card. */
+export function planCalorieLabel(plan: MealPrepPlan) {
+  const { minCalories, maxCalories } = planStats(plan);
+  const r = (n: number) => (Math.round(n / 50) * 50).toLocaleString('en-US');
+  return r(minCalories) === r(maxCalories) ? `about ${r(minCalories)} cal a day` : `${r(minCalories)}–${r(maxCalories)} cal a day`;
+}
 
 export function mealPlanById(id: string) {
   return MEAL_PLANS.find((m) => m.id === id);
@@ -1156,7 +1168,13 @@ export function weekIsFree(plan: MealPrepPlan, weekNum: number) {
   return plan.free && weekNum <= (plan.freeWeeks ?? plan.weeks.length);
 }
 
-export function recommendMealPlans(goal: GoalId | undefined) {
-  if (!goal) return MEAL_PLANS;
-  return [...MEAL_PLANS].sort((a, b) => Number(b.goals.includes(goal)) - Number(a.goals.includes(goal)));
+/**
+ * Plans for this goal first. With `sex` known, plans built for the other sex go last
+ * (still listed, since anyone may pick any plan).
+ */
+export function recommendMealPlans(goal: GoalId | undefined, sex?: 'female' | 'male' | null) {
+  const mine = sex === 'female' ? 'her' : sex === 'male' ? 'him' : null;
+  const score = (p: MealPrepPlan) =>
+    (goal && p.goals.includes(goal) ? 2 : 0) + (mine && p.forWho === mine ? 1 : 0) - (mine && p.forWho && p.forWho !== mine ? 3 : 0);
+  return [...MEAL_PLANS].sort((a, b) => score(b) - score(a));
 }

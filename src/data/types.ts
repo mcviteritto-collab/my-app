@@ -45,6 +45,8 @@ export type MealPrep = {
   /** The ready-made plan the week came from (null = picked by hand), and which week of it. */
   planId: string | null;
   planWeek: number | null;
+  /** "YYYY-MM-DD" Monday of the plan's Week 1, so the menus rotate week after week. */
+  planStart?: string | null;
   days: 3 | 5 | 7;
   /** Grocery items checked off, keyed by "name|unit". */
   bought: string[];
@@ -74,8 +76,20 @@ export type FoodEntry = {
   estimate?: boolean;
 };
 
+/** What the daily calorie and macro targets are worked out from (src/lib/targets.ts). */
+export type Body = {
+  sex: 'female' | 'male';
+  birthYear: number;
+  heightIn: number;
+  /** National Academies activity levels (DRI for Energy, 2023). */
+  activity: 'inactive' | 'low' | 'active' | 'very';
+  /** Pregnant or breastfeeding: no targets are shown, since needs change. */
+  pregnant?: boolean;
+};
+
 /** Which training plan drives the Today screen. */
-export type Track = 'quick' | 'split';
+/** Which program Today follows: the 4-Week Plan, the Gym Split, or Her Strength (women's program). */
+export type Track = 'quick' | 'split' | 'her';
 
 export type Profile = {
   answers: Answers | null;
@@ -99,4 +113,6 @@ export type Profile = {
   foodLog: FoodEntry[];
   /** Daily reminder settings; null = never asked yet. `hour` is 0–23 and `minute` 0–59, local time. */
   reminders: { on: boolean; hour: number; minute?: number } | null;
+  /** For daily calorie and macro targets; null = not set up yet. */
+  body: Body | null;
 };
