@@ -20,9 +20,6 @@
       "ios": {
         "image": "latest",
         "uploadDebugSymbols": true
-      },
-      "android": {
-        "uploadDebugSymbols": true
       }
     }
   },
