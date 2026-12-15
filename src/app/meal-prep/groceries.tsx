@@ -9,8 +9,10 @@ import { WeekTabs } from '@/components/week-tabs';
 import { useSession } from '@/context/session';
 import { mealPlanById, planWeek } from '@/data/meals';
 import { canUseWeek, groceryList, shoppingLabel, weekDates, weekRecipes } from '@/lib/grocery';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 export default function Groceries() {
+  useMarkInteractive();
   const { profile, toggleGrocery, applyMealPlan } = useSession();
   const mp = profile.mealPrep;
   const plan = mp.planId ? mealPlanById(mp.planId) : undefined;

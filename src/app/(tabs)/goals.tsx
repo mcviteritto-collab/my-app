@@ -9,8 +9,10 @@ import { useSession } from '@/context/session';
 import { FAITH_GOALS } from '@/data/faith';
 import { goalById } from '@/data/goals';
 import { useTheme } from '@/hooks/use-theme';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 export default function Goals() {
+  useMarkInteractive();
   const { profile, bumpGoal, removeGoal, addGoal } = useSession();
   const theme = useTheme();
   const main = profile.answers ? goalById(profile.answers.goal) : null;

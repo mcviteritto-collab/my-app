@@ -13,11 +13,13 @@ import { PLANS } from '@/data/plans';
 import { useTheme } from '@/hooks/use-theme';
 import { manageSubscriptions } from '@/lib/purchases';
 import { CLOUD } from '@/lib/supabase';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 // Each store's app may only name its own store (App Store guideline 2.3.10).
 const STORE_NAME = Platform.OS === 'android' ? 'Google Play' : 'App Store';
 
 export default function Profile() {
+  useMarkInteractive();
   const { user, profile, signOut, deleteAccount } = useSession();
   const plan = PLANS.find((p) => p.id === profile.plan) ?? PLANS[0];
   // Two taps to delete, so nobody loses everything by accident. (Alert.alert doesn't work on web.)

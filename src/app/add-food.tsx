@@ -13,6 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { weekRecipes } from '@/lib/grocery';
 import { FOOD_SOURCE, forGrams, mealForNow, recentFoods, searchFoods, type UsdaFood } from '@/lib/food';
 import { recipeLogEntry } from '@/lib/nutrition';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 function ListRow({ title, detail, onPress }: { title: string; detail: string; onPress: () => void }) {
   const theme = useTheme();
@@ -37,6 +38,7 @@ function ListRow({ title, detail, onPress }: { title: string; detail: string; on
 const cleanNumber = (t: string) => t.replace(/[^0-9.]/g, '');
 
 export default function AddFood() {
+  useMarkInteractive();
   const { logFood } = useSession();
   const theme = useTheme();
   const [meal, setMeal] = useState<MealSlot>(mealForNow);

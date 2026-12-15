@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 import { addFriend } from '@/lib/friends';
 import { CLOUD } from '@/lib/supabase';
+import { reportHandledError } from '@/lib/report-error';
 
 /** Opens from an invite link (faithforfitness://friend/ABC234) and sends the friend request. */
 export default function FriendInvite() {
@@ -17,7 +18,10 @@ export default function FriendInvite() {
     if (!CLOUD) return;
     addFriend(String(code ?? ''))
       .then(setMessage)
-      .catch(() => setMessage('Can’t reach the server. Check your connection and try again.'));
+      .catch((error: unknown) => {
+        reportHandledError(error);
+        setMessage('Can’t reach the server. Check your connection and try again.');
+      });
   }, [code]);
 
   return (

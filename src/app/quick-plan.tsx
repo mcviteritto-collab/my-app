@@ -19,10 +19,12 @@ import { useTheme } from '@/hooks/use-theme';
 import { daysRangeLabel, minutesRangeLabel, planDays } from '@/lib/answers';
 import { canUse } from '@/lib/progress';
 import { currentQuickWeek, quickSlotDoneThisWeek, todayPlan } from '@/lib/today';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 const EQUIPMENT_LABEL = { none: 'No equipment', dumbbells: 'Dumbbells', gym: 'Gym' } as const;
 
 export default function QuickPlanOverview() {
+  useMarkInteractive();
   const { profile } = useSession();
   const theme = useTheme();
   const { week: thisWeek, cycle } = currentQuickWeek(profile);

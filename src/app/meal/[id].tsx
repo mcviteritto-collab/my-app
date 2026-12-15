@@ -11,8 +11,10 @@ import { useSession } from '@/context/session';
 import { mealPlanById, planRecipes } from '@/data/meals';
 import { canUseWeek, currentPlanWeek, totals, weekDates } from '@/lib/grocery';
 import { canUse } from '@/lib/progress';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 export default function MealPlanDetail() {
+  useMarkInteractive();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, applyMealPlan } = useSession();
   const plan = mealPlanById(id);

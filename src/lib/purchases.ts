@@ -2,6 +2,7 @@ import { AppState, Linking, Platform } from 'react-native';
 
 import type { PlanId } from '@/data/types';
 import { isExpoGo } from '@/lib/health-env';
+import { reportHandledError } from '@/lib/report-error';
 
 /**
  * Real subscriptions straight through Apple's App Store (StoreKit 2, via expo-iap). No outside
@@ -73,7 +74,7 @@ export function watchPurchases(onPlan: (plan: PlanId) => void) {
   const refresh = () =>
     void currentPlan()
       .then((plan) => !stopped && onPlan(plan))
-      .catch(() => {});
+      .catch(reportHandledError);
 
   // Every purchase is finished here and only here, so Apple doesn't replay it on each launch.
   const purchases = store().purchaseUpdatedListener((purchase) => {
@@ -82,7 +83,7 @@ export function watchPurchases(onPlan: (plan: PlanId) => void) {
     if (!stopped) onPlan(plan);
     void store()
       .finishTransaction({ purchase, isConsumable: false })
-      .catch(() => {});
+      .catch(reportHandledError);
   });
   const foreground = AppState.addEventListener('change', (state) => state === 'active' && refresh());
   refresh();
@@ -152,7 +153,8 @@ export async function manageSubscriptions() {
   try {
     await connect();
     await store().deepLinkToSubscriptions();
-  } catch {
+  } catch (error) {
+    reportHandledError(error);
     await Linking.openURL('https://apps.apple.com/account/subscriptions');
   }
 }

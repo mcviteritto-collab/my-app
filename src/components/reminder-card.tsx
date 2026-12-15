@@ -17,6 +17,7 @@ import {
   scheduledReminders,
   sendTestReminder,
 } from '@/lib/reminders';
+import { reportHandledError } from '@/lib/report-error';
 
 /** Quick picks; any other time can be set with the arrows. */
 const PRESETS = [
@@ -68,7 +69,7 @@ export function ReminderSync() {
   useEffect(() => {
     if (!REMINDERS_SUPPORTED) return;
     // Signed out (or account deleted): this clears every reminder.
-    void scheduleReminders(user ? profile : { ...profile, reminders: null }).catch(() => {});
+    void scheduleReminders(user ? profile : { ...profile, reminders: null }).catch(reportHandledError);
     // `key` covers everything the messages depend on, so unrelated edits don't reschedule.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -90,7 +91,7 @@ function useReminderStatus() {
           const now = new Date();
           if (live) setStatus({ next: dates.find((d) => d > now) ?? null, allowed });
         })
-        .catch(() => {});
+        .catch(reportHandledError);
     read();
     const stop = onRemindersChanged(read);
     const app = AppState.addEventListener('change', (s) => s === 'active' && read());

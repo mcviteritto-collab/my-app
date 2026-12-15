@@ -25,6 +25,7 @@ import {
   weekDates,
   weekRecipes,
 } from '@/lib/grocery';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 const DAY_OPTIONS: MealPrep['days'][] = [3, 5, 7];
 const MEAL_VERSE = VERSES.find((v) => v.ref === '1 Corinthians 10:31') ?? VERSES[0];
@@ -44,6 +45,7 @@ const SECTIONS: { id: Section; label: string; title: string; subtitle: string }[
  * ?section=calories (the tracker) or ?section=fast. The recipe book also takes ?for=her or ?for=him.
  */
 export default function Meals() {
+  useMarkInteractive();
   const params = useLocalSearchParams<{ section?: string; for?: string }>();
   const section = SECTIONS.find((s) => s.id === params.section) ?? SECTIONS[0];
   const recipeFor: RecipeFor = params.for === 'her' || params.for === 'him' ? params.for : 'all';

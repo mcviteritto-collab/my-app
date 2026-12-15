@@ -21,6 +21,7 @@ import { pushSummary } from '@/lib/friends';
 import { currentPlanWeek, planStartFor } from '@/lib/grocery';
 import { readJSON, writeJSON } from '@/lib/storage';
 import { CLOUD, supabase } from '@/lib/supabase';
+import { reportHandledError } from '@/lib/report-error';
 
 // Accounts: with Supabase set up (CLOUD), logins and saved progress live on the server, so people
 // can log in on any phone and friends can see each other's progress. This phone keeps a copy so the
@@ -129,7 +130,7 @@ function schedulePush(userId: string, profile: Profile) {
   pushTimer = setTimeout(() => {
     pushTimer = null;
     // Stays marked dirty on failure and goes up next time the app opens.
-    void pushProfile(userId, profile).catch(() => {});
+    void pushProfile(userId, profile).catch(reportHandledError);
   }, 1500);
 }
 
@@ -286,7 +287,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       if (data.session?.user.id !== cachedId) {
         endSession();
       } else if (readJSON<boolean>(CLOUD_DIRTY_KEY, false)) {
-        void pushProfile(cachedId, loadProfile(cachedId)).catch(() => {});
+        void pushProfile(cachedId, loadProfile(cachedId)).catch(reportHandledError);
       }
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
@@ -339,7 +340,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
             { id: data.user.id, name: name.trim(), email: cleanEmail },
             await legacyAccount(cleanEmail, password)
           );
-        } catch {
+        } catch (error) {
+          reportHandledError(error);
           return friendlyAuthError('network');
         }
         return null;
@@ -393,7 +395,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
         const name = String(authUser.user_metadata?.name ?? legacy?.name ?? '');
         try {
           await startCloudSession({ id: authUser.id, name, email: cleanEmail }, legacy);
-        } catch {
+        } catch (error) {
+          reportHandledError(error);
           void supabase.auth.signOut();
           return friendlyAuthError('network');
         }
@@ -411,7 +414,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
     signOut() {
       if (CLOUD) {
         // Send up anything still waiting before the login goes away.
-        const pending = user && pushTimer ? pushProfile(user.id, profile).catch(() => {}) : Promise.resolve();
+        const pending = user && pushTimer ? pushProfile(user.id, profile).catch(reportHandledError) : Promise.resolve();
         void pending.then(() => supabase.auth.signOut());
       }
       endSession();

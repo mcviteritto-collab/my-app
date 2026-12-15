@@ -10,6 +10,7 @@ import { useSession } from '@/context/session';
 import { MEAL_PLANS } from '@/data/meals';
 import { ageOf, dailyTargets } from '@/lib/targets';
 import { currentHerWeek, userTrack } from '@/lib/today';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 /**
  * Daily iron and calcium for women, from the NIH Office of Dietary Supplements fact sheets
@@ -26,6 +27,7 @@ function calciumFor(age: number | null) {
 
 /** The Women's fitness hub: Her Strength, women's meal plans, daily targets, iron and calcium. */
 export default function Women() {
+  useMarkInteractive();
   const { profile } = useSession();
   const targets = dailyTargets(profile);
   const body = profile.body;

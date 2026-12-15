@@ -4,6 +4,7 @@ import { Card, Eyebrow, Screen } from '@/components/kit';
 import { ReminderCard } from '@/components/reminder-card';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 /** What the reminders say, so users know what they're signing up for. */
 const EXAMPLES = [
@@ -14,6 +15,7 @@ const EXAMPLES = [
 ];
 
 export default function Reminders() {
+  useMarkInteractive();
   return (
     <Screen>
       <ReminderCard />

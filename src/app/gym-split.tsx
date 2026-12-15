@@ -19,8 +19,10 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { canUse } from '@/lib/progress';
 import { currentProgramWeek, doneThisWeek } from '@/lib/today';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 export default function ProgramOverview() {
+  useMarkInteractive();
   const { profile } = useSession();
   const theme = useTheme();
   const thisWeek = currentProgramWeek(profile);

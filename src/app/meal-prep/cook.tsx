@@ -7,8 +7,10 @@ import { ThemedText } from '@/components/themed-text';
 import { useSession } from '@/context/session';
 import { useTheme } from '@/hooks/use-theme';
 import { prepStepKey, weekRecipes } from '@/lib/grocery';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 export default function PrepDay() {
+  useMarkInteractive();
   const { profile, togglePrepStep, finishPrep } = useSession();
   const theme = useTheme();
   const [finished, setFinished] = useState(false);

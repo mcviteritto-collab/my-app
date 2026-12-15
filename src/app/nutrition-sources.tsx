@@ -7,9 +7,11 @@ import { PressedOpacity } from '@/constants/theme';
 
 import { HOW_WE_COUNT, NUTRITION_SOURCES } from '@/data/nutrition-sources';
 import { useTheme } from '@/hooks/use-theme';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 /** "About our nutrition": how the numbers are counted, and every source behind them. */
 export default function NutritionSources() {
+  useMarkInteractive();
   const theme = useTheme();
   return (
     <Screen>

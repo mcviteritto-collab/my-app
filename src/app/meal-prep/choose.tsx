@@ -10,8 +10,10 @@ import { DANIEL_FAST_LENGTH } from '@/data/daniel-fast';
 import { MEAL_SLOTS, RECIPES, isDanielFastRecipe } from '@/data/meals';
 import type { MealSlot } from '@/data/types';
 import { canUse } from '@/lib/progress';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 export default function ChooseRecipe() {
+  useMarkInteractive();
   const params = useLocalSearchParams<{ slot: string }>();
   const slot: MealSlot = MEAL_SLOTS.find((s) => s === params.slot) ?? 'Lunch';
   const { profile, setMealRecipe } = useSession();

@@ -12,6 +12,7 @@ import type { Body } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 import { latestWeight } from '@/lib/bulk';
 import { ACTIVITY_LEVELS, CALORIE_FLOOR, dailyTargets, goalMode, noTargetsReason, type GoalMode } from '@/lib/targets';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 const GOAL_WORDS: Record<GoalMode, string> = {
   lose: 'Losing fat: about 500 calories under maintenance.',
@@ -24,6 +25,7 @@ const clean = (t: string) => t.replace(/[^0-9.]/g, '');
 
 /** Daily calorie and macro targets, worked out from published equations (see /nutrition-sources). */
 export default function TargetsScreen() {
+  useMarkInteractive();
   const { profile, setBody, logWeighIn } = useSession();
   const theme = useTheme();
   const body = profile.body;

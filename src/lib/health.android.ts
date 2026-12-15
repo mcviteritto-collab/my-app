@@ -1,6 +1,7 @@
 import { EXPO_GO_REASON, isExpoGo, startOfToday } from '@/lib/health-env';
 
 import type { HealthWorkout } from './health';
+import { reportHandledError } from '@/lib/report-error';
 
 export type { HealthWorkout } from './health';
 
@@ -36,7 +37,8 @@ export async function connectHealth() {
       { accessType: 'write', recordType: 'ExerciseSession' },
     ]);
     return granted.length > 0;
-  } catch {
+  } catch (error) {
+    reportHandledError(error);
     return false;
   }
 }
@@ -50,7 +52,8 @@ export async function todaySteps() {
       timeRangeFilter: { operator: 'between', startTime: startOfToday().toISOString(), endTime: new Date().toISOString() },
     });
     return Math.round(result.COUNT_TOTAL ?? 0);
-  } catch {
+  } catch (error) {
+    reportHandledError(error);
     return null;
   }
 }
@@ -73,7 +76,8 @@ export async function saveWorkoutToHealth(w: HealthWorkout) {
         endTime: w.end.toISOString(),
       },
     ]);
-  } catch {
+  } catch (error) {
     // Never let a Health error block logging the workout in the app.
+    reportHandledError(error);
   }
 }

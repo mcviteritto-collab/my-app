@@ -11,9 +11,11 @@ import { todayName } from '@/data/program';
 import { useTheme } from '@/hooks/use-theme';
 import { canUse } from '@/lib/progress';
 import { currentHerWeek, doneThisWeek, userTrack } from '@/lib/today';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 /** Her Strength: the women's 8-week program, week by week. */
 export default function HerProgram() {
+  useMarkInteractive();
   const { profile, setTrack } = useSession();
   const theme = useTheme();
   const { week: thisWeek, cycle } = currentHerWeek(profile);

@@ -16,10 +16,12 @@ import { FOOD_SOURCE } from '@/lib/food';
 import { formatAmount } from '@/lib/grocery';
 import { recipeLogEntry, recipeNutrition, scaleMacros } from '@/lib/nutrition';
 import { canUse } from '@/lib/progress';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 const SERVINGS = [0.5, 1, 1.5, 2];
 
 export default function RecipeDetail() {
+  useMarkInteractive();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, setMealRecipe, logFood } = useSession();
   const theme = useTheme();

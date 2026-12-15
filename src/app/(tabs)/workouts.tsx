@@ -11,8 +11,10 @@ import { recommendWorkouts } from '@/data/workouts';
 import { daysRangeLabel, minutesRangeLabel } from '@/lib/answers';
 import { canUse } from '@/lib/progress';
 import { currentHerWeek, currentProgramWeek, currentQuickWeek, todayPlan, userTrack } from '@/lib/today';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 
 export default function Workouts() {
+  useMarkInteractive();
   const { profile, setTrack } = useSession();
   const workouts = recommendWorkouts(profile.answers);
   const a = profile.answers;

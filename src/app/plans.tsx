@@ -18,6 +18,8 @@ import {
   type StoreProduct,
   storeProducts,
 } from '@/lib/purchases';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
+import { reportHandledError } from '@/lib/report-error';
 
 /**
  * Free plan switching is only for testing (website, Expo Go, dev builds). A store build without
@@ -44,6 +46,7 @@ function yearlyNote(products: Partial<Record<PaidPlan, StoreProduct>> | null): s
 }
 
 export default function Plans() {
+  useMarkInteractive();
   const { profile, choosePlan } = useSession();
   const theme = useTheme();
   // Start on the user's current plan — we never pre-select a paid option for them.
@@ -62,7 +65,8 @@ export default function Plans() {
     if (!STORE_BILLING) return;
     storeProducts()
       .then(setProducts)
-      .catch(() => {
+      .catch((error: unknown) => {
+        reportHandledError(error);
         setProducts({});
         setMessage('Couldn’t reach the App Store. Check your connection and try again.');
       });
@@ -91,7 +95,8 @@ export default function Plans() {
       } else if (result === 'pending') {
         setMessage('Your purchase is waiting for approval. Plus turns on as soon as it’s approved.');
       }
-    } catch {
+    } catch (error) {
+      reportHandledError(error);
       setMessage('The purchase didn’t go through. You haven’t been charged. Please try again.');
     } finally {
       setBusy(false);
@@ -107,7 +112,8 @@ export default function Plans() {
       const plan = await restorePlan();
       choosePlan(plan);
       setMessage(plan === 'free' ? 'No subscription found for this Apple ID.' : 'Welcome back! Your Plus plan is restored.');
-    } catch {
+    } catch (error) {
+      reportHandledError(error);
       setMessage('Couldn’t restore right now. Please try again.');
     } finally {
       setBusy(false);

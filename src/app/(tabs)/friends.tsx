@@ -29,9 +29,12 @@ import {
   type ShareSettings,
 } from '@/lib/friends';
 import { CLOUD } from '@/lib/supabase';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
+import { reportHandledError } from '@/lib/report-error';
 
 /** Friends: add people by code, see each other's streaks and workouts, and cheer or pray for them. */
 export default function Friends() {
+  useMarkInteractive();
   if (!CLOUD) {
     return (
       <Screen tabs>
@@ -66,7 +69,8 @@ function FriendsScreen() {
       setFriends(f);
       setCheers(c);
       setError(null);
-    } catch {
+    } catch (error) {
+      reportHandledError(error);
       setError('Can’t reach the server. Check your connection and try again.');
     }
   }, []);
@@ -83,7 +87,8 @@ function FriendsScreen() {
     setBusy(true);
     try {
       await run();
-    } catch {
+    } catch (error) {
+      reportHandledError(error);
       setError('That didn’t work. Check your connection and try again.');
     } finally {
       setBusy(false);

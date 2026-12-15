@@ -19,8 +19,11 @@ SplashScreen.preventAutoHideAsync();
 // Expo Observe: per-screen render and interactive times from Expo Router. Keep every option in this
 // one call — each call replaces the whole configuration — and keep it here, before any screen mounts.
 // Invite codes in friend links are left out of the exported metrics.
+// TODO before shipping: remove dispatchInDebug. It's on only to test in a development build, and
+// debug-build timings would distort the dashboard.
 Observe.configure({
   integrations: { 'expo-router': { filteredParams: ['code'] } },
+  dispatchInDebug: true,
 });
 
 // Dark navigation chrome (headers, modals) to match the always-dark app theme.
