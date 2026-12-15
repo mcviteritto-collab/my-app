@@ -16,8 +16,13 @@
     "production": {
       "autoIncrement": true,
       "environment": "production",
+      "uploadSourceMaps": true,
       "ios": {
-        "image": "latest"
+        "image": "latest",
+        "uploadDebugSymbols": true
+      },
+      "android": {
+        "uploadDebugSymbols": true
       }
     }
   },

@@ -23,6 +23,7 @@ import { VerseCard } from '@/components/verse-card';
 import { WeekStrip } from '@/components/week-strip';
 import { AccentGlow, CardRadius, PressedOpacity, Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 import { verseOfTheDay } from '@/data/faith';
 import { goalById } from '@/data/goals';
 import { useTheme } from '@/hooks/use-theme';
@@ -47,6 +48,7 @@ const TIPS = [
 const enter = (i: number) => FadeInDown.duration(450).delay(80 + i * 70);
 
 export default function Today() {
+  useMarkInteractive();
   const { user, profile } = useSession();
   const theme = useTheme();
   const answers = profile.answers;

@@ -6,6 +6,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { Button } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
+import { useMarkInteractive } from '@/hooks/use-mark-interactive';
 import { Rise, WelcomeBackground, WelcomeLogo } from '@/components/welcome-intro';
 import { Colors, DisplayFont, Spacing } from '@/constants/theme';
 
@@ -14,6 +15,7 @@ import { Colors, DisplayFont, Spacing } from '@/constants/theme';
  * the logo building itself, the FAITH wordmark, and the two ways in.
  */
 export default function Welcome() {
+  useMarkInteractive();
   return (
     <View style={styles.page}>
       {/* A soft white light behind the logo, like a sunrise on a black sky. */}

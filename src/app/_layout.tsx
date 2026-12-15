@@ -1,10 +1,12 @@
 import { useFonts } from 'expo-font';
+import { Observe, ObserveRoot } from 'expo-observe';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Celebration } from '@/components/celebration';
+import { ErrorFallback } from '@/components/error-fallback';
 import { PurchaseSync } from '@/components/purchase-sync';
 import { ReminderSync } from '@/components/reminder-card';
 import { WatchSync } from '@/components/watch-sync';
@@ -13,6 +15,13 @@ import { Colors, DisplayFont, ScreenGlow, Type } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/context/session';
 
 SplashScreen.preventAutoHideAsync();
+
+// Expo Observe: per-screen render and interactive times from Expo Router. Keep every option in this
+// one call — each call replaces the whole configuration — and keep it here, before any screen mounts.
+// Invite codes in friend links are left out of the exported metrics.
+Observe.configure({
+  integrations: { 'expo-router': { filteredParams: ['code'] } },
+});
 
 // Dark navigation chrome (headers, modals) to match the always-dark app theme.
 const navTheme = {
@@ -26,7 +35,16 @@ const navTheme = {
   },
 };
 
+// The root error boundary records render errors with their component stack and shows the fallback.
 export default function RootLayout() {
+  return (
+    <ObserveRoot errorBoundaryFallback={<ErrorFallback />}>
+      <AppRoot />
+    </ObserveRoot>
+  );
+}
+
+function AppRoot() {
   // The condensed headline face. The splash screen stays up until it is ready (or fails, and the
   // system font is used instead), so headlines never jump from one font to another.
   const [fontsLoaded, fontError] = useFonts({ [DisplayFont]: require('../../assets/fonts/Anton-Regular.ttf') });
