@@ -5,7 +5,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/icon';
 import { Card, Eyebrow } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { PressedOpacity, Spacing } from '@/constants/theme';
 import legal from '@/data/legal.json';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -76,6 +76,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   text: { flex: 1 },
-  pressed: { opacity: 0.7 },
+  pressed: { opacity: PressedOpacity },
   off: { opacity: 0.6 },
 });

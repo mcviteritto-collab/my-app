@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Badge, Button, Card, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { PLANS } from '@/data/plans';
 import type { PlanId } from '@/data/types';
@@ -130,12 +130,12 @@ export default function Plans() {
             // Yearly always keeps the lime outline; it's the plan we highlight.
             style={[styles.plan, { borderColor: isYearly ? theme.accent : theme.border }]}>
             <View style={styles.row}>
-              <ThemedText type="smallBold" style={styles.name}>
+              <ThemedText type="cardTitle">
                 {isSelected && !isCurrent ? '✓ ' : ''}
                 {p.name}
               </ThemedText>
               {isCurrent ? (
-                <ThemedText type="smallBold" themeColor="textSecondary" style={styles.currentLabel}>
+                <ThemedText type="label" themeColor="textSecondary">
                   Current plan
                 </ThemedText>
               ) : (
@@ -229,16 +229,14 @@ export default function Plans() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  plan: { borderWidth: 2 },
+  plan: { borderWidth: 1.5 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two },
-  name: { fontSize: 18 },
-  currentLabel: { fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase' },
-  price: { fontSize: 28, lineHeight: 36, fontWeight: 700 },
+  price: Type.statSmall,
   features: { gap: Spacing.one },
   feature: { flexDirection: 'row', gap: Spacing.two },
   finePrint: { gap: Spacing.two, marginTop: Spacing.two },
   center: { textAlign: 'center' },
-  small: { fontSize: 12, lineHeight: 17 },
+  small: Type.fine,
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: Spacing.three, rowGap: Spacing.one },
   link: { fontWeight: 700, textDecorationLine: 'underline' },
 });

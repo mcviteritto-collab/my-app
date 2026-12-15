@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Card, Disclaimer, Eyebrow, HeroCard, Screen } from '@/components/kit';
+import { Card, Disclaimer, Eyebrow, HeroCard, Screen, WeekChips } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { CardRadius, Spacing } from '@/constants/theme';
+import { CardRadius, PressedOpacity, Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import {
   PROGRAM_HOW_TO,
@@ -41,27 +41,13 @@ export default function ProgramOverview() {
         {PROGRAM_HOW_TO}
       </ThemedText>
 
-      <View style={styles.weeks}>
-        {PROGRAM_WEEKS.map((w) => {
-          const selected = w === week;
-          return (
-            <Pressable
-              key={w}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              onPress={() => setWeek(w)}
-              style={[
-                styles.weekChip,
-                { backgroundColor: selected ? theme.accent : theme.backgroundElement },
-              ]}>
-              <ThemedText style={[styles.weekText, { color: selected ? theme.onAccent : theme.text }]}>
-                {w === thisWeek ? '▸ ' : ''}Week {w}
-                {w > 1 && profile.plan === 'free' ? ' 🔒' : ''}
-              </ThemedText>
-            </Pressable>
-          );
-        })}
-      </View>
+      <WeekChips
+        weeks={PROGRAM_WEEKS}
+        value={week}
+        onChange={(w) => setWeek(w as typeof week)}
+        current={thisWeek}
+        locked={(w) => w > 1 && profile.plan === 'free'}
+      />
 
       {programWeek(week).map((d) => {
         const done = week === thisWeek && doneThisWeek(profile, d.id);
@@ -76,7 +62,7 @@ export default function ProgramOverview() {
               styles.day,
               {
                 backgroundColor: done ? theme.accentSoft : theme.backgroundElement,
-                borderColor: isToday ? theme.accent : 'transparent',
+                borderColor: isToday ? theme.accent : theme.glassBorder,
               },
               pressed && styles.pressed,
             ]}>
@@ -86,7 +72,7 @@ export default function ProgramOverview() {
                 {d.day}
                 {isToday ? ' · Today' : ''} · {d.focus}
               </Eyebrow>
-              <ThemedText type="smallBold" style={styles.dayTitle}>
+              <ThemedText type="rowTitle">
                 {d.title}
               </ThemedText>
               {!d.rest && (
@@ -100,7 +86,7 @@ export default function ProgramOverview() {
       })}
 
       <Card>
-        <ThemedText type="smallBold">Program notes</ThemedText>
+        <ThemedText type="cardTitle">Program notes</ThemedText>
         {PROGRAM_NOTES.map((n) => (
           <View key={n.title} style={styles.note}>
             <Eyebrow>{n.title}</Eyebrow>
@@ -116,20 +102,16 @@ export default function ProgramOverview() {
 }
 
 const styles = StyleSheet.create({
-  weeks: { flexDirection: 'row', gap: Spacing.two },
-  weekChip: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: 8 },
-  weekText: { fontSize: 13, fontWeight: 800 },
   day: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
     borderRadius: CardRadius,
-    borderWidth: 2,
+    borderWidth: 1,
   },
-  dayEmoji: { fontSize: 26, lineHeight: 32 },
-  dayTitle: { fontSize: 16 },
-  flex: { flex: 1, gap: 2 },
-  note: { gap: 2, marginTop: Spacing.two },
-  pressed: { opacity: 0.6 },
+  dayEmoji: Type.rowEmoji,
+  flex: { flex: 1, gap: Spacing.half },
+  note: { gap: Spacing.half, marginTop: Spacing.two },
+  pressed: { opacity: PressedOpacity },
 });

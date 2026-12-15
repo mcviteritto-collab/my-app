@@ -25,8 +25,8 @@ export default function PrepDay() {
     return (
       <Screen>
         <Card style={{ backgroundColor: theme.accentSoft }}>
-          <ThemedText style={{ fontSize: 40, lineHeight: 48 }}>🎉</ThemedText>
-          <ThemedText type="smallBold" style={{ fontSize: 18 }}>
+          <ThemedText style={{ fontSize: 44, lineHeight: 52 }}>🎉</ThemedText>
+          <ThemedText type="cardTitle">
             Prep done! {mp.days} days of meals are ready.
           </ThemedText>
           <ThemedText type="small">
@@ -51,7 +51,7 @@ export default function PrepDay() {
   return (
     <Screen>
       <Card>
-        <ThemedText type="smallBold">🧭 Game plan</ThemedText>
+        <ThemedText type="cardTitle">🧭 Game plan</ThemedText>
         <ThemedText type="small">
           1. Get out {mp.days * recipes.length} containers. 2. Turn on the oven and start any rice or pasta first. 3.
           Work top to bottom — longer recipes are listed first so things cook while you do the quick ones.
@@ -64,7 +64,7 @@ export default function PrepDay() {
 
       {recipes.map((r) => (
         <Card key={r.id}>
-          <ThemedText type="smallBold" style={{ fontSize: 16 }}>
+          <ThemedText type="rowTitle">
             {r.emoji} {r.name}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">

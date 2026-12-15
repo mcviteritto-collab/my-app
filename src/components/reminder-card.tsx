@@ -5,7 +5,7 @@ import { AppState, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Icon, IconText } from '@/components/icon';
 import { Button, Card, Eyebrow, Segments } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { ControlRadius, Spacing } from '@/constants/theme';
+import { ControlRadius, PressedOpacity, Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   column: { alignItems: 'center', gap: Spacing.one },
   digits: { fontSize: 44, lineHeight: 52, fontWeight: 800, fontVariant: ['tabular-nums'], minWidth: 64, textAlign: 'center' },
   arrow: { width: 48, height: 36, borderRadius: ControlRadius, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: PressedOpacity },
   presets: { flexDirection: 'row', gap: Spacing.two },
   preset: { flex: 1, minHeight: 40, borderRadius: ControlRadius, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
 });

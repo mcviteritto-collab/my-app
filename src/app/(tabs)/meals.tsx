@@ -9,7 +9,7 @@ import { PlanCard } from '@/components/plan-card';
 import { RecipeBook, type RecipeFor } from '@/components/recipe-book';
 import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
-import { CardRadius, Spacing } from '@/constants/theme';
+import { CardRadius, PressedOpacity, Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { DANIEL_FAST_PLAN_ID } from '@/data/daniel-fast';
 import { VERSES } from '@/data/faith';
@@ -228,6 +228,6 @@ const styles = StyleSheet.create({
   },
   slotLabel: { width: 76 },
   newWeek: { borderRadius: CardRadius, padding: Spacing.three, gap: Spacing.two },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: PressedOpacity },
   group: { gap: Spacing.three },
 });

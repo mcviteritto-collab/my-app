@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { IconText } from '@/components/icon';
 import { Button, Card, Eyebrow, PressableCard, ProgressBar } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { DANIEL_FAST_AVOID, DANIEL_FAST_DAYS, DANIEL_FAST_EAT, DANIEL_FAST_LENGTH, readingUrl } from '@/data/daniel-fast';
 import type { Profile } from '@/data/types';
@@ -125,7 +125,7 @@ export function DanielFastCard({ compact = false }: { compact?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 20, lineHeight: 26, fontWeight: 900 },
-  prayer: { fontSize: 16, lineHeight: 24, fontStyle: 'italic' },
+  title: Type.cardTitle,
+  prayer: { ...Type.body, fontStyle: 'italic' },
   rules: { gap: Spacing.one },
 });

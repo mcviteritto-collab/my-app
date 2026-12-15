@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Eyebrow, ProgressBar, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { CardRadius, Spacing } from '@/constants/theme';
+import { CardRadius, PressedOpacity, Spacing } from '@/constants/theme';
 import { FIXED, lines } from '@/data/coach-script';
 import { useTheme } from '@/hooks/use-theme';
 import { buildCoachPlan, type CoachStep, type WorkStep } from '@/lib/coach-plan';
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   icons: { flexDirection: 'row', gap: Spacing.two },
   iconButton: { padding: Spacing.two, borderRadius: 999 },
-  pressed: { opacity: 0.6 },
+  pressed: { opacity: PressedOpacity },
   clock: {
     alignItems: 'center',
     justifyContent: 'center',

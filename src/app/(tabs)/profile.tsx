@@ -7,6 +7,7 @@ import { Button, Card, Heading, Screen } from '@/components/kit';
 import { LegalCard } from '@/components/legal-card';
 import { ReminderCard } from '@/components/reminder-card';
 import { ThemedText } from '@/components/themed-text';
+import { Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { PLANS } from '@/data/plans';
 import { useTheme } from '@/hooks/use-theme';
@@ -79,10 +80,10 @@ export default function Profile() {
 
       {confirmDelete ? (
         <Card>
-          <ThemedText type="smallBold">Delete your account?</ThemedText>
+          <ThemedText type="cardTitle">Delete your account?</ThemedText>
           {paid && (
             <Card style={{ borderColor: theme.accent }}>
-              <ThemedText type="smallBold">Step 1: Cancel your subscription</ThemedText>
+              <ThemedText type="cardTitle">Step 1: Cancel your subscription</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 You’re on {plan.name} ({plan.price} {plan.period}). Deleting your account does not stop{' '}
                 {STORE_NAME} billing, so cancel first and you won’t be charged again. You keep Plus until the end of
@@ -121,5 +122,5 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: 26, lineHeight: 32, fontWeight: 700 },
+  big: Type.statSmall,
 });

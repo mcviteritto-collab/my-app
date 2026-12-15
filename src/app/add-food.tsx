@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Chip } from '@/components/chip';
 import { Button, Card, Eyebrow, Field, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { PressedOpacity, Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { MEAL_SLOTS } from '@/data/meals';
 import type { FoodEntry, MealSlot } from '@/data/types';
@@ -101,7 +101,7 @@ export default function AddFood() {
 
       {picked ? (
         <Card style={{ borderColor: theme.accent, borderWidth: 1.5 }}>
-          <ThemedText type="smallBold">{picked.name}</ThemedText>
+          <ThemedText type="cardTitle">{picked.name}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Per 100 g: {picked.cal} cal · {picked.protein}g protein · {picked.carbs}g carbs · {picked.fat}g fat
           </ThemedText>
@@ -279,7 +279,7 @@ function PrepList({ onAdd }: { onAdd: AddFn }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: PressedOpacity },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -287,6 +287,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two + 2,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  detail: { fontSize: 12, lineHeight: 16 },
-  preview: { fontSize: 18, lineHeight: 24, fontWeight: 800 },
+  detail: Type.fine,
+  preview: Type.cardTitle,
 });

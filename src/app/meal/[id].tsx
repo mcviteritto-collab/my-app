@@ -6,7 +6,7 @@ import { Button, Card, Disclaimer, Eyebrow, Heading, PressableCard, Screen } fro
 import { LockedCard } from '@/components/locked-card';
 import { ThemedText } from '@/components/themed-text';
 import { WeekTabs } from '@/components/week-tabs';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { mealPlanById, planRecipes } from '@/data/meals';
 import { canUseWeek, currentPlanWeek, totals, weekDates } from '@/lib/grocery';
@@ -67,7 +67,7 @@ export default function MealPlanDetail() {
                   <ThemedText type="small" themeColor="textSecondary">
                     {r.slot}
                   </ThemedText>
-                  <ThemedText type="smallBold" style={styles.name}>
+                  <ThemedText type="rowTitle">
                     {r.name}
                   </ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
@@ -81,7 +81,7 @@ export default function MealPlanDetail() {
 
           {inUse ? (
             <Card>
-              <ThemedText type="smallBold">✅ This is your meal prep right now</ThemedText>
+              <ThemedText type="cardTitle">✅ This is your meal prep right now</ThemedText>
               <Button title={`Open Week ${shown} grocery list`} onPress={() => router.push('/meal-prep/groceries')} />
             </Card>
           ) : (
@@ -102,7 +102,6 @@ export default function MealPlanDetail() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  emoji: { fontSize: 32, lineHeight: 40 },
+  emoji: Type.rowEmoji,
   flex: { flex: 1 },
-  name: { fontSize: 16 },
 });

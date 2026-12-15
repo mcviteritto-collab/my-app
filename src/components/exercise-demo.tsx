@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ExerciseFigure } from '@/components/exercise-figure';
 import { ThemedText } from '@/components/themed-text';
-import { CardRadius, Spacing } from '@/constants/theme';
+import { CardRadius, Spacing, Type } from '@/constants/theme';
 import type { ExerciseDemoSource } from '@/data/exercise-demos';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -59,5 +59,5 @@ const styles = StyleSheet.create({
   wrap: { borderRadius: CardRadius, overflow: 'hidden', paddingBottom: Spacing.two },
   media: { width: '100%', aspectRatio: 1 },
   caption: { paddingHorizontal: Spacing.three, textAlign: 'center' },
-  sample: { fontSize: 12, lineHeight: 16 },
+  sample: Type.fine,
 });

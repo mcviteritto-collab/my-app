@@ -21,7 +21,7 @@ import { useTodaySteps } from '@/components/health-card';
 import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
 import { WeekStrip } from '@/components/week-strip';
-import { AccentGlow, CardRadius, Spacing, Type } from '@/constants/theme';
+import { AccentGlow, CardRadius, PressedOpacity, Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { verseOfTheDay } from '@/data/faith';
 import { goalById } from '@/data/goals';
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     justifyContent: 'space-between',
   },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: PressedOpacity },
   panel: { padding: Spacing.four, gap: Spacing.two },
   panelRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   panelTitle: { ...Type.cardTitle, fontSize: 22, lineHeight: 28 },

@@ -5,7 +5,7 @@ import { Share, StyleSheet, Switch, View } from 'react-native';
 
 import { Button, Card, Eyebrow, Field, Heading, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -37,7 +37,7 @@ export default function Friends() {
       <Screen tabs>
         <Heading title="Friends" subtitle="Train together. Pray for each other." />
         <Card>
-          <ThemedText type="smallBold">Coming soon</ThemedText>
+          <ThemedText type="cardTitle">Coming soon</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Soon you’ll be able to add friends, see each other’s streaks and cheer each other on.
           </ThemedText>
@@ -151,7 +151,7 @@ function FriendsScreen() {
 
       {incoming.map((f) => (
         <Card key={f.friendship_id}>
-          <ThemedText type="smallBold">{f.display_name} wants to be friends</ThemedText>
+          <ThemedText type="cardTitle">{f.display_name} wants to be friends</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             You’ll see each other’s progress, whatever each of you chooses to share.
           </ThemedText>
@@ -403,10 +403,10 @@ function shortDay(iso: string) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  code: { fontSize: 34, lineHeight: 42, fontWeight: 800, letterSpacing: 6 },
+  code: { ...Type.stat, letterSpacing: 6 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
   stat: { minWidth: 90 },
-  statValue: { fontSize: 22, lineHeight: 28, fontWeight: 700 },
+  statValue: Type.statSmall,
   row: { flexDirection: 'row', gap: Spacing.two },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.one },
 });

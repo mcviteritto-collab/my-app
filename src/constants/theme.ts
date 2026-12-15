@@ -142,7 +142,20 @@ export const Type = {
   body: { fontSize: 16, lineHeight: 24, fontWeight: 500 },
   /** Supporting text: details, hints, stats. */
   caption: { fontSize: 14, lineHeight: 20, fontWeight: 500 },
+  /** Smaller numbers inside a card: a price, a calorie total, a friend's streak. */
+  statSmall: { fontFamily: DisplayFont, fontSize: 28, lineHeight: 34, fontWeight: 400, letterSpacing: 0.5 },
+  /** The name on a list row or option: a workout day, a recipe, a goal. */
+  rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: 800 },
+  /** Fine print: notes under a row, sources, the disclaimer. */
+  fine: { fontSize: 12, lineHeight: 16, fontWeight: 500 },
+  /** The emoji at the start of a list row, the same size on every screen. */
+  rowEmoji: { fontSize: 28, lineHeight: 36 },
+  /** The title in the bar at the top of a pushed screen, in the headline face. */
+  headerTitle: { fontFamily: DisplayFont, fontSize: 20, lineHeight: 26, fontWeight: 400, letterSpacing: 0.6, textTransform: 'uppercase' },
 } as const satisfies Record<string, TextStyle>;
+
+/** How see-through anything tappable gets while it's pressed, so every tap feels the same. */
+export const PressedOpacity = 0.75;
 
 export const Spacing = {
   half: 2,

@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Chip } from '@/components/chip';
 import { Badge, Button, Field, PressableCard } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { MEAL_PLANS, MEAL_SLOTS, RECIPES, isDanielFastRecipe, type Recipe } from '@/data/meals';
 import type { MealSlot } from '@/data/types';
@@ -82,7 +82,7 @@ export function RecipeBook({ initialFor = 'all' }: { initialFor?: RecipeFor }) {
             <View style={styles.row}>
               <ThemedText style={styles.emoji}>{r.emoji}</ThemedText>
               <View style={styles.flex}>
-                <ThemedText type="smallBold" style={styles.name}>
+                <ThemedText type="rowTitle">
                   {r.name} {locked ? '🔒' : ''}
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
@@ -112,7 +112,6 @@ export function RecipeBook({ initialFor = 'all' }: { initialFor?: RecipeFor }) {
 const styles = StyleSheet.create({
   chips: { gap: Spacing.two },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  emoji: { fontSize: 32, lineHeight: 40 },
-  flex: { flex: 1, gap: 2 },
-  name: { fontSize: 16 },
+  emoji: Type.rowEmoji,
+  flex: { flex: 1, gap: Spacing.half },
 });

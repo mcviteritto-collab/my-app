@@ -61,10 +61,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.two },
   cell: { flex: 1, alignItems: 'center' },
   big: { ...Type.screenTitle, fontVariant: ['tabular-nums'] },
-  small: { fontSize: 18, lineHeight: 24, fontWeight: 800, fontVariant: ['tabular-nums'] },
-  label: { fontSize: 12, lineHeight: 16 },
+  small: { ...Type.cardTitle, fontVariant: ['tabular-nums'] },
+  label: Type.fine,
   progress: { gap: Spacing.two },
-  progressRow: { gap: 4 },
+  progressRow: { gap: Spacing.one },
   progressText: { flexDirection: 'row', justifyContent: 'space-between' },
   tabular: { fontVariant: ['tabular-nums'] },
 });

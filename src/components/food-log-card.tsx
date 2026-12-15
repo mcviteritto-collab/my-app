@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, Card, Eyebrow } from '@/components/kit';
 import { MacroProgress } from '@/components/macro-row';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { MEAL_SLOTS } from '@/data/meals';
 import { useTheme } from '@/hooks/use-theme';
@@ -143,21 +143,21 @@ export function FoodLogCard() {
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: 26, lineHeight: 32, fontWeight: 900 },
+  big: Type.statSmall,
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
-    paddingVertical: Spacing.one + 2,
+    paddingVertical: Spacing.two,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headRow: { paddingTop: 0 },
   totalRow: { borderBottomWidth: 0, borderTopWidth: 1.5 },
   food: { flex: 1 },
-  amount: { fontSize: 12, lineHeight: 16 },
+  amount: Type.fine,
   cal: { width: 46, textAlign: 'right', fontVariant: ['tabular-nums'] },
   num: { width: 32, textAlign: 'right', fontVariant: ['tabular-nums'] },
   x: { width: 20, alignItems: 'flex-end' },
-  meal: { marginTop: Spacing.two, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1 },
-  note: { fontSize: 12, lineHeight: 16 },
+  meal: { ...Type.label, marginTop: Spacing.two },
+  note: Type.fine,
 });

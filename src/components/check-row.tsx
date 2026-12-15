@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { PressedOpacity, Spacing } from '@/constants/theme';
 
 /** A tappable checklist line. */
 export function CheckRow({ label, checked, onPress }: { label: string; checked: boolean; onPress: () => void }) {
@@ -29,5 +29,5 @@ const styles = StyleSheet.create({
   box: { fontSize: 18, lineHeight: 22 },
   flex: { flex: 1 },
   struck: { textDecorationLine: 'line-through' },
-  pressed: { opacity: 0.6 },
+  pressed: { opacity: PressedOpacity },
 });

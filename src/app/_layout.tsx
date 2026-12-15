@@ -8,7 +8,8 @@ import { Celebration } from '@/components/celebration';
 import { PurchaseSync } from '@/components/purchase-sync';
 import { ReminderSync } from '@/components/reminder-card';
 import { WatchSync } from '@/components/watch-sync';
-import { Colors, DisplayFont } from '@/constants/theme';
+import { ThemedText } from '@/components/themed-text';
+import { Colors, DisplayFont, ScreenGlow, Type } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/context/session';
 
 SplashScreen.preventAutoHideAsync();
@@ -62,7 +63,14 @@ function RootNavigator() {
         headerShown: false,
         headerShadowVisible: false,
         headerTintColor: Colors.dark.text,
-        headerTitleStyle: { fontWeight: '800' },
+        // The bar takes the color of the top of each page's glow, so bar and page meet with no seam.
+        headerStyle: { backgroundColor: ScreenGlow.colors[0] },
+        // Titles in the same condensed all-caps face as the page headings on the tabs.
+        headerTitle: ({ children }) => (
+          <ThemedText numberOfLines={1} style={Type.headerTitle}>
+            {children}
+          </ThemedText>
+        ),
         headerBackButtonDisplayMode: 'minimal',
       }}>
       <Stack.Protected guard={!signedIn} redirectTo={home}>
@@ -87,19 +95,19 @@ function RootNavigator() {
         <Stack.Screen name="meal-prep/groceries" options={{ headerShown: true, title: 'Grocery list' }} />
         <Stack.Screen name="meal-prep/cook" options={{ headerShown: true, title: 'Prep day' }} />
         <Stack.Screen name="reminders" options={{ headerShown: true, title: 'Reminders' }} />
-        <Stack.Screen name="add-food"options={{ headerShown: true, title: 'Add food' }} />
-        <Stack.Screen name="plans"options={{ presentation: 'modal', headerShown: true, title: 'Plans' }} />
+        <Stack.Screen name="add-food" options={{ headerShown: true, title: 'Add food' }} />
+        <Stack.Screen name="plans" options={{ presentation: 'modal', headerShown: true, title: 'Plans' }} />
         <Stack.Screen name="edit-answers" options={{ headerShown: true, title: 'Update my answers' }} />
-        <Stack.Screen name="friend/[code]" options={{ headerShown: true, title: 'Friend invite' }} />
-        <Stack.Screen name="targets" options={{ headerShown: true, title: 'My daily targets' }} />
+        <Stack.Screen name="friend/[code]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="targets" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="nutrition-sources" options={{ headerShown: true, title: 'About our nutrition' }} />
         <Stack.Screen name="women" options={{ headerShown: true, title: 'Women’s fitness' }} />
         <Stack.Screen name="her-program" options={{ headerShown: true, title: 'Her Strength' }} />
       </Stack.Protected>
 
-      {/* Legal pages open from anywhere, signed in or not. */}
-      <Stack.Screen name="terms" options={{ headerShown: true, title: 'Terms of Service' }} />
-      <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy Policy' }} />
+      {/* Legal pages open from anywhere, signed in or not. They show their own big heading, so the bar has no title. */}
+      <Stack.Screen name="terms" options={{ headerShown: true, title: '' }} />
+      <Stack.Screen name="privacy" options={{ headerShown: true, title: '' }} />
     </Stack>
   );
 }

@@ -7,7 +7,7 @@ import { Button, Card, Disclaimer, Eyebrow, Heading, Screen } from '@/components
 import { LockedCard } from '@/components/locked-card';
 import { MacroRow } from '@/components/macro-row';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { MEAL_SLOTS, recipeById } from '@/data/meals';
 import type { MealSlot } from '@/data/types';
@@ -82,7 +82,7 @@ export default function RecipeDetail() {
       ) : (
         <>
           <Card>
-            <ThemedText type="smallBold">
+            <ThemedText type="cardTitle">
               Ingredients · {days} servings ({days} days)
             </ThemedText>
             {recipe.ingredients.map((ing) => (
@@ -101,7 +101,7 @@ export default function RecipeDetail() {
           </Card>
 
           <Card>
-            <ThemedText type="smallBold">Steps</ThemedText>
+            <ThemedText type="cardTitle">Steps</ThemedText>
             {recipe.steps.map((s, i) => (
               <ThemedText key={s} type="small">
                 {i + 1}. {s}
@@ -110,7 +110,7 @@ export default function RecipeDetail() {
           </Card>
 
           <Card>
-            <ThemedText type="smallBold">🧊 Storage</ThemedText>
+            <ThemedText type="cardTitle">🧊 Storage</ThemedText>
             <ThemedText type="small">{recipe.storage}</ThemedText>
           </Card>
 
@@ -160,11 +160,11 @@ export default function RecipeDetail() {
 }
 
 const styles = StyleSheet.create({
-  ingredient: { flexDirection: 'row', gap: Spacing.three, paddingVertical: 2 },
+  ingredient: { flexDirection: 'row', gap: Spacing.three, paddingVertical: Spacing.half },
   amount: { width: 90 },
   flex: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  note: { fontSize: 12, lineHeight: 16 },
+  note: Type.fine,
   part: { flexDirection: 'row', gap: Spacing.two, paddingVertical: Spacing.one, borderBottomWidth: StyleSheet.hairlineWidth },
   cal: { width: 64, textAlign: 'right', fontVariant: ['tabular-nums'] },
 });

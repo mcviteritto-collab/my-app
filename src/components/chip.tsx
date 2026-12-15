@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { ControlRadius, PressedOpacity, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 /** A small pill to pick one option or filter a list. */
@@ -26,6 +26,6 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
 }
 
 const styles = StyleSheet.create({
-  chip: { borderRadius: 8, borderWidth: 1.5, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
-  pressed: { opacity: 0.75 },
+  chip: { borderRadius: ControlRadius, borderWidth: 1.5, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  pressed: { opacity: PressedOpacity },
 });

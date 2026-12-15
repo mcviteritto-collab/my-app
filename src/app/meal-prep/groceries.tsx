@@ -87,7 +87,7 @@ export default function Groceries() {
 
           {groups.map((g) => (
             <Card key={g.aisle}>
-              <ThemedText type="smallBold">{g.aisle}</ThemedText>
+              <ThemedText type="cardTitle">{g.aisle}</ThemedText>
               {g.items.map((item) =>
                 isActive ? (
                   <CheckRow

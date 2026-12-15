@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Choice, Eyebrow, Field, Heading, ProgressBar, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { FAITH_GOALS } from '@/data/faith';
 import { goalById } from '@/data/goals';
@@ -53,7 +53,7 @@ export default function Goals() {
         const complete = g.progress >= g.target;
         return (
           <Card key={g.id}>
-            <ThemedText type="smallBold" style={styles.goalTitle}>
+            <ThemedText type="rowTitle">
               {complete ? '✅ ' : ''}
               {g.title}
             </ThemedText>
@@ -109,8 +109,7 @@ export default function Goals() {
 }
 
 const styles = StyleSheet.create({
-  mainGoal: { fontSize: 24, lineHeight: 30, fontWeight: 700 },
-  goalTitle: { fontSize: 16 },
+  mainGoal: { ...Type.screenTitle, fontSize: 28, lineHeight: 34 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   flex: { flex: 1 },
   smallBtn: { width: 56 },

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { Card, Disclaimer, Eyebrow, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
+import { PressedOpacity } from '@/constants/theme';
 
 import { HOW_WE_COUNT, NUTRITION_SOURCES } from '@/data/nutrition-sources';
 import { useTheme } from '@/hooks/use-theme';
@@ -14,7 +15,7 @@ export default function NutritionSources() {
     <Screen>
       {HOW_WE_COUNT.map((h) => (
         <Card key={h.title}>
-          <ThemedText type="smallBold">{h.title}</ThemedText>
+          <ThemedText type="cardTitle">{h.title}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {h.body}
           </ThemedText>
@@ -45,5 +46,5 @@ export default function NutritionSources() {
 }
 
 const styles = StyleSheet.create({
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: PressedOpacity },
 });

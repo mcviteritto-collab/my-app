@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Badge, Button, PressableCard, Screen } from '@/components/kit';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { fastDay } from '@/components/daniel-fast-card';
 import { DANIEL_FAST_LENGTH } from '@/data/daniel-fast';
@@ -37,7 +37,7 @@ export default function ChooseRecipe() {
             <View style={styles.row}>
               <ThemedText style={styles.emoji}>{r.emoji}</ThemedText>
               <View style={styles.flex}>
-                <ThemedText type="smallBold" style={styles.name}>
+                <ThemedText type="rowTitle">
                   {r.name} {locked ? '🔒' : ''}
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
@@ -80,7 +80,6 @@ export default function ChooseRecipe() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  emoji: { fontSize: 32, lineHeight: 40 },
+  emoji: Type.rowEmoji,
   flex: { flex: 1 },
-  name: { fontSize: 16 },
 });

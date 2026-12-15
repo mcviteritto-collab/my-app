@@ -11,6 +11,9 @@ export type ThemedTextProps = TextProps & {
     | 'label'
     | 'body'
     | 'caption'
+    | 'statSmall'
+    | 'rowTitle'
+    | 'fine'
     | 'default'
     | 'title'
     | 'small'
@@ -34,6 +37,9 @@ const styles = StyleSheet.create({
   label: Type.label,
   body: Type.body,
   caption: Type.caption,
+  statSmall: Type.statSmall,
+  rowTitle: Type.rowTitle,
+  fine: Type.fine,
   // Older names, now built from the scale: small = caption, default = body.
   small: Type.caption,
   smallBold: { ...Type.caption, fontWeight: 700 },

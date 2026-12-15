@@ -24,6 +24,7 @@ import {
   FeaturedGradient,
   GoalGradients,
   MaxContentWidth,
+  PressedOpacity,
   ScreenGlow,
   Spacing,
   Type,
@@ -267,6 +268,60 @@ export function Choice({
   );
 }
 
+/**
+ * The Week 1 · Week 2 · … picker on the plan screens. Same corners, edge and lettering as the
+ * section buttons, so every picker in the app looks alike.
+ */
+export function WeekChips({
+  weeks,
+  value,
+  onChange,
+  current,
+  locked,
+}: {
+  weeks: readonly number[];
+  value: number;
+  onChange: (week: number) => void;
+  /** This week: marked with ▸. */
+  current?: number;
+  /** Weeks that need Plus: marked with a lock. */
+  locked?: (week: number) => boolean;
+}) {
+  const theme = useTheme();
+  // Up to 4 weeks fit on one line; more wrap into rows of four.
+  const wrap = weeks.length > 4;
+  return (
+    <View style={[styles.weeks, wrap && styles.weeksWrap]}>
+      {weeks.map((w) => {
+        const selected = w === value;
+        return (
+          <Pressable
+            key={w}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(w)}
+            style={({ pressed }) => [
+              styles.weekChip,
+              wrap && styles.weekChipWrap,
+              {
+                backgroundColor: selected ? theme.accent : theme.backgroundElement,
+                borderColor: selected ? theme.accent : theme.glassBorder,
+              },
+              pressed && styles.pressed,
+            ]}>
+            <ThemedText
+              numberOfLines={1}
+              style={[styles.segmentText, { color: selected ? theme.onAccent : theme.text }]}>
+              {w === current ? '▸ ' : ''}Week {w}
+              {locked?.(w) ? ' 🔒' : ''}
+            </ThemedText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 /** A row of section buttons (like Meal Prep | Calories | Daniel Fast). */
 export function Segments<T extends string>({
   options,
@@ -411,7 +466,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconDot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4 },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: PressedOpacity },
   hero: {
     borderRadius: CardRadius,
     borderWidth: 1,
@@ -438,11 +493,23 @@ const styles = StyleSheet.create({
   },
   buttonText: { fontSize: 15, lineHeight: 20, fontWeight: 900, letterSpacing: 1.4, textTransform: 'uppercase' },
   choice: { borderRadius: CardRadius, borderWidth: 1.5, padding: Spacing.three, gap: Spacing.half },
-  choiceLabel: { fontSize: 16, lineHeight: 22, fontWeight: 800 },
+  choiceLabel: Type.rowTitle,
   choiceRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   choiceText: { flex: 1, gap: Spacing.half },
   tick: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  segments: { flexDirection: 'row', borderRadius: ControlRadius, padding: 4, gap: 4 },
+  segments: { flexDirection: 'row', borderRadius: ControlRadius, padding: Spacing.one, gap: Spacing.one },
+  weeks: { flexDirection: 'row', gap: Spacing.two },
+  weeksWrap: { flexWrap: 'wrap' },
+  weekChip: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: ControlRadius,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.one,
+  },
+  weekChipWrap: { flex: 0, width: '23%', flexGrow: 1 },
   segment: { flex: 1, minHeight: 40, borderRadius: ControlRadius - 3, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.one },
   segmentText: { fontSize: 12, lineHeight: 18, fontWeight: 900, letterSpacing: 0.8, textTransform: 'uppercase' },
   field: { gap: Spacing.one },
@@ -455,5 +522,5 @@ const styles = StyleSheet.create({
   eyebrow: Type.label,
   heading: { gap: Spacing.one, marginTop: Spacing.two },
   headingText: Type.screenTitle,
-  disclaimer: { marginTop: Spacing.two, fontSize: 12, lineHeight: 17 },
+  disclaimer: { ...Type.fine, marginTop: Spacing.two },
 });

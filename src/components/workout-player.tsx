@@ -10,7 +10,7 @@ import { LockedCard } from '@/components/locked-card';
 import { ReminderPrompt } from '@/components/reminder-card';
 import { ThemedText } from '@/components/themed-text';
 import { VerseCard } from '@/components/verse-card';
-import { CardRadius, Spacing } from '@/constants/theme';
+import { CardRadius, ControlRadius, PressedOpacity, Spacing, Type } from '@/constants/theme';
 import { useSession } from '@/context/session';
 import { demoFor } from '@/data/exercise-demos';
 import { postWorkoutMoment, verseOfTheDay } from '@/data/faith';
@@ -96,7 +96,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
       {session.rest ? (
         <>
           <Card>
-            <ThemedText type="smallBold">Rest day</ThemedText>
+            <ThemedText type="cardTitle">Rest day</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               No training today. Muscles grow while you recover. Take a walk, stretch, drink water and get good sleep.
               Logging your prayer keeps your Grace Streak going.
@@ -111,7 +111,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
         <>
           {session.note ? (
             <Card style={{ backgroundColor: theme.accentSoft }}>
-              <ThemedText type="smallBold">{session.note}</ThemedText>
+              <ThemedText type="cardTitle">{session.note}</ThemedText>
             </Card>
           ) : null}
           <ThemedText type="small" themeColor="textSecondary">
@@ -123,7 +123,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
 
           {session.warmUp && (
             <Card>
-              <ThemedText type="smallBold">Warm up first (2 min)</ThemedText>
+              <ThemedText type="cardTitle">Warm up first (2 min)</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 March in place, roll your shoulders and gently swing your legs.
               </ThemedText>
@@ -152,7 +152,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
                       ]}>
                       <ThemedText style={styles.check}>{isDone ? '✅' : '⬜'}</ThemedText>
                       <View style={styles.flex}>
-                        <ThemedText type="smallBold" style={styles.moveName}>
+                        <ThemedText type="rowTitle">
                           {mv.name}
                         </ThemedText>
                         <ThemedText type="small" style={{ color: theme.accent }}>
@@ -220,7 +220,7 @@ export function WorkoutPlayer({ session }: { session: Session }) {
           {finished ? (
             <>
               <Card style={{ backgroundColor: theme.accentSoft }}>
-                <ThemedText type="smallBold" style={styles.moveName}>
+                <ThemedText type="rowTitle">
                   🎉 Workout logged! Great job showing up.
                 </ThemedText>
                 <Eyebrow icon={HandHeart}>A moment of thanks</Eyebrow>
@@ -250,7 +250,7 @@ function TomorrowCard({ title, meta }: { title: string; meta: string }) {
   return (
     <Card>
       <Eyebrow>Tomorrow</Eyebrow>
-      <ThemedText type="smallBold" style={styles.moveName}>
+      <ThemedText type="rowTitle">
         {title}
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
@@ -270,13 +270,12 @@ const styles = StyleSheet.create({
     borderRadius: CardRadius,
   },
   check: { fontSize: 20, lineHeight: 26 },
-  flex: { flex: 1, gap: 2 },
+  flex: { flex: 1, gap: Spacing.half },
   side: { alignItems: 'center', gap: Spacing.two },
-  moveName: { fontSize: 16 },
   weight: {
     width: 64,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: ControlRadius,
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.two,
     fontSize: 15,
@@ -286,8 +285,8 @@ const styles = StyleSheet.create({
   watch: {
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderRadius: 8,
+    borderRadius: ControlRadius,
   },
-  pressed: { opacity: 0.6 },
-  prayer: { fontSize: 16, lineHeight: 24, fontStyle: 'italic' },
+  pressed: { opacity: PressedOpacity },
+  prayer: { ...Type.body, fontStyle: 'italic' },
 });
