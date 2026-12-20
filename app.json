@@ -19,6 +19,7 @@
       "package": "com.faithforfitness.app",
       "permissions": [
         "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_DISTANCE",
         "android.permission.health.WRITE_EXERCISE"
       ],
       "adaptiveIcon": {
@@ -46,7 +47,7 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Faith for Fitness reads your steps from Apple Health and your Apple Watch to show your daily activity.",
+          "NSHealthShareUsageDescription": "Faith for Fitness reads your steps and walking distance from Apple Health and your Apple Watch to show your daily activity.",
           "NSHealthUpdateUsageDescription": "Faith for Fitness saves your finished workouts to Apple Health so they count toward your Apple Watch activity.",
           "background": false
         }

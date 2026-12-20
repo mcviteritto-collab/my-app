@@ -89,6 +89,22 @@ export const NUTRITION_SOURCES: NutritionSource[] = [
     usedFor: 'How much calcium women and men need at each age, and foods that have it.',
     url: 'https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/',
   },
+  {
+    id: 'dri-water',
+    title: 'Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate (2005)',
+    by: 'Institute of Medicine (now the National Academies)',
+    usedFor:
+      'The suggested daily water goal. Women need about 2.7 liters of water a day and men about 3.7 liters, with about 80% from drinks, so the goal is about 2.2 liters (women) or 3.0 liters (men) from drinks.',
+    url: 'https://nap.nationalacademies.org/catalog/10925',
+  },
+  {
+    id: 'steps-mortality',
+    title: 'Daily Steps and All-Cause Mortality: a Meta-Analysis of 15 International Cohorts (2022)',
+    by: 'Paluch and others, The Lancet Public Health',
+    usedFor:
+      'The 8,000 starting step goal. The benefit leveled off at about 6,000–8,000 steps a day for adults 60 and over, and 8,000–10,000 for younger adults.',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/35247352/',
+  },
 ];
 
 /** How the numbers are worked out, in plain words, for the "About our nutrition" screen. */
@@ -107,6 +123,11 @@ export const HOW_WE_COUNT: { title: string; body: string }[] = [
     title: 'Weekly menus',
     body:
       'Each meal plan has 8 different weekly menus and moves to the next one every Monday, so you aren’t eating the same food every week. Plans marked For women or For men are built around the calorie ranges for that group.',
+  },
+  {
+    title: 'Water and steps',
+    body:
+      'Your water goal starts at the National Academies’ amount from drinks: about 2.2 liters (74 oz) a day for women and 3.0 liters (101 oz) for men. Drink more when you sweat or it’s hot. Steps and walking distance come from Apple Health or Health Connect, and the step goal starts at 8,000. Water and steps stay on your phone.',
   },
   {
     title: 'What we can’t do',

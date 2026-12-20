@@ -14,6 +14,10 @@ Your maintenance calories come from the National Academies’ 2023 equations. To
 
 Each meal plan has 8 different weekly menus and moves to the next one every Monday, so you aren’t eating the same food every week. Plans marked For women or For men are built around the calorie ranges for that group.
 
+## Water and steps
+
+Your water goal starts at the National Academies’ amount from drinks: about 2.2 liters (74 oz) a day for women and 3.0 liters (101 oz) for men. Drink more when you sweat or it’s hot. Steps and walking distance come from Apple Health or Health Connect, and the step goal starts at 8,000. Water and steps stay on your phone.
+
 ## What we can’t do
 
 Brands and portion sizes differ, so treat the numbers as close estimates. The app doesn’t set targets for anyone under 19, or for anyone pregnant or breastfeeding. These plans weren’t written by a registered dietitian. If you have a health condition, talk to your doctor or a registered dietitian before changing how you eat.
@@ -30,6 +34,8 @@ Brands and portion sizes differ, so treat the numbers as close estimates. The ap
 - **Progression Models in Resistance Training for Healthy Adults (2009)**, American College of Sports Medicine. Progressive overload: add about 2–10% weight once you can do 1–2 more reps than the target, for women and men alike. Beginners: 8–12 reps, 2–3 days a week. https://pubmed.ncbi.nlm.nih.gov/19204579/
 - **Iron: Fact Sheet for Health Professionals**, National Institutes of Health, Office of Dietary Supplements. How much iron women and men need, and foods that have it. https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/
 - **Calcium: Fact Sheet for Health Professionals**, National Institutes of Health, Office of Dietary Supplements. How much calcium women and men need at each age, and foods that have it. https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/
+- **Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate (2005)**, Institute of Medicine (now the National Academies). The suggested daily water goal. Women need about 2.7 liters of water a day and men about 3.7 liters, with about 80% from drinks, so the goal is about 2.2 liters (women) or 3.0 liters (men) from drinks. https://nap.nationalacademies.org/catalog/10925
+- **Daily Steps and All-Cause Mortality: a Meta-Analysis of 15 International Cohorts (2022)**, Paluch and others, The Lancet Public Health. The 8,000 starting step goal. The benefit leveled off at about 6,000–8,000 steps a day for adults 60 and over, and 8,000–10,000 for younger adults. https://pubmed.ncbi.nlm.nih.gov/35247352/
 
 ## Checking the data
 

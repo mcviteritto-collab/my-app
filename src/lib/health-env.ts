@@ -13,3 +13,12 @@ export function startOfToday() {
   d.setHours(0, 0, 0, 0);
   return d;
 }
+
+/** Start and end of a local day: 0 = today so far, 1 = all of yesterday. */
+export function dayRange(daysAgo: 0 | 1) {
+  const start = startOfToday();
+  if (daysAgo === 0) return { start, end: new Date() };
+  const end = new Date(start);
+  start.setDate(start.getDate() - 1);
+  return { start, end };
+}

@@ -24,5 +24,13 @@ export async function todaySteps(): Promise<number | null> {
   return null;
 }
 
+/** Steps and walking distance (meters) for a whole day: 0 = today so far, 1 = yesterday. */
+export type DayActivity = { steps: number; meters: number | null };
+
+/** Steps and distance for today (0) or yesterday (1), or null if unavailable. */
+export async function dayActivity(_daysAgo: 0 | 1): Promise<DayActivity | null> {
+  return null;
+}
+
 /** Saves a finished workout so it shows in the watch's activity history. */
 export async function saveWorkoutToHealth(_workout: HealthWorkout): Promise<void> {}

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Choice, Disclaimer, Eyebrow, Heading, Screen, Segments } from '@/components/kit';
 import { BulkTargetsCard } from '@/components/bulk-cards';
+import { DailyTracker } from '@/components/daily-tracking';
 import { DanielFastCard } from '@/components/daniel-fast-card';
 import { FoodLogCard } from '@/components/food-log-card';
 import { PlanCard } from '@/components/plan-card';
@@ -36,7 +37,7 @@ type Section = 'prep' | 'recipes' | 'calories' | 'fast';
 const SECTIONS: { id: Section; label: string; title: string; subtitle: string }[] = [
   { id: 'prep', label: 'Meal Prep', title: 'Meal prep', subtitle: 'Cook once, eat well all week.' },
   { id: 'recipes', label: 'Recipes', title: 'Recipe book', subtitle: 'Every recipe, with real USDA macros.' },
-  { id: 'calories', label: 'Tracker', title: 'Macro tracker', subtitle: 'Log what you eat. Real USDA numbers.' },
+  { id: 'calories', label: 'Tracker', title: 'Daily tracker', subtitle: 'Water, steps and food. Real USDA numbers.' },
   { id: 'fast', label: 'Daniel Fast', title: 'Daniel Fast', subtitle: '21 days of plant-based food and prayer.' },
 ];
 
@@ -56,7 +57,12 @@ export default function Meals() {
       <Segments options={SECTIONS} value={section.id} onChange={(id) => router.setParams({ section: id })} />
       {section.id === 'prep' && <MealPrepSection />}
       {section.id === 'recipes' && <RecipeBook key={recipeFor} initialFor={recipeFor} />}
-      {section.id === 'calories' && <FoodLogCard />}
+      {section.id === 'calories' && (
+        <>
+          <DailyTracker />
+          <FoodLogCard />
+        </>
+      )}
       {section.id === 'fast' && <DanielFastSection />}
       <Disclaimer />
     </Screen>

@@ -1,9 +1,9 @@
-import { EXPO_GO_REASON, isExpoGo, startOfToday } from '@/lib/health-env';
+import { EXPO_GO_REASON, dayRange, isExpoGo, startOfToday } from '@/lib/health-env';
 
-import type { HealthWorkout } from './health';
+import type { DayActivity, HealthWorkout } from './health';
 import { reportHandledError } from '@/lib/report-error';
 
-export type { HealthWorkout } from './health';
+export type { DayActivity, HealthWorkout } from './health';
 
 type HealthKit = typeof import('@kingstinct/react-native-healthkit');
 
@@ -30,7 +30,7 @@ export async function connectHealth() {
   if (!hk) return false;
   try {
     return await hk.requestAuthorization({
-      toRead: ['HKQuantityTypeIdentifierStepCount'],
+      toRead: ['HKQuantityTypeIdentifierStepCount', 'HKQuantityTypeIdentifierDistanceWalkingRunning'],
       toShare: ['HKWorkoutTypeIdentifier'],
     });
   } catch (error) {
@@ -48,6 +48,35 @@ export async function todaySteps() {
       unit: 'count',
     });
     return Math.round(stats.sumQuantity?.quantity ?? 0);
+  } catch (error) {
+    reportHandledError(error);
+    return null;
+  }
+}
+
+export async function dayActivity(daysAgo: 0 | 1): Promise<DayActivity | null> {
+  const hk = kit();
+  if (!hk) return null;
+  const { start, end } = dayRange(daysAgo);
+  const filter = { date: { startDate: start, endDate: end } };
+  try {
+    const steps = await hk.queryStatisticsForQuantity('HKQuantityTypeIdentifierStepCount', ['cumulativeSum'], {
+      filter,
+      unit: 'count',
+    });
+    // Distance is a separate permission; if it isn't allowed, steps still show.
+    let meters: number | null = null;
+    try {
+      const dist = await hk.queryStatisticsForQuantity(
+        'HKQuantityTypeIdentifierDistanceWalkingRunning',
+        ['cumulativeSum'],
+        { filter, unit: 'm' }
+      );
+      meters = dist.sumQuantity?.quantity ?? null;
+    } catch {
+      meters = null;
+    }
+    return { steps: Math.round(steps.sumQuantity?.quantity ?? 0), meters };
   } catch (error) {
     reportHandledError(error);
     return null;

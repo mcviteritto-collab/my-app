@@ -14,6 +14,7 @@ import type {
   PlanId,
   Profile,
   Track,
+  Tracking,
 } from '@/data/types';
 import { goalsOf } from '@/lib/answers';
 import { dayKey } from '@/lib/dates';
@@ -22,6 +23,7 @@ import { currentPlanWeek, planStartFor } from '@/lib/grocery';
 import { readJSON, writeJSON } from '@/lib/storage';
 import { CLOUD, supabase } from '@/lib/supabase';
 import { reportHandledError } from '@/lib/report-error';
+import { addToWaterLog } from '@/lib/water';
 
 // Accounts: with Supabase set up (CLOUD), logins and saved progress live on the server, so people
 // can log in on any phone and friends can see each other's progress. This phone keeps a copy so the
@@ -70,6 +72,8 @@ const emptyProfile: Profile = {
   foodLog: [],
   reminders: null,
   body: null,
+  tracking: null,
+  waterLog: {},
 };
 
 function loadProfile(userId: string): Profile {
@@ -195,6 +199,10 @@ type SessionValue = {
   /** Saves the details the daily calorie and macro targets are worked out from. */
   setBody: (body: Body | null) => void;
   setHealthConnected: (on: boolean) => void;
+  /** Saves which numbers the daily tracker shows and the water and step goals. */
+  setTracking: (tracking: Tracking) => void;
+  /** Adds water to today in mL; a negative amount takes some off (never below 0). */
+  addWater: (ml: number) => void;
   logFood: (entry: Omit<FoodEntry, 'id' | 'day'>) => void;
   removeFood: (entryId: string) => void;
   setReminders: (reminders: Profile['reminders']) => void;
@@ -534,6 +542,14 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
     setHealthConnected(on) {
       updateProfile((p) => ({ ...p, healthConnected: on }));
+    },
+
+    setTracking(tracking) {
+      updateProfile((p) => ({ ...p, tracking }));
+    },
+
+    addWater(ml) {
+      updateProfile((p) => ({ ...p, waterLog: addToWaterLog(p.waterLog, dayKey(new Date()), ml) }));
     },
 
     logFood(entry) {

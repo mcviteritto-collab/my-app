@@ -87,6 +87,19 @@ export type Body = {
   pregnant?: boolean;
 };
 
+/**
+ * Daily tracking on the Meals tab's Tracker: which numbers to show and the daily goals.
+ * Water is stored in mL; `unit` only changes how it's shown.
+ */
+export type Tracking = {
+  water: boolean;
+  steps: boolean;
+  macros: boolean;
+  waterGoalMl: number;
+  stepGoal: number;
+  unit: 'oz' | 'ml';
+};
+
 /** Which training plan drives the Today screen. */
 /** Which program Today follows: the 4-Week Plan, the Gym Split, or Her Strength (women's program). */
 export type Track = 'quick' | 'split' | 'her';
@@ -115,4 +128,8 @@ export type Profile = {
   reminders: { on: boolean; hour: number; minute?: number } | null;
   /** For daily calorie and macro targets; null = not set up yet. */
   body: Body | null;
+  /** What the daily tracker shows; null = the tracking intro hasn't been finished yet. */
+  tracking: Tracking | null;
+  /** Water drunk each local "YYYY-MM-DD" day, in mL. Only the last 90 days are kept. */
+  waterLog: Record<string, number>;
 };

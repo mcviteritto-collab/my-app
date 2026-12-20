@@ -121,6 +121,7 @@ function RootNavigator() {
         <Stack.Screen name="nutrition-sources" options={{ headerShown: true, title: 'About our nutrition' }} />
         <Stack.Screen name="women" options={{ headerShown: true, title: 'Women’s fitness' }} />
         <Stack.Screen name="her-program" options={{ headerShown: true, title: 'Her Strength' }} />
+        <Stack.Screen name="tracking" options={{ headerShown: true, title: '' }} />
       </Stack.Protected>
 
       {/* Legal pages open from anywhere, signed in or not. They show their own big heading, so the bar has no title. */}

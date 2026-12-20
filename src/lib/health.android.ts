@@ -1,9 +1,9 @@
-import { EXPO_GO_REASON, isExpoGo, startOfToday } from '@/lib/health-env';
+import { EXPO_GO_REASON, dayRange, isExpoGo, startOfToday } from '@/lib/health-env';
 
-import type { HealthWorkout } from './health';
+import type { DayActivity, HealthWorkout } from './health';
 import { reportHandledError } from '@/lib/report-error';
 
-export type { HealthWorkout } from './health';
+export type { DayActivity, HealthWorkout } from './health';
 
 type HealthConnect = typeof import('react-native-health-connect');
 
@@ -34,6 +34,7 @@ export async function connectHealth() {
   try {
     const granted = await hc.requestPermission([
       { accessType: 'read', recordType: 'Steps' },
+      { accessType: 'read', recordType: 'Distance' },
       { accessType: 'write', recordType: 'ExerciseSession' },
     ]);
     return granted.length > 0;
@@ -52,6 +53,28 @@ export async function todaySteps() {
       timeRangeFilter: { operator: 'between', startTime: startOfToday().toISOString(), endTime: new Date().toISOString() },
     });
     return Math.round(result.COUNT_TOTAL ?? 0);
+  } catch (error) {
+    reportHandledError(error);
+    return null;
+  }
+}
+
+export async function dayActivity(daysAgo: 0 | 1): Promise<DayActivity | null> {
+  const hc = await client();
+  if (!hc) return null;
+  const { start, end } = dayRange(daysAgo);
+  const timeRangeFilter = { operator: 'between' as const, startTime: start.toISOString(), endTime: end.toISOString() };
+  try {
+    const steps = await hc.aggregateRecord({ recordType: 'Steps', timeRangeFilter });
+    // Distance is a separate permission; if it isn't allowed, steps still show.
+    let meters: number | null = null;
+    try {
+      const dist = await hc.aggregateRecord({ recordType: 'Distance', timeRangeFilter });
+      meters = dist.DISTANCE?.inMeters ?? null;
+    } catch {
+      meters = null;
+    }
+    return { steps: Math.round(steps.COUNT_TOTAL ?? 0), meters };
   } catch (error) {
     reportHandledError(error);
     return null;
