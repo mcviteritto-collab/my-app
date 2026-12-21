@@ -165,6 +165,9 @@ function friendlyAuthError(message: string) {
   if (/already registered|already exists/i.test(message)) return 'An account with this email already exists.';
   if (/email not confirmed/i.test(message)) return 'Please tap the link in the email we sent you, then log in.';
   if (/password/i.test(message) && /least|short|weak/i.test(message)) return 'Please choose a longer password.';
+  if (/rate limit|security purposes|after \d+ seconds/i.test(message)) {
+    return 'Please wait a minute before asking for another code.';
+  }
   if (/network|fetch/i.test(message)) return 'Can’t reach the server. Check your connection and try again.';
   return 'Something went wrong. Please try again.';
 }
@@ -182,6 +185,12 @@ type SessionValue = {
   signUp: (name: string, email: string, password: string) => Promise<string | null>;
   signIn: (email: string, password: string) => Promise<string | null>;
   signOut: () => void;
+  /** Emails a reset code. Returns an error message, or null once it's on its way. */
+  sendPasswordReset: (email: string) => Promise<string | null>;
+  /** Checks the emailed code, saves the new password and logs in. Returns an error message, or null when done. */
+  resetPassword: (email: string, code: string, password: string) => Promise<string | null>;
+  /** Drops a half-finished reset (code checked, no new password yet) when the user leaves the screen. */
+  cancelPasswordReset: () => void;
   /** Returns an error message, or null once the account is gone. */
   deleteAccount: () => Promise<string | null>;
   saveAnswers: (answers: Answers) => void;
@@ -426,6 +435,63 @@ export function SessionProvider({ children }: PropsWithChildren) {
         void pending.then(() => supabase.auth.signOut());
       }
       endSession();
+    },
+
+    // Forgot password (server accounts only): Supabase emails a code, the user types it here with a
+    // new password. A code instead of a link, so there's no deep link to catch and it works the same
+    // on phones and the web. On-phone accounts have no email behind them, so they can't be reset.
+    async sendPasswordReset(email) {
+      const cleanEmail = email.trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) return 'Please enter a valid email.';
+      if (!CLOUD) return 'Password reset isn’t available in this version of the app.';
+      // Succeeds whether or not an account exists, so nobody can use this to find out who has one.
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail);
+      return error ? friendlyAuthError(error.message) : null;
+    },
+
+    async resetPassword(email, code, password) {
+      const cleanEmail = email.trim().toLowerCase();
+      const token = code.replace(/\s/g, '');
+      if (password.length < 8) return 'Password must be at least 8 characters.';
+      if (!CLOUD) return 'Password reset isn’t available in this version of the app.';
+
+      // A code works once. If it was already checked (the new password was turned down), keep going.
+      const current = await supabase.auth.getSession();
+      let authUser = current.data.session?.user.email === cleanEmail ? current.data.session.user : null;
+      if (!authUser) {
+        if (!/^\d{6,10}$/.test(token)) return 'Please enter the code from the email.';
+        const verified = await supabase.auth.verifyOtp({ email: cleanEmail, token, type: 'recovery' });
+        if (verified.error) {
+          if (/expired|invalid/i.test(verified.error.message)) {
+            return 'That code is wrong or has expired. Check the email, or send a new code.';
+          }
+          return friendlyAuthError(verified.error.message);
+        }
+        authUser = verified.data.user;
+      }
+      if (!authUser) return 'Something went wrong. Please try again.';
+
+      const updated = await supabase.auth.updateUser({ password });
+      if (updated.error) {
+        if (/different from the old/i.test(updated.error.message)) return 'Please choose a new password, not your old one.';
+        return friendlyAuthError(updated.error.message);
+      }
+
+      try {
+        const name = String(authUser.user_metadata?.name ?? '');
+        await startCloudSession({ id: authUser.id, name, email: cleanEmail }, null);
+      } catch (error) {
+        // The new password is saved; only loading their progress failed, so a normal log-in will work.
+        reportHandledError(error);
+        void supabase.auth.signOut({ scope: 'local' });
+        return 'Your new password is saved, but we couldn’t load your progress. Please log in.';
+      }
+      return null;
+    },
+
+    cancelPasswordReset() {
+      // Only a reset login: never touch a real signed-in session.
+      if (CLOUD && !readJSON<User | null>(CLOUD_USER_KEY, null)) void supabase.auth.signOut({ scope: 'local' });
     },
 
     // Required by the App Store: removes the login and every bit of saved progress for this user,
