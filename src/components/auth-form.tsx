@@ -63,6 +63,11 @@ export function AuthForm({ mode }: { mode: 'sign-up' | 'sign-in' }) {
         placeholder={isSignUp ? 'At least 8 characters' : ''}
         onSubmitEditing={submit}
       />
+      {!isSignUp && (
+        <Link href="/forgot-password" style={[styles.link, styles.forgot, { color: theme.accent }]}>
+          Forgot password?
+        </Link>
+      )}
 
       {error && <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>}
       {CLOUD && !isSignUp && (
@@ -99,4 +104,5 @@ export function AuthForm({ mode }: { mode: 'sign-up' | 'sign-in' }) {
 const styles = StyleSheet.create({
   agree: { textAlign: 'center' },
   link: { fontWeight: 700, textDecorationLine: 'underline' },
+  forgot: { alignSelf: 'flex-end', fontSize: 15, paddingVertical: 4 },
 });

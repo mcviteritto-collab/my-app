@@ -95,6 +95,7 @@ function RootNavigator() {
         <Stack.Screen name="welcome" />
         <Stack.Screen name="sign-up" options={{ headerShown: true, title: 'Create account' }} />
         <Stack.Screen name="sign-in" options={{ headerShown: true, title: 'Log in' }} />
+        <Stack.Screen name="forgot-password" options={{ headerShown: true, title: 'Reset password' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={signedIn && !onboarded} redirectTo={home}>
